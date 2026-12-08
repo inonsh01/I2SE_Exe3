@@ -1,0 +1,159 @@
+# Smart Elevator Allocation System
+
+Introduction to Software Engineering (OOP/OOD), Exercise 3: end-to-end design of a smart elevator
+dispatch system.
+
+Passengers enter their destination floor in advance (**destination dispatch**), and the system
+assigns an elevator to every request in real time, minimizing the total passenger time from the
+request until arrival at the destination. The project includes a request generator, a
+discrete-event simulator with a replay GUI, and the same allocation algorithm running on a PC and
+on an **ESP32** microcontroller connected over WiFi.
+
+> **Status:** design phases complete (problem definition, architecture, low-level design,
+> allocation method, testing strategy). Implementation is next. Commands below describe the
+> planned interface.
+
+---
+
+## How It Works
+
+```
+config.json + pattern options ──► Generator ──► requests.csv
+config.json + requests.csv ──► Simulator ◄──WiFi / TCP (JSON lines)──► Algorithm (PC or ESP32)
+                                   │
+                                   ▼
+                     output.csv ──► Analysis (metrics, charts) / GUI replay
+```
+
+Full component diagram: [architecture §1](docs/design/architecture.md#1-components).
+
+- **Shared class contract:** all files and messages follow the course's shared
+  [JSON/CSV contract](contracts/CONTRACT.md), which is never changed
+  ([P1](docs/design/decisions.md#guiding-principles)). Any team's algorithm can run on this
+  simulator, and vice versa ([P2](docs/design/decisions.md#guiding-principles)).
+- **Optimization problem:** minimize the total passenger time, choosing an elevator online for each
+  request ([allocation method §1](docs/design/allocation-method.md#1-the-optimization-problem)).
+- **Allocation method:** for each request, choose the elevator that adds the least total cost to
+  all passengers ([marginal cost, A1](docs/design/decisions.md#a1--choose-by-marginal-cost)), with
+  gradually growing priority for passengers who have waited long
+  ([A2](docs/design/decisions.md#a2--gradual-priority-for-long-waits)), and excluding elevators
+  predicted to be full ([A3](docs/design/decisions.md#a3--exclude-elevators-predicted-full)).
+  Details: [allocation method §2](docs/design/allocation-method.md#2-the-smart-algorithm).
+- **Simulator:** [discrete-event engine](docs/design/decisions.md#d17--simulation-engine-discrete-event)
+  with exact [motion](docs/design/decisions.md#d8--motion-model), door and boarding times. It makes
+  no decisions: it operates elevators by fixed rules, including
+  [LOOK stop ordering](docs/design/decisions.md#d1--stop-ordering), and asks the algorithm which
+  elevator serves each request
+  ([architecture §5](docs/design/architecture.md#5-simulator-internals-high-level)).
+- **Network protocol:** the algorithm is a separate program, a TCP server speaking one JSON
+  contract message per line ([D13](docs/design/decisions.md#d13--network-protocol),
+  [session diagram](docs/design/architecture.md#4-simulator--algorithm-session-d13)).
+- **One algorithm, two targets:** the allocation core is plain Python that runs unchanged on
+  CPython and on MicroPython
+  ([D11](docs/design/decisions.md#d11--language-python-everywhere),
+  [shared core](docs/design/architecture.md#2-the-shared-elevator-core)).
+
+---
+
+## Documentation
+
+| Document | Contents | Assignment item |
+|---|---|---|
+| [`contracts/CONTRACT.md`](contracts/CONTRACT.md) | Shared class contract (unchanged), with the [JSON schema](contracts/elevator-contract.schema.json) and [example config](contracts/example.config.json) | 6, 7, 10 |
+| [`docs/design/decisions.md`](docs/design/decisions.md) | Every design decision, with the problem and the reason | All |
+| [`docs/design/allocation-method.md`](docs/design/allocation-method.md) | The [optimization problem](docs/design/allocation-method.md#1-the-optimization-problem) and the [allocation method](docs/design/allocation-method.md#2-the-smart-algorithm) | 2, 5 |
+| [`docs/design/architecture.md`](docs/design/architecture.md) | [Components](docs/design/architecture.md#1-components), [deployment](docs/design/architecture.md#3-deployment), [protocol session](docs/design/architecture.md#4-simulator--algorithm-session-d13) | 3 |
+| [`docs/design/low-level-design.md`](docs/design/low-level-design.md) | Classes, public methods and parameters, class diagrams | 4 |
+| [`docs/design/testing-strategy.md`](docs/design/testing-strategy.md) | [Test levels](docs/design/testing-strategy.md#2-test-levels), [invariants](docs/design/testing-strategy.md#25-invariants-t2), [shared vectors](docs/design/testing-strategy.md#23-shared-vectors-t3), [CI](docs/design/testing-strategy.md#continuous-integration-t4) | 9 |
+| [`docs/testing/hardware-checklist.md`](docs/testing/hardware-checklist.md) | ESP32 checks before a demo | 11 |
+| [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Project principles (Spec Kit) | |
+
+---
+
+## Repository Layout
+
+Defined in [D14](docs/design/decisions.md#d14--folder-structure). Each package links to its
+classes in the low-level design.
+
+| Path | Contents |
+|---|---|
+| [`contracts/`](contracts/) | Shared class contract (unchanged) |
+| [`docs/`](docs/) | Design documents and checklists |
+| `specs/` | Spec Kit feature specs (created per feature) |
+| `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
+| `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
+| `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
+| `src/simulator/` | [Discrete-event simulator](docs/design/low-level-design.md#2-simulator-pc) |
+| `src/algo_server/` | [PC algorithm server](docs/design/low-level-design.md#5-algo_server-pc-and-firmwareesp32-micropython) |
+| `src/analysis/` | [Metrics and charts](docs/design/low-level-design.md#6-analysis-pc) |
+| `src/gui/` | [pygame replay viewer](docs/design/low-level-design.md#7-gui-pc) |
+| `firmware/esp32/` | [MicroPython firmware for the ESP32](docs/design/low-level-design.md#5-algo_server-pc-and-firmwareesp32-micropython) |
+| `tests/` | Unit, golden, vectors, integration, invariants, hardware ([layout](docs/design/testing-strategy.md#4-test-layout)) |
+| `scenarios/` | Example configs and request files |
+
+---
+
+## Usage (planned)
+
+```bash
+# 1. Generate requests for a building
+generate --config contracts/example.config.json --pattern up_peak --duration 3600 --out requests.csv
+
+# 2. Start an algorithm server (smart or nearest-elevator baseline)
+algo-server --algo smart --port 5000
+
+# 3. Run the simulation against it
+simulate --config contracts/example.config.json --requests requests.csv --algo localhost:5000
+
+# 4. Check, analyze and replay the run
+check-run --config contracts/example.config.json --requests requests.csv --output output.csv
+analyze   --config contracts/example.config.json --output output.csv
+replay    --config contracts/example.config.json --output output.csv
+```
+
+| Step | Design |
+|---|---|
+| `generate` | [Traffic patterns and parameters (D3)](docs/design/decisions.md#d3--request-generator) |
+| `algo-server` | [Smart algorithm](docs/design/allocation-method.md#2-the-smart-algorithm), [baseline (A5)](docs/design/allocation-method.md#4-the-baseline-nearest-elevator-a5) |
+| `simulate` | [Simulator internals](docs/design/architecture.md#5-simulator-internals-high-level), [failures and timeouts (D10)](docs/design/decisions.md#d10--network-latency-and-failures) |
+| `check-run` | [Run invariants (T2)](docs/design/testing-strategy.md#25-invariants-t2) |
+| `analyze` | [Metrics](docs/design/decisions.md#metrics) |
+| `replay` | [GUI replay (D15)](docs/design/decisions.md#d15--gui-replay-from-files), [GUI design](docs/design/architecture.md#6-gui-design-d15-d16) |
+
+### ESP32 demo
+
+1. Power the ESP32. Its LED blinks when ready.
+2. Connect the PC to the WiFi network `Elevator-ESP32`.
+3. Run the simulator with `--algo 192.168.4.1:5000`.
+
+Why it works this way: [D12](docs/design/decisions.md#d12--esp32-link-wifi-esp32-as-access-point).
+Before a demo, run the [hardware checklist](docs/testing/hardware-checklist.md).
+
+---
+
+## Testing
+
+Developed test-first ([T1](docs/design/decisions.md#t1--test-driven-development)). CI (GitHub
+Actions) runs the test suite and the MicroPython vectors on every push and pull request
+([T4](docs/design/decisions.md#t4--continuous-integration)). Full strategy:
+[`testing-strategy.md`](docs/design/testing-strategy.md).
+
+```bash
+pytest                                        # all CPython tests
+micropython tests/vectors/run_vectors.py      # shared vectors on MicroPython
+python tests/hardware/run_checks.py --host 192.168.4.1   # ESP32 checks
+```
+
+---
+
+## Tech Stack
+
+| Technology | Used for | Decision |
+|---|---|---|
+| Python (CPython) | Simulator, generator, GUI, analysis, PC algorithm server | [D11](docs/design/decisions.md#d11--language-python-everywhere) |
+| MicroPython | Algorithm on the ESP32 | [D11](docs/design/decisions.md#d11--language-python-everywhere) |
+| WiFi (ESP32 access point) | PC ↔ ESP32 link | [D12](docs/design/decisions.md#d12--esp32-link-wifi-esp32-as-access-point) |
+| TCP, JSON lines | Simulator ↔ algorithm protocol | [D13](docs/design/decisions.md#d13--network-protocol) |
+| pygame, matplotlib | Replay GUI, metric charts | [D16](docs/design/decisions.md#d16--gui-technology) |
+| pytest, GitHub Actions | Tests and CI | [T1](docs/design/decisions.md#t1--test-driven-development), [T4](docs/design/decisions.md#t4--continuous-integration) |
+| [Spec Kit](https://github.com/github/spec-kit) | Spec-driven development workflow | [constitution](.specify/memory/constitution.md) |
