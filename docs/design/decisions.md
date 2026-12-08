@@ -242,6 +242,27 @@ See [`allocation-method.md`](allocation-method.md) and [`low-level-design.md`](l
 
 ---
 
+## Phase 4 Decisions (Testing Strategy)
+
+See [`testing-strategy.md`](testing-strategy.md) and [`../testing/hardware-checklist.md`](../testing/hardware-checklist.md).
+
+### T1 – Test-driven development
+For the elevator core and the simulator, tests are written before the code (write a failing test from the design, then the minimal code that passes it). The design documents already hold the expected answers. For the GUI, `ReplayTimeline` calculations are tested and the drawing is checked visually. Tool: `pytest`.
+
+### T2 – Invariants on random runs
+Nine rules checked from the files alone after many randomized runs: no lost passenger, time order, right floors, same elevator, capacity, no teleporting, one place at a time, reproducibility, format. The checker is also a standalone CLI (`check-run`) that can validate any team's output.
+
+### T3 – Shared vectors
+Fixed scenarios of contract messages in → expected `Response`s out, as JSON. Two kinds: hand-verified (correctness) and recorded (PC/ESP32 consistency and regression). They run on CPython (`pytest`), on MicroPython's Unix port on the PC, and on the real ESP32 over WiFi. No vector sits near the 0.01 tie tolerance (A4).
+
+### T4 – Continuous integration
+GitHub Actions runs `pytest` (invariants on a few seeds) and the MicroPython vectors on every push to every branch, on every pull request to `main` (testing the merge result), and manually. Hardware tests and GUI visuals are not run in CI.
+
+### T5 – Hardware checklist
+Eight checks on the real ESP32 before demos and after code uploads: boot, network, vectors over WiFi, a full run whose `output.csv` must be identical to the PC run, response time (average < 300 ms, max < 2 s), disconnect mid-run, reconnect, and a long run (one simulated hour of `up_peak`, about 1,300 requests) with stable free memory. Checks 3, 4, 5 and 8 are automated by `tests/hardware/run_checks.py`.
+
+---
+
 ## Algorithm Requirements and Decisions
 
 - **R1 – Priority for the longest-waiting passengers:** the algorithm must give extra weight to passengers who have been waiting a long time, so no one gets "stuck". → Solved by A2.

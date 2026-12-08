@@ -1,0 +1,46 @@
+# ESP32 Hardware Checklist
+
+Run before every demo and after every code upload to the board. See
+[`testing-strategy.md`](../design/testing-strategy.md) §2.6 and decisions D10, D12 and T5.
+
+**One-time setup:** flash MicroPython on the ESP32 and upload `elevator_core` and `firmware/esp32`.
+
+**Automated checks (3, 4, 5, 8):** connect the PC to `Elevator-ESP32`, then run
+
+```bash
+python tests/hardware/run_checks.py --host 192.168.4.1
+```
+
+It prints ✓ or ✗ per check and saves a report. Checks 1, 2, 6 and 7 are manual.
+
+---
+
+## Checks
+
+| # | Check | How | Pass when | Mode |
+|---|---|---|---|---|
+| 1 | **Boot** | Power the board (USB or power bank) | LED blinks within a few seconds | Manual |
+| 2 | **Network** | Look for WiFi networks on the PC | `Elevator-ESP32` is visible and the PC connects (password `elevator123`) | Manual |
+| 3 | **Vectors over WiFi** | Script sends every shared vector to `192.168.4.1:5000` | All vectors pass | Automated |
+| 4 | **Full run identical to PC** | Same config and requests, once against `algo_server` on the PC and once against the ESP32 | The two `output.csv` files are identical | Automated |
+| 5 | **Response time** | Measured during check 4 | Average **< 300 ms**, maximum **< 2 s** (timeout is 5 s) | Automated |
+| 6 | **Disconnect mid-run** | Unplug the board during a run | Failures go to `errors.log`. After 10 in a row the simulator stops with a clear message (D10). | Manual |
+| 7 | **Reconnect** | Plug the board back in and start a new run | The new run works normally | Manual |
+| 8 | **Long run** | One simulated hour of `up_peak` (about 1,300 requests, a few real minutes) | No crash, no failures. Free memory, printed over USB every 100 requests (view with `mpremote`), stays stable. | Automated (+ memory read manually) |
+
+**Why check 4 matters most:** the core code and the inputs are identical, so every decision, and
+therefore the whole `output.csv`, must be identical. One check proves that the code on the board,
+the network link and the protocol all work, and that the ESP32 runs the same algorithm
+(assignment item 11).
+
+**Why the response-time margin:** WiFi usually adds 5–20 ms with occasional spikes over 100 ms,
+MicroPython computation under heavy load can take tens of ms, and garbage collection can pause for
+hundreds of ms. The targets leave room for a busy board while staying far below the 5 s timeout.
+
+---
+
+## Results Log
+
+| Date | Firmware commit | 1 | 2 | 3 | 4 | 5 (avg / max ms) | 6 | 7 | 8 (free memory start → end) | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | | |

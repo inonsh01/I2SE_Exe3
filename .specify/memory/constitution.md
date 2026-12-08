@@ -1,6 +1,7 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.1 → 1.1.2 (PATCH: golden test values and decision ID ranges updated for Phase 3)
+- Version change: 1.1.2 → 1.2.0 (MINOR: test-first and CI gate added to Principle V)
+- Previous: 1.1.1 → 1.1.2 (PATCH: golden test values and decision ID ranges updated for Phase 3)
 - Previous: 1.1.0 → 1.1.1 (PATCH: technology line updated with Phase 2 decisions D12–D17)
 - Previous: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance)
 - Modified principles:
@@ -93,6 +94,9 @@ One shared core keeps the two targets from drifting apart.
   `R5-3`, ...) to their original request.
 - Each component (generator, simulator, algorithm, firmware, GUI) MUST be testable on its own,
   using contract files and messages as fixtures.
+- The elevator core and the simulator are developed test-first (T1). The test suite and the
+  MicroPython vectors MUST pass in CI before a change is merged into `main` (T4). The full
+  strategy is in `docs/design/testing-strategy.md`.
 
 Rationale: this is a design course. Decisions are made and documented first, and tests prove
 the code follows them.
@@ -125,7 +129,7 @@ the code follows them.
 - Each implementation feature follows the Spec Kit flow: `/speckit-specify` →
   (`/speckit-clarify`) → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`.
 - Design decisions are recorded in `docs/design/decisions.md` with the problem, the decision and
-  the reason. Specs and plans reference decisions by ID (P1–P4, D1–D19, R1–R2, A1–A5).
+  the reason. Specs and plans reference decisions by ID (P1–P4, D1–D19, R1–R2, A1–A5, T1–T5).
 - A change that affects a recorded decision MUST update `decisions.md` in the same change.
 
 ## Governance
@@ -139,4 +143,4 @@ the code follows them.
 - The contract itself is outside this constitution's authority. Principle I cannot be amended
   unless the course staff change the contract.
 
-**Version**: 1.1.2 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+**Version**: 1.2.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
