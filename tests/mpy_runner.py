@@ -10,6 +10,9 @@ sys.path.insert(0, "tests/unit/core")
 
 MODULES = [
     "test_floors",
+    "test_spec",
+    "test_motion",
+    "test_look_queue",
 ]
 
 
