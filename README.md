@@ -9,9 +9,11 @@ request until arrival at the destination. The project includes a request generat
 discrete-event simulator with a replay GUI, and the same allocation algorithm running on a PC and
 on an **ESP32** microcontroller connected over WiFi.
 
-> **Status:** design phases complete (problem definition, architecture, low-level design,
-> allocation method, testing strategy). Implementation is next. Commands below describe the
-> planned interface.
+> **Status:** design phases complete. Implementation in progress: feature 001 (core foundation:
+> contract I/O, shared elevator rules, protocol, CI) is done. The commands under "Usage (planned)"
+> describe the interface of features still to come.
+
+[![tests](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml/badge.svg)](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml)
 
 ---
 
@@ -79,7 +81,7 @@ classes in the low-level design.
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents and checklists |
-| `specs/` | Spec Kit feature specs (created per feature) |
+| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
 | `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
@@ -134,14 +136,32 @@ Before a demo, run the [hardware checklist](docs/testing/hardware-checklist.md).
 ## Testing
 
 Developed test-first ([T1](docs/design/decisions.md#t1--test-driven-development)). CI (GitHub
-Actions) runs the test suite and the MicroPython vectors on every push and pull request
+Actions, [`tests.yml`](.github/workflows/tests.yml)) runs the test suite on CPython and the shared
+core on MicroPython on every push, every pull request to `main`, and on manual request
 ([T4](docs/design/decisions.md#t4--continuous-integration)). Full strategy:
 [`testing-strategy.md`](docs/design/testing-strategy.md).
 
+### Development setup
+
 ```bash
-pytest                                        # all CPython tests
-micropython tests/vectors/run_vectors.py      # shared vectors on MicroPython
-python tests/hardware/run_checks.py --host 192.168.4.1   # ESP32 checks
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+brew install micropython          # macOS (Ubuntu: sudo apt-get install micropython)
+```
+
+### Running the tests
+
+```bash
+scripts/test_all.sh                # everything CI runs: pytest + shared core on MicroPython
+pytest                             # all CPython tests
+micropython tests/mpy_runner.py    # shared-core tests on MicroPython
+```
+
+Planned for later features:
+
+```bash
+micropython tests/vectors/run_vectors.py                  # shared allocation vectors (feature 002)
+python tests/hardware/run_checks.py --host 192.168.4.1    # ESP32 checks
 ```
 
 ---
