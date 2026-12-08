@@ -1,0 +1,137 @@
+{
+ "name": "smart-priority-on",
+ "description": "A (9->20) has waited 90 s for E1; B (3->20) 2 s for E2. N (8->20) on E1 would delay A: with priority E1 costs 60.989 vs E2 55.425, so E2.",
+ "algorithm": "smart",
+ "params": {},
+ "messages": [
+  {
+   "seed": 1,
+   "building": {
+    "name": "Test",
+    "floors": {
+     "min": 0,
+     "max": 20
+    },
+    "elevators": [
+     {
+      "id": "E1",
+      "floors": {
+       "min": 0,
+       "max": 20
+      },
+      "initial_floor": 0,
+      "max_weight_kg": 975.0,
+      "max_persons": 13,
+      "door_open_s": 2.0,
+      "door_close_s": 2.5,
+      "max_speed_floors_per_s": 0.8,
+      "acceleration_floors_per_s2": 0.3,
+      "boarding_time_s": {
+       "mean": 1.2,
+       "std": 0.0,
+       "min": 0.3
+      }
+     },
+     {
+      "id": "E2",
+      "floors": {
+       "min": 0,
+       "max": 20
+      },
+      "initial_floor": 0,
+      "max_weight_kg": 975.0,
+      "max_persons": 13,
+      "door_open_s": 2.0,
+      "door_close_s": 2.5,
+      "max_speed_floors_per_s": 0.8,
+      "acceleration_floors_per_s2": 0.3,
+      "boarding_time_s": {
+       "mean": 1.2,
+       "std": 0.0,
+       "min": 0.3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "elevator_id": "E1",
+   "time_s": 0.0,
+   "floor": 6,
+   "queue": []
+  },
+  {
+   "elevator_id": "E2",
+   "time_s": 0.0,
+   "floor": 20,
+   "queue": [
+    0
+   ]
+  },
+  {
+   "request_id": "A",
+   "time_s": 0.0,
+   "src": 9,
+   "dst": 20
+  },
+  {
+   "elevator_id": "E1",
+   "time_s": 88.0,
+   "floor": 6,
+   "queue": [
+    9,
+    20
+   ]
+  },
+  {
+   "elevator_id": "E2",
+   "time_s": 88.0,
+   "floor": 4,
+   "queue": []
+  },
+  {
+   "request_id": "B",
+   "time_s": 88.0,
+   "src": 3,
+   "dst": 20
+  },
+  {
+   "elevator_id": "E1",
+   "time_s": 90.0,
+   "floor": 6,
+   "queue": [
+    9,
+    20
+   ]
+  },
+  {
+   "elevator_id": "E2",
+   "time_s": 90.0,
+   "floor": 4,
+   "queue": [
+    3,
+    20
+   ]
+  },
+  {
+   "request_id": "N",
+   "time_s": 90.0,
+   "src": 8,
+   "dst": 20
+  }
+ ],
+ "expected": [
+  {
+   "request_id": "A",
+   "elevator_id": "E1"
+  },
+  {
+   "request_id": "B",
+   "elevator_id": "E2"
+  },
+  {
+   "request_id": "N",
+   "elevator_id": "E2"
+  }
+ ]
+}

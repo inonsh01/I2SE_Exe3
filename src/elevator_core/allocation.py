@@ -99,7 +99,8 @@ def _has_in_order(queue, first, second):
 class Timeline:
     """Predicted doors-open pickup/dropoff times and full-at-pickup flags of one elevator."""
 
-    def __init__(self, order, pickups, dropoffs, full):
+    def __init__(self, order, pickups, dropoffs, full, stop_times=None):
+        self._stop_times = stop_times or []
         self._order = order
         self._pickups = pickups
         self._dropoffs = dropoffs
@@ -119,6 +120,10 @@ class Timeline:
 
     def request_ids(self):
         return list(self._order)
+
+    def stop_times(self):
+        """[(floor, doors-open time)] for every stop in queue order."""
+        return list(self._stop_times)
 
 
 class CostFunction:
@@ -237,6 +242,7 @@ class ElevatorModel:
         pickups = {}
         dropoffs = {}
         full = {}
+        stop_times = []
         riding = []  # ids that are on board (exits take time)
         virtual = []  # ids predicted full at pickup: dropoff recorded, no time
         for p in self.passengers:
@@ -247,6 +253,7 @@ class ElevatorModel:
         for index, stop in enumerate(stops):
             t += self.motion.travel_time(abs(stop - floor)) + spec.door_open_s
             doors_open = t
+            stop_times.append((stop, doors_open))
             leaving = _leaving_direction(stops, index)
             for p in self.passengers:
                 if p.dst != stop:
@@ -274,7 +281,8 @@ class ElevatorModel:
             t += spec.door_close_s
             floor = stop
 
-        return Timeline([p.request_id for p in self.passengers], pickups, dropoffs, full)
+        return Timeline([p.request_id for p in self.passengers], pickups, dropoffs, full,
+                        stop_times)
 
 
 class _ModelBasedAllocator(Allocator):

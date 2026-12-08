@@ -22,6 +22,7 @@ class Timeline:
     .dropoff_time(request_id) -> float
     .is_full_at_pickup(request_id) -> bool
     .request_ids() -> list[str]                    # commit order
+    .stop_times() -> list[(floor, doors_open)]     # per stop, queue order (used by the recorder)
 
 class ElevatorModel:
     ElevatorModel(spec: ElevatorSpec)

@@ -15,3 +15,6 @@ if ! command -v micropython >/dev/null 2>&1; then
   exit 1
 fi
 micropython tests/mpy_runner.py
+
+echo "== shared vectors (MicroPython) =="
+micropython tests/vectors/run_vectors.py

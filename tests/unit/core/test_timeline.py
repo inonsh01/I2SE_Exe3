@@ -91,3 +91,11 @@ def test_request_ids_keep_commit_order():
     m.commit(request("Y", 0.0, 8, 2))
     m.commit(request("Z", 0.0, 5, 6))
     assert m.timeline(0.0).request_ids() == ["X", "Y", "Z"]
+
+
+def test_stop_times_list_doors_open_per_stop():
+    m = model()
+    m.commit(request("R1", 3.1, 0, 7))
+    stops = m.timeline(3.1).stop_times()
+    assert [floor for floor, _t in stops] == [0, 7]
+    assert approx(stops[0][1], 5.100) and approx(stops[1][1], 22.217)

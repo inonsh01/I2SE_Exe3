@@ -239,7 +239,7 @@ rules.
 
 ### Tests and runners for User Story 4 ⚠️
 
-- [ ] T019 [US4] Implement `tests/vectors/vector_runner.py` with
+- [X] T019 [US4] Implement `tests/vectors/vector_runner.py` with
   `run_vector(vector) → list of mismatch strings`, using the MicroPython subset:
   - Build `ALGORITHMS[vector["algorithm"]](**vector["params"])`.
   - Feed each message through `AlgorithmSession.handle_line(encode(msg))`, collecting replies and
@@ -247,20 +247,20 @@ rules.
   - Compare the replies with `expected` in order, and report count mismatches.
   Message format: `request <id> expected <E> got <E'>`. Fields are per data-model.md Vector and
   [contracts/vector-format.md](contracts/vector-format.md).
-- [ ] T020 [P] [US4] Implement `tests/vectors/run_vectors.py` (MicroPython and CPython):
+- [X] T020 [P] [US4] Implement `tests/vectors/run_vectors.py` (MicroPython and CPython):
   - Insert `src` and `tests/vectors` into `sys.path`.
   - List `*.json` in `tests/vectors/` in sorted order.
   - Print `PASS name` or `FAIL name: …` for each, and exit non-zero on any failure.
   - Exit non-zero if no vector is found.
   Depends on T019.
-- [ ] T021 [P] [US4] Implement `tests/vectors/test_vectors.py` (pytest):
+- [X] T021 [P] [US4] Implement `tests/vectors/test_vectors.py` (pytest):
   - One test per vector file, asserting that `run_vector` returns no mismatches.
   - One test per file validating every `messages` entry against the contract schema with
     `contract_io`. The config goes through `check_config`; the other message kinds use the
     schema's `$defs`.
   - One test asserting that names are unique.
   Depends on T019.
-- [ ] T022 [US4] Write the hand-verified vectors in `tests/vectors/`. The numbers must equal the
+- [X] T022 [US4] Write the hand-verified vectors in `tests/vectors/`. The numbers must equal the
   scenarios already proven in T004, T007 and T014, and each `description` gives the hand reasoning:
   - `nearest-basic.json`
   - `nearest-tie.json`
@@ -276,7 +276,7 @@ rules.
   - `smart-tie.json`
   This covers FR-017, FR-018 and FR-020: no cost gap may fall within 0.005–0.015 except the
   deliberate `smart-tie` gap, which must be under 0.005. Depends on T020 and T021.
-- [ ] T023 [US4] Implement `tests/vectors/record_scenario.py`, a CPython-only tool following
+- [X] T023 [US4] Implement `tests/vectors/record_scenario.py`, a CPython-only tool following
   research R8:
   - Seeded random requests, at least 30 over 600 s.
   - The 4-elevator config.
@@ -287,18 +287,18 @@ rules.
   - Add a `--check` flag that re-records in memory and fails on any difference from the committed
     files.
   Depends on T017 and T019.
-- [ ] T024 [US4] Run `python tests/vectors/record_scenario.py` and review the output, checking that
+- [X] T024 [US4] Run `python tests/vectors/record_scenario.py` and review the output, checking that
   assignments are spread across elevators and that no request is unanswered. Commit the two
   recorded vectors (FR-019). Then confirm that `--check` passes. Depends on T023.
-- [ ] T025 [US4] Replace the placeholder `tests/vectors/README.md` with real content:
+- [X] T025 [US4] Replace the placeholder `tests/vectors/README.md` with real content:
   - what a vector is
   - the file naming rules
   - how to run on each runtime
   - how and when to re-record, including that a diff in `expected` must be explained in the commit
   Depends on T022 and T024.
-- [ ] T026 [US4] Add `micropython tests/vectors/run_vectors.py` as a step in the `micropython` job of
+- [X] T026 [US4] Add `micropython tests/vectors/run_vectors.py` as a step in the `micropython` job of
   `.github/workflows/tests.yml`, and as a step in `scripts/test_all.sh` (FR-022). Depends on T020.
-- [ ] T027 [US4] Edit one `expected` elevator in a copy of a vector. Confirm that both
+- [X] T027 [US4] Edit one `expected` elevator in a copy of a vector. Confirm that both
   `micropython tests/vectors/run_vectors.py` and `pytest tests/vectors` fail, naming the vector and
   the request (SC-006). Then delete the copy. Depends on T022 and T026.
 
