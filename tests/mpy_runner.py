@@ -13,6 +13,7 @@ MODULES = [
     "test_spec",
     "test_motion",
     "test_look_queue",
+    "test_protocol",
 ]
 
 
