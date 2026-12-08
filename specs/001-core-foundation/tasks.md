@@ -318,15 +318,15 @@ runtimes. One local command runs the same suites.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T038 [P] Update `README.md`:
+- [X] T038 [P] Update `README.md`:
   - Status: feature 001 done.
   - Add a "Development" section with `pip install -e ".[dev]"`, `scripts/test_all.sh` and the CI
     badge for `tests.yml`.
   - Keep the links to the design docs valid.
-- [ ] T039 [P] Check that every new source file references its design decisions in a module
-  docstring (for example `rules.py` → D1, D8, D9, D11; `protocol.py` → D13, D14) per the
+- [X] T039 [P] Check that every new source file references its design decisions in a module
+  docstring (for example `rules.py` → D1, D8, D9, D11; `protocol.py` → D10, D13) per the
   constitution workflow.
-- [ ] T040 Run every scenario in [quickstart.md](quickstart.md) except 7 and 8 (done in T037), and
+- [X] T040 Run every scenario in [quickstart.md](quickstart.md) except 7 and 8 (done in T037), and
   record the results in the completion report.
 
 ---

@@ -1,7 +1,7 @@
 """Contract messages over a stream: classification by shape, JSON lines, session routing.
 
 Runs unchanged on CPython and MicroPython (D11).
-Design: decisions D13 (TCP, one JSON message per line, shape classification), D14 (errors
+Design: decisions D13 (TCP, one JSON message per line, shape classification), D10 (errors
 never stop the session); research.md R9.
 """
 import json
@@ -71,7 +71,7 @@ class AlgorithmSession:
     """Route incoming messages to an Allocator. Replies only to requests (D13).
 
     Malformed lines, unknown shapes, unexpected responses and allocator exceptions are
-    reported through `on_error` and produce no reply; the session keeps going (D14).
+    reported through `on_error` and produce no reply; the session keeps going (D10).
     """
 
     def __init__(self, allocator, on_error=None):

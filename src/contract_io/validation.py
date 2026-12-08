@@ -1,6 +1,6 @@
 """Validate an algorithm Response against its Request and the config (contract §13 rule 8).
 
-Design: decision D14 (an invalid response counts as a failure in the simulator).
+Design: decision D10 (an invalid response counts as a failure in the simulator).
 """
 from contract_io.errors import ContractError
 from elevator_core.rules import floors_from_contract

@@ -1,4 +1,4 @@
-"""Error raised when a contract file or message breaks the schema or a §13 rule (FR-003)."""
+"""Error raised when a contract file or message breaks the schema or a §13 rule (P1, FR-003)."""
 
 
 class ContractError(Exception):
