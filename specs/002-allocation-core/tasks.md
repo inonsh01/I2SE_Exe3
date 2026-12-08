@@ -308,13 +308,13 @@ rules.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T028 [P] Check that the `src/elevator_core/allocation.py` module docstring references A1–A5,
+- [X] T028 [P] Check that the `src/elevator_core/allocation.py` module docstring references A1–A5,
   D1, D5–D9, D19 and research R3/R4, and that each class has a one-line docstring.
-- [ ] T029 [P] Update `README.md`:
+- [X] T029 [P] Update `README.md`:
   - Status: feature 002 done.
   - Testing section: drop "planned" from the vector command.
   - Add `specs/002-allocation-core` to the layout row.
-- [ ] T030 Run every scenario in [quickstart.md](quickstart.md) except 8 (push), and record the
+- [X] T030 Run every scenario in [quickstart.md](quickstart.md) except 8 (push), and record the
   results in the completion report.
 
 ---
