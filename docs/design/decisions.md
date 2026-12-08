@@ -70,6 +70,7 @@ config.json + requests.csv ──► Simulator ◄──network (JSON)──► 
 
   - **Default pattern:** `office` → `up_peak`, `residential` → `down_peak`, `hotel` / `hospital` / `mixed` (or no metadata) → `interfloor`.
   - **Default rate:** peak handling rule of thumb, 12% of `occupants` in 5 minutes (900 occupants → about 22 requests/min) for `up_peak` / `down_peak`, half of that for `lunch`, a quarter for `interfloor`. Without `occupants`: 10 requests/min.
+  - **The rate is constant for the whole duration**, and the number of requests is not capped by `occupants`: a resident can use the elevator more than once (going out and coming back). Example: 900 occupants, `up_peak`, 3,600 s → about 1,300 requests. For a realistic 5-minute peak, run with `--duration 300`. (Decided while specifying feature 003.)
   - **Rules:** `src ≠ dst`, and at least one elevator serves both (contract §13 rule 6). Lobby = `lobby_floor`, else floor 0, else the lowest floor. Output sorted by `time_s`, then `request_id` (contract §11).
 
   - The seed is read from `config.json`, not from a separate parameter.

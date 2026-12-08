@@ -11,6 +11,16 @@
 **Design sources**: [`decisions.md`](../../docs/design/decisions.md) (D3, D4, D18, P1–P4),
 [`low-level-design.md`](../../docs/design/low-level-design.md) §3, constitution principle III.
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: The peak rate from occupants held for the default 3,600 s gives more requests than occupants.
+  Should the rate stay constant for the whole duration, or should the total be capped? → A: Constant
+  rate for the whole duration. A resident can use the elevator more than once (going out and coming
+  back), so the number of requests is not limited by the number of occupants. For a realistic
+  5-minute peak, run with `--duration 300`. Recorded in D3.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the person running experiments (generating the same request list for every algorithm
@@ -99,10 +109,9 @@ expected rate. Check that the gaps between requests vary like independent arriva
 4. **Given** a generated file, **When** the gaps between consecutive requests are measured,
    **Then** their average is close to 60 / rate seconds, and short and long gaps both occur, as
    with independent random arrivals.
-5. [NEEDS CLARIFICATION: The peak rate from occupants (21.6/min for 900 occupants) held for the
-   default 3,600 s gives about 1,300 requests, more than the 900 people in the building. Should the
-   peak rate apply for the whole duration (a sustained stress test), or should the total number of
-   requests be limited (for example to the number of occupants)?]
+5. **Given** the example config, `up_peak` and the default 3,600 s, **When** the file is generated,
+   **Then** it holds about 1,296 requests (21.6 × 60, within ±10%), even though that is more than
+   the 900 occupants: residents can travel more than once, so the count is not capped.
 
 ---
 
@@ -179,8 +188,8 @@ messages.
 - **FR-012**: Without a rate option, the rate MUST be 12% of `occupants` per 5 minutes for
   `up_peak` and `down_peak`, half of that for `lunch`, and a quarter for `interfloor`. Without
   `occupants`, it MUST be 10 requests per minute.
-- **FR-013**: The number of requests over the duration MUST follow the clarified rule in User Story
-  3, scenario 5.
+- **FR-013**: The rate MUST stay constant for the whole duration, and the number of requests MUST
+  NOT be capped by the number of occupants (residents can travel more than once).
 
 **Command line (User Story 4)**
 

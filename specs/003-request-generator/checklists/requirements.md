@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,7 +31,7 @@
 
 ## Notes
 
-- One open question: how many requests at the peak rate over a long duration (User Story 3,
-  scenario 5; FR-013). Waiting for the user's answer.
+- The open question (requests at the peak rate over a long duration) was answered: constant rate,
+  no cap by occupants (Clarifications, FR-013, D3).
 - The command name and options (`generate --config …`) are named because they are the decided
   interface (D3), as in earlier features.
