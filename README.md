@@ -9,9 +9,12 @@ request until arrival at the destination. The project includes a request generat
 discrete-event simulator with a replay GUI, and the same allocation algorithm running on a PC and
 on an **ESP32** microcontroller connected over WiFi.
 
-> **Status:** design phases complete. Implementation in progress: feature 001 (core foundation:
-> contract I/O, shared elevator rules, protocol, CI) is done. The commands under "Usage (planned)"
-> describe the interface of features still to come.
+> **Status:** design phases complete. Implementation in progress:
+> - Feature 001 (core foundation: contract I/O, shared elevator rules, protocol, CI) is done.
+> - Feature 002 (allocation core: smart algorithm, nearest-elevator baseline, shared vectors) is
+>   done.
+>
+> The commands under "Usage (planned)" describe the interface of features still to come.
 
 [![tests](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml/badge.svg)](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml)
 
@@ -81,7 +84,7 @@ classes in the low-level design.
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents and checklists |
-| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md) |
+| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
 | `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
@@ -152,15 +155,18 @@ brew install micropython          # macOS (Ubuntu: sudo apt-get install micropyt
 ### Running the tests
 
 ```bash
-scripts/test_all.sh                # everything CI runs: pytest + shared core on MicroPython
-pytest                             # all CPython tests
-micropython tests/mpy_runner.py    # shared-core tests on MicroPython
+scripts/test_all.sh                         # everything CI runs
+pytest                                      # all CPython tests, including the vectors
+micropython tests/mpy_runner.py             # shared-core unit tests on MicroPython
+micropython tests/vectors/run_vectors.py    # shared allocation vectors on MicroPython
 ```
 
-Planned for later features:
+The [shared vectors](tests/vectors/README.md) are fixed scenarios (contract messages in, expected
+responses out) that prove the PC and the ESP32 make identical decisions.
+
+Planned for a later feature:
 
 ```bash
-micropython tests/vectors/run_vectors.py                  # shared allocation vectors (feature 002)
 python tests/hardware/run_checks.py --host 192.168.4.1    # ESP32 checks
 ```
 

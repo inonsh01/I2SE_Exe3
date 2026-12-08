@@ -32,3 +32,5 @@ jobs:
         run: |
           micropython -c "import sys; print(sys.implementation)"
           micropython tests/mpy_runner.py
+      - name: Run shared vectors
+        run: micropython tests/vectors/run_vectors.py
