@@ -295,16 +295,16 @@ runtimes. One local command runs the same suites.
 
 **Independent Test**: Quickstart scenarios 7 and 8.
 
-- [ ] T034 [US4] Create `.github/workflows/tests.yml` (research R10, T4):
+- [X] T034 [US4] Create `.github/workflows/tests.yml` (research R10, T4):
   - Triggers: `push` (all branches), `pull_request` (branches: `main`), `workflow_dispatch`.
   - Job `cpython`: `ubuntu-latest`, `actions/setup-python` 3.12, `pip install -e ".[dev]"`,
     `pytest`.
   - Job `micropython`: `ubuntu-latest`, `sudo apt-get update && sudo apt-get install -y micropython`,
     `micropython tests/mpy_runner.py`.
-- [ ] T035 [US4] Run `scripts/test_all.sh` locally (install MicroPython with
+- [X] T035 [US4] Run `scripts/test_all.sh` locally (install MicroPython with
   `brew install micropython` if needed). Confirm it runs both suites, exits 0, and finishes in under
   1 minute (FR-024, SC-007; depends on T019, T028, T033).
-- [ ] T036 [US4] Write a temporary test in `tests/unit/core/test_mpy_guard.py` that uses a feature
+- [X] T036 [US4] Write a temporary test in `tests/unit/core/test_mpy_guard.py` that uses a feature
   MicroPython lacks, for example `import dataclasses`. Confirm locally that
   `micropython tests/mpy_runner.py` fails, then delete the file. This proves User Story 4 scenario 3
   without pushing a broken commit.

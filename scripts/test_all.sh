@@ -3,8 +3,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Use the project venv if it exists (override with PYTHON=...).
+if [ -z "${PYTHON:-}" ] && [ -x .venv/bin/python ]; then PYTHON=.venv/bin/python; fi
+
 echo "== pytest (CPython) =="
-python3 -m pytest -q
+"${PYTHON:-python3}" -m pytest -q
 
 echo "== shared core (MicroPython) =="
 if ! command -v micropython >/dev/null 2>&1; then
