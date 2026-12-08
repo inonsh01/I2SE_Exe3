@@ -32,7 +32,7 @@ own.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `tests/unit/core/alloc_fixtures.py` (MicroPython style, no file I/O). It provides:
+- [X] T001 Create `tests/unit/core/alloc_fixtures.py` (MicroPython style, no file I/O). It provides:
   - `elevator(id, floors, initial_floor=0, max_persons=13, v=0.8, a=0.3, door_open=2.0,
     door_close=2.5, boarding_mean=1.2)`, which returns a contract Elevator dict.
   - `config(*elevators, floors=None)`, which returns a SimulationConfig dict with `seed` 1.
@@ -48,7 +48,7 @@ own.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T002 Write failing tests in `tests/unit/core/test_elevator_model.py`, basic section:
+- [X] T002 Write failing tests in `tests/unit/core/test_elevator_model.py`, basic section:
   - A new `ElevatorModel(spec)` starts with `floor = spec.initial_floor`, `time = 0.0`, an empty
     queue, no passengers, and `persons = None`.
   - `sync(state)` replaces floor, time and queue, and infers direction per research R3 step 5.
@@ -57,7 +57,7 @@ own.
   - `sync` stores `persons` when present and keeps `None` when absent.
   Add `test_elevator_model` to `MODULES` in `tests/mpy_runner.py`. Fields are per data-model.md
   ElevatorModel.floor, ElevatorModel.time, ElevatorModel.queue and ElevatorModel.persons.
-- [ ] T003 Implement the `ElevatorModel` skeleton in `src/elevator_core/allocation.py`: `__init__`
+- [X] T003 Implement the `ElevatorModel` skeleton in `src/elevator_core/allocation.py`: `__init__`
   and the floor/time/queue/persons part of `sync`, with a direction-inference helper. It must use
   the MicroPython subset (001 R6). Depends on T002.
 
@@ -74,7 +74,7 @@ User Story 1.
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T004 [P] [US1] Write failing tests in `tests/unit/core/test_nearest.py`. Feed each scenario
+- [X] T004 [P] [US1] Write failing tests in `tests/unit/core/test_nearest.py`. Feed each scenario
   through `AlgorithmSession(NearestAllocator())`:
   - E1 at 2 and E2 at 9, request 3→8: answer E1.
   - E1 at 1 and E2 at 5, request 3→8 (equal distance): answer E1, by config order.
@@ -88,7 +88,7 @@ User Story 1.
 
 ### Implementation for User Story 1
 
-- [ ] T005 [US1] Implement `NearestAllocator` in `src/elevator_core/allocation.py`:
+- [X] T005 [US1] Implement `NearestAllocator` in `src/elevator_core/allocation.py`:
   - `on_config` builds one `ElevatorModel` per elevator in config order.
   - `on_state` syncs the matching model and ignores unknown ids.
   - `on_request` picks the minimum `|floor − src|` among elevators serving both floors, with ties
@@ -96,7 +96,7 @@ User Story 1.
   - It raises `ValueError` if no elevator serves both floors, and `RuntimeError` before config.
   - Add `ALGORITHMS = {"nearest": NearestAllocator}`.
   Per [contracts/allocation-api.md](contracts/allocation-api.md). Depends on T003 and T004.
-- [ ] T006 [US1] Run `pytest tests/unit/core/test_nearest.py` and `micropython tests/mpy_runner.py`
+- [X] T006 [US1] Run `pytest tests/unit/core/test_nearest.py` and `micropython tests/mpy_runner.py`
   until both are green. Depends on T005.
 
 **Checkpoint**: The baseline works on both runtimes.

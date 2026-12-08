@@ -14,6 +14,8 @@ MODULES = [
     "test_motion",
     "test_look_queue",
     "test_protocol",
+    "test_elevator_model",
+    "test_nearest",
 ]
 
 
