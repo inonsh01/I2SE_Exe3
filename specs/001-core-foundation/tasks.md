@@ -308,7 +308,7 @@ runtimes. One local command runs the same suites.
   MicroPython lacks, for example `import dataclasses`. Confirm locally that
   `micropython tests/mpy_runner.py` fails, then delete the file. This proves User Story 4 scenario 3
   without pushing a broken commit.
-- [ ] T037 [US4] After the user approves a push, check that GitHub shows a ✅ next to the commit
+- [X] T037 [US4] After the user approves a push, check that GitHub shows a ✅ next to the commit
   within 5 minutes and that both jobs ran (quickstart scenario 7, SC-006). Scenario 8 (a
   deliberately failing commit) is done only if the user asks.
 
