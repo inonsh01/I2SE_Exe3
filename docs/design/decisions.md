@@ -53,9 +53,23 @@ config.json + requests.csv ──► Simulator ◄──network (JSON)──► 
     |---|---|---|---|
     | `--config` | ✓ | | Building file per the contract |
     | `--duration` | | 3600 | How long to generate requests, in seconds |
-    | `--scenario` | | Based on `building_type` | `morning` / `lunch` / `evening` / `mixed` |
-    | `--rate` | | Derived from `occupants` and the scenario | Requests per minute (manual override) |
+    | `--pattern` | | Based on `building_type` | `up_peak` / `down_peak` / `lunch` / `interfloor` |
+    | `--rate` | | Derived from `occupants` and the pattern | Requests per minute (manual override) |
     | `--out` | | `requests.csv` | Output file |
+
+  - **Arrivals are random (Poisson process):** on average `rate` requests per minute, with exponentially distributed gaps, so requests sometimes come in bursts, as people arrive independently.
+  - **Traffic patterns** (named by direction, since "morning" means up in an office and down in a residential building):
+
+    | Pattern | Situation | Trip mix |
+    |---|---|---|
+    | `up_peak` | Everyone arrives | ~85% lobby → upper floor, ~10% inter-floor, ~5% → lobby |
+    | `down_peak` | Everyone leaves | ~85% → lobby, ~10% inter-floor, ~5% lobby → upper floor |
+    | `lunch` | Two-way | ~40% → lobby, ~40% lobby → upper floor, ~20% inter-floor |
+    | `interfloor` | Normal daytime | Random `src` and `dst` |
+
+  - **Default pattern:** `office` → `up_peak`, `residential` → `down_peak`, `hotel` / `hospital` / `mixed` (or no metadata) → `interfloor`.
+  - **Default rate:** peak handling rule of thumb, 12% of `occupants` in 5 minutes (900 occupants → about 22 requests/min) for `up_peak` / `down_peak`, half of that for `lunch`, a quarter for `interfloor`. Without `occupants`: 10 requests/min.
+  - **Rules:** `src ≠ dst`, and at least one elevator serves both (contract §13 rule 6). Lobby = `lobby_floor`, else floor 0, else the lowest floor. Output sorted by `time_s`, then `request_id` (contract §11).
 
   - The seed is read from `config.json`, not from a separate parameter.
   - Every run has a **finite duration**, so two algorithms receive exactly the same list of requests.
@@ -85,7 +99,7 @@ config.json + requests.csv ──► Simulator ◄──network (JSON)──► 
   | + 7-floor trip (trapezoid, 11.42) | 20.22 |
   | + `door_open_s` (2.0) → DROPOFF | 22.22 ✓ |
 
-- This example will be an **automated test** of the simulator.
+- This example will be an **automated test** of the simulator. The test runs it with `std = 0` (boarding exactly 1.2 s) so it is deterministic, and expects `PICKUP` 5.100 and `DROPOFF` 22.217 within 0.001 (D18). The contract's 22.22 is the same value rounded to 2 decimals.
 
 ### D7 – What happens at a stop
 1. Doors open (`door_open_s`).
@@ -114,8 +128,14 @@ config.json + requests.csv ──► Simulator ◄──network (JSON)──► 
   - **The simulation clock pauses** while waiting for the algorithm's response. This matches the contract: `ASSIGN` time = request time.
   - **Real response time** (in milliseconds) is measured and reported.
   - **5-second timeout:** if there is no response, the request is written to `errors.log` (ID, time, reason) and counted as a "failed request". The simulation **continues** with the next request.
+  - An **invalid response** (unknown `elevator_id`, or an elevator that does not serve both `src` and `dst`, contract §13 rule 8) is handled exactly like a timeout.
   - A failed request is not written to `output.csv`, because `elevator_id` is required there.
-- **Why:** we compare the **quality of the algorithm's decisions**, not network speed, and a failure on one request does not bring down the whole run.
+  - **Abort when the algorithm is clearly broken.** The simulation stops with a clear error message if either holds:
+    - **10 consecutive failed requests** (e.g. the ESP32 disconnected; detected within about 50 s), or
+    - **more than 50% of requests failed**, after at least 20 requests.
+
+    Everything already written to `output.csv` and `errors.log` is kept. These thresholds, like the 5 s timeout, are fixed constants in code, not settings (P4).
+- **Why:** we compare the **quality of the algorithm's decisions**, not network speed, and a failure on one request does not bring down the whole run. But a run where most requests fail has no meaning, so it stops instead of wasting time.
 
 ### D11 – Language: Python everywhere
 - **Problem:** the algorithm must run both on the PC (for fast simulation runs and tests) and on the ESP32 (assignment item 11). Two implementations in two languages (e.g. Python + C++) can silently drift apart.
@@ -134,10 +154,15 @@ config.json + requests.csv ──► Simulator ◄──network (JSON)──► 
 
 See [`architecture.md`](architecture.md) for how these fit together.
 
-### D12 – ESP32 link: WiFi
-- **Decision:** the ESP32 connects over **WiFi**, not BLE.
-- **Why:** with WiFi the simulator connects to the ESP32 exactly like it connects to the PC algorithm, only the address differs (P3). BLE would need separate connection code and splitting messages into small packets (about 20–240 bytes), since an `ElevatorState` with a long queue may not fit.
-- **If the university network blocks device-to-device traffic:** use a phone hotspot, or have the ESP32 run its own access point and connect the PC to it.
+### D12 – ESP32 link: WiFi, ESP32 as access point
+- **Decision:** the ESP32 connects over **WiFi**, not BLE. The ESP32 **always creates its own WiFi network** (access point mode) and the PC connects to it directly.
+  - Network name `Elevator-ESP32`, fixed simple password `elevator123` (not a secret, kept in code so strangers don't join by accident).
+  - Fixed address: `192.168.4.1`, port 5000. The simulator always runs with `--algo 192.168.4.1:5000`.
+  - No `wifi_config` file and no credentials to manage.
+  - `main.py` starts automatically on power-up. The on-board LED **blinks** when ready and **stays on** while the simulator is connected.
+- **Demo steps:** power the ESP32 (USB or power bank) → wait for the LED → connect the PC to `Elevator-ESP32` → run the simulator. One-time setup beforehand: flash MicroPython and upload the code.
+- **Why WiFi:** the simulator connects to the ESP32 exactly like it connects to the PC algorithm, only the address differs (P3). BLE would need separate connection code and splitting messages into small packets (about 20–240 bytes), since an `ElevatorState` with a long queue may not fit.
+- **Why access point mode:** zero configuration and independent of the venue's network (no blocked device-to-device traffic, no passwords). It is still WiFi, which satisfies assignment item 11. The only cost: the PC has no internet while connected, which does not matter in a demo.
 
 ### D13 – Network protocol
 - **Transport:** TCP, one JSON message per line (newline-terminated).
@@ -191,7 +216,7 @@ scenarios/            example configs and request files
 ### D17 – Simulation engine: discrete-event
 - **Decision:** the simulator is **discrete-event**. It keeps a time-ordered queue of future events and jumps directly from one event to the next. Handling an event computes when the next ones happen and schedules them (e.g. "doors fully open at 5.10 → boarding done at 6.30").
 - **Why:**
-  - **Exact times.** Times come straight from the motion and door formulas, so the contract example (`DROPOFF` 22.22) matches exactly. A fixed time step of 0.1 s would detect the arrival at 20.3 instead of 20.2167, and errors would accumulate at every stop.
+  - **Exact times.** Times come straight from the motion and door formulas, so the contract example (`DROPOFF` 22.217, shown as 22.22 in the contract) matches exactly. A fixed time step of 0.1 s would detect the arrival at 20.3 instead of 20.2167, and errors would accumulate at every stop.
   - **Faithful to the continuous model.** Since motion has a closed-form solution (D8), there is no need to sample it.
   - **Matches a real elevator controller**, which reacts to sensor events (floor sensor, door switch, button) rather than polling.
   - **Fits earlier decisions:** pausing the clock for the algorithm (D10) means not advancing to the next event until the `Response` arrives, and floor-pass reports (D9) are one more event type.
@@ -200,10 +225,42 @@ scenarios/            example configs and request files
 
 ---
 
-## Algorithm Requirements (for Phase 3)
+## Phase 3 Decisions (Low-Level Design)
 
-- **R1 – Priority for the longest-waiting passengers:** the algorithm must give extra weight to passengers who have been waiting a long time, so no one gets "stuck". For example, the waiting cost grows faster than linearly with time. The exact method is chosen in the algorithm design phase.
-- **R2 – Baseline for comparison:** we also implement a simple algorithm (e.g. nearest elevator) to compare the smart algorithm against.
+See [`allocation-method.md`](allocation-method.md) and [`low-level-design.md`](low-level-design.md).
+
+### D18 – Time precision
+- **Decision:** times in files are written with **3 decimals** (resolution 0.001 s). Tests treat two times as equal when they differ by less than **0.001**. Inside the simulator, computation keeps full precision.
+- **Why:** 0.001 s is far below anything meaningful for elevators. The contract fixes the decimal point but not the number of decimals.
+
+### D19 – Simulator details
+- **`Trip`** is the simulator's internal class for one request while it is handled (state, assigned elevator, drawn boarding time, retry link). It is internal, so it is not governed by the contract, which covers only data passed between components.
+- **Same-time events** are handled in the order they were scheduled, so a run is always reproducible.
+- **An idle elevator already at the pickup floor** opens its doors immediately (as in the contract example: `ASSIGN` 3.10 → `PICKUP` 5.10).
+- **A passenger arriving while their assigned elevator stands at the floor with doors open** boards immediately.
+- The number of elevators is the length of `building.elevators` in the config. One `SimElevator` (and one algorithm `ElevatorModel`) is built per entry.
+
+---
+
+## Algorithm Requirements and Decisions
+
+- **R1 – Priority for the longest-waiting passengers:** the algorithm must give extra weight to passengers who have been waiting a long time, so no one gets "stuck". → Solved by A2.
+- **R2 – Baseline for comparison:** we also implement a simple algorithm to compare the smart algorithm against. → Solved by A5.
+
+### A1 – Choose by marginal cost
+For each candidate elevator, compute how much the **total cost of all passengers** grows if the new request is added: the new passenger's cost plus the delay caused to passengers already assigned to that elevator. Choose the elevator with the lowest marginal cost. This directly targets the objective: the sum of all passengers' times, not only the new one's.
+
+### A2 – Gradual priority for long waits
+Each passenger's cost is `total time + wait² / 120`. The longer someone has waited, the more each extra second of waiting costs. After 60 s of waiting an extra second costs double. The constant (120) is a parameter of the algorithm and will be tested in experiments. Priority acts through the choice of elevator: the algorithm avoids elevators where the new passenger would delay someone who has already waited long.
+
+### A3 – Exclude elevators predicted full
+An elevator predicted to be full at the pickup floor is excluded. If all are predicted full, the cheapest one is chosen anyway. The algorithm counts passengers itself and corrects with `persons` from `ElevatorState` when present (it is optional in the contract).
+
+### A4 – Ties and precision
+Costs that differ by less than 0.01 are treated as equal, and ties go to the elevator listed first in the config. This keeps the PC (about 16 significant digits) and the ESP32 (MicroPython floats, about 7 digits) on the same decision.
+
+### A5 – Baseline: nearest elevator
+The baseline picks the elevator closest to `src` in floors, among those serving both `src` and `dst`. Ties go by config order. It does not check capacity or delays to others, so the comparison shows what the smart algorithm adds. For experiments, the smart algorithm also has switches (`use_priority`, `use_capacity`) to measure each part's contribution.
 
 ---
 
@@ -215,7 +272,7 @@ scenarios/            example configs and request files
 | Waiting time | `PICKUP − ASSIGN` |
 | Travel time | `DROPOFF − PICKUP` |
 | Full arrivals | Number of retries (D4) |
-| Failed requests | Number of timeouts (D10) |
+| Failed requests | Number of timeouts and invalid responses (D10) |
 | Algorithm response time | Milliseconds (D10), important for the ESP32 |
 
 ---

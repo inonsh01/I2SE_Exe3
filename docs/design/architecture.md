@@ -1,7 +1,9 @@
 # High-Level Architecture – Smart Elevator Allocation System
 
 Phase 2 deliverable (assignment item 3): the main software components, assuming the allocation
-method is both simulated on a PC and run on an ESP32 microcontroller.
+method is both simulated on a PC and run on an ESP32 microcontroller. Class-level detail is in
+[`low-level-design.md`](low-level-design.md), and the allocation method in
+[`allocation-method.md`](allocation-method.md).
 
 Decision IDs (P*, D*, R*) refer to [`decisions.md`](decisions.md). All data formats are defined by the
 class contract ([`contracts/CONTRACT.md`](../../contracts/CONTRACT.md)) and are never extended (P1).
@@ -38,7 +40,7 @@ flowchart LR
 |---|---|---|---|---|
 | 0 | **Contract I/O** | `src/contract_io` | PC | Read and write `config.json`, `requests.csv` and `output.csv`. Validate against the schema and enforce the rules in contract §13. Every PC component uses it, so they all "speak contract" the same way. |
 | ★ | **Elevator core** | `src/elevator_core` | PC + ESP32 | Shared, MicroPython-compatible code (D11): elevator rules (`rules`), allocation algorithms (`allocation`), and wire format (`protocol`). |
-| 1 | **Generator** | `src/generator` | PC | `config.json` + scenario parameters → finite, sorted `requests.csv` (D3). |
+| 1 | **Generator** | `src/generator` | PC | `config.json` + traffic pattern parameters → finite, sorted `requests.csv` (D3). |
 | 2 | **Simulator** | `src/simulator` | PC | Discrete-event simulation of the building (D17). Operates elevators by fixed rules, talks to the algorithm over TCP, writes `output.csv` and `errors.log`. Makes no decisions (D1). |
 | 3 | **Algorithm service** | `src/algo_server`, `firmware/esp32` | PC or ESP32 | TCP server. Receives config, states and requests, and answers each request with a `Response`. Two thin wrappers around the same elevator core. |
 | 4 | **Analysis** | `src/analysis` | PC | Metrics from `output.csv` (linking retries `R5-2`…), matplotlib charts (D16). |
@@ -88,7 +90,8 @@ flowchart TB
     SIM -->|"--algo host:port"| OTHER
 ```
 
-Switching algorithms means only changing the address. The simulator does not know or care what is
+The ESP32 always runs its own WiFi access point `Elevator-ESP32` at the fixed address `192.168.4.1`
+(D12). Switching algorithms means only changing the address. The simulator does not know or care what is
 on the other side (P2, P3).
 
 ---
@@ -161,12 +164,12 @@ stateDiagram-v2
 ## 6. GUI Design (D15, D16)
 
 ```
- Event source ──► Timeline model ──► pygame renderer
+ Event source ──► ReplayTimeline ──► pygame renderer
    ├─ FileEventSource   (now: config.json + output.csv)
    └─ LiveEventSource   (future: running simulator)
 ```
 
-- The timeline model rebuilds each elevator's movement between stops from the motion model, so the
+- `ReplayTimeline` rebuilds each elevator's movement between stops from the motion model, so the
   renderer can ask "where is every elevator at time *t*?" at 60 frames per second.
 - Controls: play / pause, speed, seek, side-by-side comparison of two runs.
 - Adding the live view later means adding a new event source. The renderer does not change.
@@ -180,6 +183,6 @@ stateDiagram-v2
 | P1 Contract is fixed | `contract_io` validates every file. `protocol` sends pure contract messages. |
 | P2 Any algorithm runs | The simulator talks to the algorithm only through TCP + contract messages, and never imports `allocation`. |
 | P3 Algorithm is a separate program | `algo_server` and `firmware/esp32` are standalone servers. |
-| P4 No simulator settings | The simulator's only inputs are `config.json` and `requests.csv`. Scenario settings live in the generator. |
+| P4 No simulator settings | The simulator's only inputs are `config.json` and `requests.csv`. Traffic pattern settings live in the generator. |
 | Constitution IV (one core) | `elevator_core` + `tests/vectors` run on CPython and MicroPython. |
 | Constitution V (testable) | Each component reads and writes contract files, so each can be tested alone with fixtures. The contract example is an automated simulator test (D6). |

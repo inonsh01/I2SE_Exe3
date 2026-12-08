@@ -1,6 +1,7 @@
 <!--
 Sync Impact Report
-- Version change: 1.1.0 → 1.1.1 (PATCH: technology line updated with Phase 2 decisions D12–D17)
+- Version change: 1.1.1 → 1.1.2 (PATCH: golden test values and decision ID ranges updated for Phase 3)
+- Previous: 1.1.0 → 1.1.1 (PATCH: technology line updated with Phase 2 decisions D12–D17)
 - Previous: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance)
 - Modified principles:
   II. Any Compliant Algorithm Runs on Our Simulator: the simulator makes no decisions; it
@@ -85,8 +86,9 @@ One shared core keeps the two targets from drifting apart.
 ### V. Design Before Code, Verified by Tests
 
 - No implementation starts before its spec and plan exist and reference the relevant decisions.
-- The worked example in contract section 12 (`PICKUP` 5.10, `DROPOFF` 22.22) MUST be an
-  automated test of the simulator's motion and door timing.
+- The worked example in contract section 12 MUST be an automated test of the simulator's motion
+  and door timing, run with `std = 0`: `PICKUP` 5.100 and `DROPOFF` 22.217 (the contract shows
+  22.22), within 0.001 (D6, D18).
 - Every metric MUST be computable from `output.csv` alone, linking retry requests (`R5-2`,
   `R5-3`, ...) to their original request.
 - Each component (generator, simulator, algorithm, firmware, GUI) MUST be testable on its own,
@@ -123,7 +125,7 @@ the code follows them.
 - Each implementation feature follows the Spec Kit flow: `/speckit-specify` →
   (`/speckit-clarify`) → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`.
 - Design decisions are recorded in `docs/design/decisions.md` with the problem, the decision and
-  the reason. Specs and plans reference decisions by ID (P1–P4, D1–D17, R1–R2).
+  the reason. Specs and plans reference decisions by ID (P1–P4, D1–D19, R1–R2, A1–A5).
 - A change that affects a recorded decision MUST update `decisions.md` in the same change.
 
 ## Governance
@@ -137,4 +139,4 @@ the code follows them.
 - The contract itself is outside this constitution's authority. Principle I cannot be amended
   unless the course staff change the contract.
 
-**Version**: 1.1.1 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+**Version**: 1.1.2 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
