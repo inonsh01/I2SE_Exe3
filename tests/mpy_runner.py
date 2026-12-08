@@ -16,6 +16,7 @@ MODULES = [
     "test_protocol",
     "test_elevator_model",
     "test_nearest",
+    "test_timeline",
 ]
 
 

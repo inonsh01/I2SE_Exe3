@@ -112,7 +112,7 @@ rules.
 
 ### Tests for User Story 2 ⚠️
 
-- [ ] T007 [P] [US2] Write failing tests in `tests/unit/core/test_timeline.py`:
+- [X] T007 [P] [US2] Write failing tests in `tests/unit/core/test_timeline.py`:
   - **Contract example:** E1 idle at 0 at time 0, commit R1 0→7 at 3.10, and `timeline(3.10)`
     gives pickup 5.100 and dropoff 22.217 within 0.001 (SC-003).
   - **Start time:** a state time later than `now` starts the walk at the state time (FR-008).
@@ -126,7 +126,7 @@ rules.
   - **Idle at the pickup floor:** the doors open at `now`, and pickup = `now + door_open_s` (D19).
   - `request_ids()` keeps commit order.
   Add `test_timeline` to `tests/mpy_runner.py`. Covers FR-006–FR-008.
-- [ ] T008 [P] [US2] Extend `tests/unit/core/test_elevator_model.py` with a passenger section. It
+- [X] T008 [P] [US2] Extend `tests/unit/core/test_elevator_model.py` with a passenger section. It
   covers FR-003–FR-005 and data-model.md AssignedPassenger.status, AssignedPassenger.direction and
   ElevatorModel.passengers:
   - **Commit:** inserts the trip via `LookQueue.insert_trip` and adds a waiting passenger.
@@ -146,23 +146,23 @@ rules.
 
 ### Implementation for User Story 2
 
-- [ ] T009 [US2] Implement `AssignedPassenger` (`from_request`, fields per data-model.md
+- [X] T009 [US2] Implement `AssignedPassenger` (`from_request`, fields per data-model.md
   AssignedPassenger), and add `ElevatorModel.commit`, `ElevatorModel.with_request` (hand-written
   copy, research R6) and `ElevatorModel.on_board_count` in `src/elevator_core/allocation.py`.
   Depends on T008.
-- [ ] T010 [US2] Complete `ElevatorModel.sync` with research R3 steps 1–4 in
+- [X] T010 [US2] Complete `ElevatorModel.sync` with research R3 steps 1–4 in
   `src/elevator_core/allocation.py`:
   - served stops by suffix match, with the multiset fallback
   - exits, then direction-aware boarding
   - the persons correction
   - removal of stale passengers
   Depends on T009.
-- [ ] T011 [US2] Implement `Timeline` (`pickup_time`, `dropoff_time`, `is_full_at_pickup`,
+- [X] T011 [US2] Implement `Timeline` (`pickup_time`, `dropoff_time`, `is_full_at_pickup`,
   `request_ids`) and `ElevatorModel.timeline(now)`, following the research R4 walk, in
   `src/elevator_core/allocation.py`. Use `MotionModel.travel_time`, door times, mean boarding,
   exits before boarding, leaving-direction checks, and full-at-pickup handling. Depends on T007 and
   T010.
-- [ ] T012 [US2] Run `pytest tests/unit/core` and `micropython tests/mpy_runner.py` until both are
+- [X] T012 [US2] Run `pytest tests/unit/core` and `micropython tests/mpy_runner.py` until both are
   green. Depends on T011.
 
 **Checkpoint**: Predictions match hand calculations on both runtimes.
