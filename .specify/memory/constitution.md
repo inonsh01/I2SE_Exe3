@@ -1,6 +1,7 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance)
+- Version change: 1.1.0 → 1.1.1 (PATCH: technology line updated with Phase 2 decisions D12–D17)
+- Previous: 1.0.0 → 1.1.0 (MINOR: materially expanded guidance)
 - Modified principles:
   II. Any Compliant Algorithm Runs on Our Simulator: the simulator makes no decisions; it
       operates elevators by fixed rules (wording clarified)
@@ -109,7 +110,9 @@ the code follows them.
 - **Units:** time in seconds from t=0, floors as integers, speed in floors/s, acceleration in
   floors/s², exactly as in the contract.
 - **Technology:** Python (CPython) for the simulator, generator, GUI and PC algorithm;
-  MicroPython on the ESP32 (D11).
+  MicroPython on the ESP32 (D11). ESP32 link over WiFi (D12); TCP with one JSON message per
+  line (D13); discrete-event simulation engine (D17); pygame + matplotlib for the GUI (D16).
+  The full architecture is in `docs/design/architecture.md`.
 
 ## Development Workflow
 
@@ -120,7 +123,7 @@ the code follows them.
 - Each implementation feature follows the Spec Kit flow: `/speckit-specify` →
   (`/speckit-clarify`) → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`.
 - Design decisions are recorded in `docs/design/decisions.md` with the problem, the decision and
-  the reason. Specs and plans reference decisions by ID (P1–P4, D1–D11, R1–R2).
+  the reason. Specs and plans reference decisions by ID (P1–P4, D1–D17, R1–R2).
 - A change that affects a recorded decision MUST update `decisions.md` in the same change.
 
 ## Governance
@@ -134,4 +137,4 @@ the code follows them.
 - The contract itself is outside this constitution's authority. Principle I cannot be amended
   unless the course staff change the contract.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
+**Version**: 1.1.1 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08

@@ -130,6 +130,76 @@ config.json + requests.csv ──► Simulator ◄──network (JSON)──► 
 
 ---
 
+## Phase 2 Decisions (High-Level Design)
+
+See [`architecture.md`](architecture.md) for how these fit together.
+
+### D12 – ESP32 link: WiFi
+- **Decision:** the ESP32 connects over **WiFi**, not BLE.
+- **Why:** with WiFi the simulator connects to the ESP32 exactly like it connects to the PC algorithm, only the address differs (P3). BLE would need separate connection code and splitting messages into small packets (about 20–240 bytes), since an `ElevatorState` with a long queue may not fit.
+- **If the university network blocks device-to-device traffic:** use a phone hotspot, or have the ESP32 run its own access point and connect the PC to it.
+
+### D13 – Network protocol
+- **Transport:** TCP, one JSON message per line (newline-terminated).
+- **Roles:** the algorithm is the **server** (listens on a host and port). The simulator is the **client** and is given the address: `--algo host:port`.
+- **Message identification by shape**, since a `"type"` field cannot be added (P1):
+
+  | If the message has... | It is |
+  |---|---|
+  | `building` | config (`SimulationConfig`) |
+  | `src` | `Request` |
+  | `queue` | `ElevatorState` |
+
+  Messages on the wire are exactly the contract messages, with no envelope. Another team only needs to know "TCP, one JSON per line".
+- **Session:** connect → config (once, contract §4) → `ElevatorState` for all elevators before each `Request` (D9) → `Request` → wait for `Response` (clock paused, D10) → `ElevatorState` on every change → … → close.
+- Only a `Request` gets a reply. The config and `ElevatorState` messages do not.
+
+### D14 – Folder structure
+```
+contracts/            class contract, unchanged
+docs/design/          decisions, architecture, later class diagrams
+specs/                Spec Kit feature specs
+src/
+  elevator_core/      ★ shared by PC and ESP32, MicroPython-compatible
+    rules             motion formula, LOOK stop ordering
+    allocation        smart algorithm + baseline
+    protocol          message identification, JSON line encode/decode
+  contract_io/        PC: config and CSV read/write, contract §13 checks
+  generator/          PC: request generator
+  simulator/          PC: event engine, elevators, algorithm link, output
+  algo_server/        PC: TCP server wrapping elevator_core
+  analysis/           PC: metrics and charts from output.csv
+  gui/                PC: replay viewer
+firmware/esp32/       MicroPython: WiFi + TCP server wrapping elevator_core
+tests/
+  vectors/            ★ shared test vectors, run on CPython and MicroPython
+scenarios/            example configs and request files
+```
+- The simulator uses only `elevator_core.rules` and `elevator_core.protocol`. It never imports `allocation`: it meets the algorithm only over the network, like any other team's algorithm (P2).
+- `algo_server` and `firmware/esp32` are two thin wrappers around the same core. They differ only in networking.
+
+### D15 – GUI: replay from files
+- **Decision:** the GUI replays a finished run from `config.json` + `output.csv`, like a video: play, pause, speed control, seek, and two runs side by side (e.g. smart vs baseline).
+- **Positions between stops** are reconstructed exactly from the motion model (D8): arrival time at a stop = event time − `door_open_s`, and departure from the previous stop = arrival − computed trip time.
+- **Why:** the GUI stays fully separate and reads contract files only, as in the contract's flow diagram. It can replay any team's `output.csv`.
+- **Future: live view.** A live mode during a running simulation is planned for later (e.g. for the ESP32 demo). The GUI reads events from an abstract **event source**: today a file source, later a live simulator source, with no change to the drawing code.
+
+### D16 – GUI technology
+- **Decision:** **pygame** for the replay animation, **matplotlib** for metric charts (produced by the analysis component, also used in the final report).
+- **Why:** pygame is built for smooth 2D animation and keyboard and mouse control, and stays in Python. tkinter animates poorly, matplotlib is weak at interactive animation, and a web UI would add a second language.
+
+### D17 – Simulation engine: discrete-event
+- **Decision:** the simulator is **discrete-event**. It keeps a time-ordered queue of future events and jumps directly from one event to the next. Handling an event computes when the next ones happen and schedules them (e.g. "doors fully open at 5.10 → boarding done at 6.30").
+- **Why:**
+  - **Exact times.** Times come straight from the motion and door formulas, so the contract example (`DROPOFF` 22.22) matches exactly. A fixed time step of 0.1 s would detect the arrival at 20.3 instead of 20.2167, and errors would accumulate at every stop.
+  - **Faithful to the continuous model.** Since motion has a closed-form solution (D8), there is no need to sample it.
+  - **Matches a real elevator controller**, which reacts to sensor events (floor sensor, door switch, button) rather than polling.
+  - **Fits earlier decisions:** pausing the clock for the algorithm (D10) means not advancing to the next event until the `Response` arrives, and floor-pass reports (D9) are one more event type.
+  - **Efficient:** work is done only when something happens.
+- The GUI still animates smoothly, because it computes positions at any moment from the formulas (D15).
+
+---
+
 ## Algorithm Requirements (for Phase 3)
 
 - **R1 – Priority for the longest-waiting passengers:** the algorithm must give extra weight to passengers who have been waiting a long time, so no one gets "stuck". For example, the waiting cost grows faster than linearly with time. The exact method is chosen in the algorithm design phase.
@@ -150,8 +220,6 @@ config.json + requests.csv ──► Simulator ◄──network (JSON)──► 
 
 ---
 
-## Open for Phase 2 (High-Level Design)
-- WiFi or BLE for the ESP32.
-- Exact network protocol (e.g. TCP, WebSocket or HTTP).
-- Folder structure and naming.
-- GUI technology.
+## Future Work
+- **Live GUI view** during a running simulation (D15).
+- **Endless demo mode** for the generator, for display only (D3).
