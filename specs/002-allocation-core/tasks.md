@@ -177,13 +177,13 @@ rules.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T013 [P] [US3] Write failing tests in `tests/unit/core/test_cost.py`:
+- [X] T013 [P] [US3] Write failing tests in `tests/unit/core/test_cost.py`:
   - `passenger_cost(3.1, 5.1, 22.217)` = 19.117 + 4/120 with priority on, and 19.117 with it off.
   - A custom `wait_scale` changes only the second term.
   - `total(timeline, passengers)` sums over every passenger.
   Add `test_cost` to `tests/mpy_runner.py`. Covers FR-009, per data-model.md
   CostFunction.wait_scale and CostFunction.use_priority.
-- [ ] T014 [P] [US3] Write failing tests in `tests/unit/core/test_smart.py`. Build every scenario
+- [X] T014 [P] [US3] Write failing tests in `tests/unit/core/test_smart.py`. Build every scenario
   from `alloc_fixtures` with **hand-checked numbers written in a comment** above each test, and run
   each through `AlgorithmSession`:
   - **Worked example (allocation-method §3):** E1 empty and far, E2 near with 6 on board to 15. The
@@ -204,16 +204,16 @@ rules.
     switches on (data-model.md SmartAllocator parameters). `ALGORITHMS["smart"]` is
     `SmartAllocator`.
   Add `test_smart` to `tests/mpy_runner.py`. Covers FR-010–FR-016.
-- [ ] T015 [P] [US3] Write a failing performance test in
+- [X] T015 [P] [US3] Write a failing performance test in
   `tests/unit/test_allocation_performance.py` (pytest only). Set up 4 elevators with 20 committed
   passengers each, then time one `on_request`. Assert that the best of 3 runs is under 50 ms
   (SC-005, research R9).
 
 ### Implementation for User Story 3
 
-- [ ] T016 [US3] Implement `CostFunction` in `src/elevator_core/allocation.py` (`passenger_cost`,
+- [X] T016 [US3] Implement `CostFunction` in `src/elevator_core/allocation.py` (`passenger_cost`,
   `total`). Depends on T013.
-- [ ] T017 [US3] Implement `SmartAllocator(wait_scale, tie_tolerance, use_priority, use_capacity)`
+- [X] T017 [US3] Implement `SmartAllocator(wait_scale, tie_tolerance, use_priority, use_capacity)`
   in `src/elevator_core/allocation.py`, per research R5:
   - `on_config` / `on_state` work like `NearestAllocator`.
   - `on_request` computes, per serving elevator, `before` and `after` with the same `now`, the
@@ -224,7 +224,7 @@ rules.
     the baseline.
   - Register it in `ALGORITHMS`.
   Depends on T011, T014 and T016.
-- [ ] T018 [US3] Run `pytest` and `micropython tests/mpy_runner.py` until both are green, including
+- [X] T018 [US3] Run `pytest` and `micropython tests/mpy_runner.py` until both are green, including
   the performance test. Depends on T015 and T017.
 
 **Checkpoint**: Both algorithms work on both runtimes.

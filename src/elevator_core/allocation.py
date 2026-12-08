@@ -121,6 +121,30 @@ class Timeline:
         return list(self._order)
 
 
+class CostFunction:
+    """Per-passenger cost (A2): total time plus a waiting penalty that grows with the wait."""
+
+    def __init__(self, wait_scale=120, use_priority=True):
+        self.wait_scale = wait_scale
+        self.use_priority = use_priority
+
+    def passenger_cost(self, request_time, pickup, dropoff):
+        cost = dropoff - request_time
+        if self.use_priority:
+            wait = pickup - request_time
+            cost += wait * wait / self.wait_scale
+        return cost
+
+    def total(self, timeline, passengers):
+        """Sum over the passengers the timeline has predictions for."""
+        total = 0.0
+        for p in passengers:
+            if timeline.has(p.request_id):
+                total += self.passenger_cost(p.request_time, timeline.pickup_time(p.request_id),
+                                             timeline.dropoff_time(p.request_id))
+        return total
+
+
 class ElevatorModel:
     """The algorithm's prediction of one elevator, corrected by every ElevatorState."""
 
@@ -295,4 +319,39 @@ class NearestAllocator(_ModelBasedAllocator):
         return best[1].spec.id
 
 
-ALGORITHMS = {"nearest": NearestAllocator}
+class SmartAllocator(_ModelBasedAllocator):
+    """Marginal cost (A1) with gradual priority (A2), capacity exclusion (A3) and
+    tolerance ties in config order (A4)."""
+
+    def __init__(self, wait_scale=120, tie_tolerance=0.01, use_priority=True, use_capacity=True):
+        _ModelBasedAllocator.__init__(self)
+        self.wait_scale = wait_scale
+        self.tie_tolerance = tie_tolerance
+        self.use_priority = use_priority
+        self.use_capacity = use_capacity
+        self.cost = CostFunction(wait_scale, use_priority)
+        self.last_decision = []
+
+    def on_request(self, request):
+        now = float(request["time_s"])
+        rid = request["request_id"]
+        results = []  # (elevator_id, marginal, full, model) in config order
+        for model in self._candidates(request):
+            before = self.cost.total(model.timeline(now), model.passengers)
+            trial = model.with_request(request)
+            timeline = trial.timeline(now)
+            after = self.cost.total(timeline, trial.passengers)
+            results.append((model.spec.id, after - before, timeline.is_full_at_pickup(rid), model))
+        self.last_decision = [(r[0], r[1], r[2]) for r in results]
+
+        pool = results
+        if self.use_capacity:
+            pool = [r for r in results if not r[2]] or results
+        lowest = min(r[1] for r in pool)
+        for r in pool:
+            if r[1] <= lowest + self.tie_tolerance:
+                r[3].commit(request)
+                return r[0]
+
+
+ALGORITHMS = {"smart": SmartAllocator, "nearest": NearestAllocator}

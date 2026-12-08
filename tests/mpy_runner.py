@@ -17,6 +17,8 @@ MODULES = [
     "test_elevator_model",
     "test_nearest",
     "test_timeline",
+    "test_cost",
+    "test_smart",
 ]
 
 
