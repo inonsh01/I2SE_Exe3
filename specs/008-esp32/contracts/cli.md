@@ -3,6 +3,7 @@
 ## Board log (USB, viewed with `mpremote`)
 
 ```
+micropython 1.29.0 on esp32
 access point Elevator-ESP32 at 192.168.4.1
 listening on 192.168.4.1:5000 (smart)
 connection from 192.168.4.2:50123
@@ -11,7 +12,7 @@ protocol error: <message>
 connection from 192.168.4.2:50123 closed: 1300 requests, 1300 answered
 ```
 
-`local.py` prints the same lines, without the access point line and the memory line when the
+`local.py` prints the same lines (its first line names the PC's interpreter), without the access point line and the memory line when the
 platform has no `gc.mem_free`.
 
 ## `micropython firmware/esp32/local.py [--port N] [--algo NAME]`

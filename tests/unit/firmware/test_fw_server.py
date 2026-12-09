@@ -255,3 +255,9 @@ def test_works_without_sendall_and_with_partial_sends():
     assert server.serve_connection(conn, Always(), [].append) == (2, 2)
     assert conn.replies() == [{"request_id": "R1", "elevator_id": "E1"},
                               {"request_id": "R2", "elevator_id": "E1"}]
+
+
+def test_runtime_text_names_the_interpreter_and_its_version():
+    text = server.runtime_text()
+    version = ".".join([str(n) for n in sys.implementation.version[:3]])
+    assert text == "%s %s on %s" % (sys.implementation.name, version, sys.platform)

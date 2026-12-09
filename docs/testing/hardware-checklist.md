@@ -3,7 +3,8 @@
 Run before every demo and after every code upload to the board. See
 [`testing-strategy.md`](../design/testing-strategy.md) §2.6 and decisions D10, D12 and T5.
 
-**One-time setup:** flash MicroPython on the ESP32 (README, ESP32 demo), then upload the shared
+**One-time setup:** flash MicroPython **1.29** on the ESP32 (README, ESP32 demo; the firmware is
+tested on 1.26 to 1.29), then upload the shared
 core and the firmware with `scripts/esp32_upload.sh`. Repeat the upload after every code change.
 
 **Automated checks (3, 4, 5, 8):** connect the PC to `Elevator-ESP32`, then run
@@ -46,6 +47,6 @@ hundreds of ms. The targets leave room for a busy board while staying far below 
 
 ## Results Log
 
-| Date | Firmware commit | 1 | 2 | 3 | 4 | 5 (avg / max ms) | 6 | 7 | 8 (free memory start → end) | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | |
+| Date | Firmware commit | MicroPython (first log line) | 1 | 2 | 3 | 4 | 5 (avg / max ms) | 6 | 7 | 8 (free memory start → end) | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | | | |

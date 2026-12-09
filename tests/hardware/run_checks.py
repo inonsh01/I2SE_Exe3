@@ -180,7 +180,7 @@ def write_report(folder, stamp, address, checks):
     by_number = {c.number: c for c in checks}
     five = by_number.get(5)
     timing = five.detail.split(" (")[0] if five and five.passed is not None else ""
-    row = "| %s | %s | | | %s | %s | %s %s | | | %s | automated part |" % (
+    row = "| %s | %s | | | | %s | %s | %s %s | | | %s | automated part |" % (
         time.strftime("%Y-%m-%d"), _commit(), by_number[3].mark, by_number[4].mark,
         five.mark if five else "", timing, by_number[8].mark)
     lines = ["# ESP32 hardware checks, %s" % time.strftime("%Y-%m-%d %H:%M"), "",
@@ -188,8 +188,9 @@ def write_report(folder, stamp, address, checks):
              "- Run files: `%s`" % folder, "", "## Automated checks", ""]
     lines += ["- " + c.line() for c in checks]
     lines += ["", "## Row for the Results Log", "",
-              "Copy into `docs/testing/hardware-checklist.md` and fill in the manual checks "
-              "(1, 2, 6, 7) and the free memory of check 8:", "", row, ""]
+              "Copy into `docs/testing/hardware-checklist.md` and fill in the MicroPython version "
+              "(the board's first log line), the manual checks (1, 2, 6, 7) and the free memory "
+              "of check 8:", "", row, ""]
     path = os.path.join(os.path.dirname(folder), "report-%s.md" % stamp)
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))

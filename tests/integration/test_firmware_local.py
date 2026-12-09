@@ -52,7 +52,8 @@ def test_other_algorithm_setting_is_used(tmp_path, interpreter):
     requests = RequestGenerator(config, pattern=PATTERNS["lunch"], duration_s=300).generate()
     _, expected = run(config, requests, InProcessAlgorithmLink(ALGORITHMS["nearest"]()), tmp_path, "pc")
     with running_firmware(interpreter, algo="nearest") as (port, log):
-        assert log[0].endswith("(nearest)")
+        assert log[0].startswith(interpreter if interpreter == "micropython" else "cpython")
+        assert log[1].endswith("(nearest)")
         _, got = run(config, requests, TcpAlgorithmLink("127.0.0.1", port), tmp_path, "fw")
     assert got == expected
 

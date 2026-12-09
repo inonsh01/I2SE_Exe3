@@ -301,7 +301,9 @@ The result is the same `output.csv` the PC algorithm gives for the same inputs (
 **One-time setup of a board:**
 
 1. Install the tools: `pip install -e ".[esp32]"` (`esptool` and `mpremote`).
-2. Download the official MicroPython image for `ESP32_GENERIC` from micropython.org.
+2. Download the official MicroPython **1.29** image for `ESP32_GENERIC` from micropython.org.
+   The firmware is tested on MicroPython 1.26 (CI) to 1.29 (development machine). Flash 1.29, the
+   version it was developed on. The board prints its version as the first log line.
 3. Flash it once, with the board on USB:
 
    ```bash
@@ -309,7 +311,7 @@ The result is the same `output.csv` the PC algorithm gives for the same inputs (
    ```
 
    ```bash
-   esptool --chip esp32 write_flash -z 0x1000 ESP32_GENERIC-<version>.bin
+   esptool --chip esp32 write_flash -z 0x1000 ESP32_GENERIC-<date>-v1.29.0.bin
    ```
 
 4. Upload the shared core and the firmware. Repeat this after every code change.

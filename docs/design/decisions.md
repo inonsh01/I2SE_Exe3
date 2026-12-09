@@ -329,6 +329,10 @@ These points were open:
   settings. The others are reported as skipped.
 - **Check 4** compares the board's run with an in-process run of the same allocator, which uses the
   same JSON round trip as `algo-server`, so no second server is needed.
+- **MicroPython version:** the board is flashed with 1.29, the development version. The code
+  still supports every version tested, 1.26 (CI) to 1.29: before 1.27 sockets have no `sendall`, so
+  replies fall back to a `send` loop. The board prints its version as the first log line, and the
+  Results Log has a column for it.
 
 ---
 

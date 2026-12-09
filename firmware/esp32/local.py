@@ -55,6 +55,7 @@ def main(argv):
     except ValueError as e:
         print("local.py: error: %s\n%s" % (e, USAGE))
         sys.exit(2)
+    log(server.runtime_text())
     listener = server.open_listener(port, "127.0.0.1")
     log("listening on 127.0.0.1:%d (%s)" % (port, algo))
     try:

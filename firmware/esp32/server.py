@@ -21,6 +21,12 @@ def free_memory():
     return mem_free() if mem_free is not None else None
 
 
+def runtime_text():
+    """E.g. 'micropython 1.29.0 on esp32': goes in the start-up log, so a report says what ran."""
+    version = ".".join([str(n) for n in sys.implementation.version[:3]])
+    return "%s %s on %s" % (sys.implementation.name, version, sys.platform)
+
+
 def peer_text(addr):
     """'ip:port' for an accepted address: a tuple (ESP32, CPython) or raw sockaddr bytes (Unix port)."""
     if isinstance(addr, tuple) and len(addr) >= 2:
