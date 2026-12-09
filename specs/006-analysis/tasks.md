@@ -46,9 +46,9 @@
 
 **Goal**: T2 in the test suite (FR-016–FR-018).
 
-- [ ] T012 [US4] Write the random scenario builder in tests/invariants/scenarios.py (research R6), with a test that every built config passes `check_config`
-- [ ] T013 [US4] Write tests/invariants/test_invariants.py: 24 scenarios in CI (`INVARIANT_SCENARIOS` locally), smart and nearest, checked by `check_run`; every fourth also run twice (rule 8)
-- [ ] T014 [US4] Write tests/integration/test_pipeline.py: `generate` → `algo-server` → `simulate` → `check-run` → `analyze` through the console scripts
+- [X] T012 [US4] Write the random scenario builder in tests/invariants/scenarios.py (research R6), with a test that every built config passes `check_config`
+- [X] T013 [US4] Write tests/invariants/test_invariants.py: 24 scenarios in CI (`INVARIANT_SCENARIOS` locally), smart and nearest, checked by `check_run`; every fourth also run twice (rule 8)
+- [X] T014 [US4] Write tests/integration/test_pipeline.py: `generate` → `algo-server` → `simulate` → `check-run` → `analyze` through the console scripts
 
 ## Phase 7: Polish
 
