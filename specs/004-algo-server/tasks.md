@@ -143,7 +143,7 @@ written first and MUST fail before its implementation task starts.
 
 **Independent Test**: factory outputs and the replies per algorithm.
 
-- [X] T009 [P] [US3] Write failing tests in `tests/unit/algo_server/test_server_choice.py`:
+- [X] T009 [P] [US3] Write failing tests in `tests/unit/algo_server/test_algo_server_choice.py`:
   - `make_allocator()` returns a `SmartAllocator` with priority and capacity on, and returns a new
     object on each call.
   - `make_allocator("nearest")` returns a `NearestAllocator`.
@@ -165,7 +165,7 @@ written first and MUST fail before its implementation task starts.
 
 **Independent Test**: call `main` and run a subprocess.
 
-- [ ] T011 [P] [US4] Write failing tests in `tests/unit/algo_server/test_cli.py`:
+- [X] T011 [P] [US4] Write failing tests in `tests/unit/algo_server/test_algo_server_cli.py`:
   - `--algo nearest --no-priority` exits with code 2, and stderr mentions smart only.
     `--algo best` exits with code 2.
   - A busy port (hold a listening socket on port 0 and pass its port) makes `main` return 1, with
@@ -175,7 +175,7 @@ written first and MUST fail before its implementation task starts.
     - a client connects to that port and gets a reply;
     - after SIGINT, the process exits with code 0 and printed `stopped`.
   - `--help` exits with code 0.
-- [ ] T012 [US4] Implement `main` in `src/algo_server/cli.py` and `src/algo_server/__main__.py`,
+- [X] T012 [US4] Implement `main` in `src/algo_server/cli.py` and `src/algo_server/__main__.py`,
   per research R5. `T011` must pass.
 
 **Checkpoint**: all user stories are done.

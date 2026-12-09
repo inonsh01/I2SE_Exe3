@@ -92,7 +92,8 @@ src/algo_server/
 └── __main__.py                    # python -m algo_server
 tests/unit/core/test_protocol.py   # + StreamSession tests (both runtimes)
 tests/unit/algo_server/
-└── test_cli.py                    # options, busy port, SIGINT (pytest)
+├── test_algo_server_choice.py     # make_allocator, describe
+└── test_algo_server_cli.py        # options, busy port, SIGINT (pytest)
 tests/integration/
 ├── README.md                      # placeholder replaced with real content
 ├── server_fixtures.py             # background server + line client
