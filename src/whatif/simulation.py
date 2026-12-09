@@ -58,6 +58,34 @@ class WhatIfSimulation(Simulation):
         if reassign and not hasattr(allocator, "reconsider"):
             raise ValueError("reassignment needs an allocator with reconsider() (ReassigningSmart)")
 
+    def _on_request(self, trip, now):
+        Simulation._on_request(self, trip, now)
+        if self.reassign and self.result.aborted is None:
+            self._reassign(now)
+
+    # --- reassignment (research R5) -------------------------------------------------------
+
+    def _reassign(self, now):
+        """Reconsider the longest-waiting passengers that can still be moved and that another
+        elevator serves (a passenger only one elevator serves has nowhere to go)."""
+        movable = [(t, e) for e in self.elevators.values() for t in e.waiting
+                   if e.can_give_away(t) and self._has_alternative(t, e)]
+        movable.sort(key=lambda pair: (pair[0].request_time, pair[0].request_id))
+        for trip, old in movable[:self.reconsider]:
+            if not old.can_give_away(trip):
+                continue  # an earlier move this round changed its elevator's stops
+            new_id = self.allocator.reconsider(trip.request_id, now, self.move_margin_s)
+            if new_id is None or new_id == old.id:
+                continue
+            old.unassign(trip, now)
+            for event in self.elevators[new_id].assign(trip, now):
+                self.events.schedule(event)
+            self.result.moves += 1
+
+    def _has_alternative(self, trip, current):
+        return any(other is not current and other.spec.serves(trip.src)
+                   and other.spec.serves(trip.dst) for other in self.elevators.values())
+
     def _open_output(self):
         return BufferedOutput(self.output_path)
 

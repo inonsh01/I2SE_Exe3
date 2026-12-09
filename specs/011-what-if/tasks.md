@@ -14,9 +14,9 @@
 - [X] T007 [US2] Implement `src/whatif/elevator.py` (park_to, arrival) and `src/whatif/simulation.py` with the parking policy (R3, R6)
 
 ## Phase 4: US3 Reassignment (P3)
-- [ ] T008 [US3] Tests for `unassign`, `ReassigningSmart.reconsider` and a crafted move
-- [ ] T009 [US3] Implement `unassign` and `src/whatif/allocator.py`; the reassignment pass in the simulation (R5)
-- [ ] T010 [US3] Run tests in `tests/unit/whatif/test_whatif_run.py`: options off = identical output; each option and both pass the checker on random runs; moves and parking counted
+- [X] T008 [US3] Tests for `unassign`, `ReassigningSmart.reconsider` and a crafted move
+- [X] T009 [US3] Implement `unassign` and `src/whatif/allocator.py`; the reassignment pass in the simulation (R5)
+- [X] T010 [US3] Run tests in `tests/unit/whatif/test_whatif_run.py`: options off = identical output; each option and both pass the checker on random runs; moves and parking counted
 
 ## Phase 5: US4 Measure and conclude (P4)
 - [ ] T011 [US4] Sections 5 and 6 in `scripts/experiments.py`; regenerate `docs/results/`
