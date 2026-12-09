@@ -517,7 +517,6 @@
    "floor": 19,
    "queue": [
     10,
-    0,
     14
    ],
    "persons": 0
@@ -533,7 +532,10 @@
    "elevator_id": "E4",
    "time_s": 76.773,
    "floor": 0,
-   "queue": [],
+   "queue": [
+    0,
+    14
+   ],
    "persons": 0
   },
   {
@@ -558,7 +560,6 @@
    "floor": 19,
    "queue": [
     10,
-    0,
     14
    ],
    "persons": 0
@@ -574,7 +575,10 @@
    "elevator_id": "E4",
    "time_s": 77.038,
    "floor": 0,
-   "queue": [],
+   "queue": [
+    0,
+    14
+   ],
    "persons": 0
   },
   {
@@ -598,16 +602,18 @@
    "time_s": 82.172,
    "floor": 10,
    "queue": [
-    0,
     14
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E3",
    "time_s": 82.172,
    "floor": 20,
-   "queue": [],
+   "queue": [
+    1,
+    0
+   ],
    "persons": 0
   },
   {
@@ -615,10 +621,9 @@
    "time_s": 82.172,
    "floor": 0,
    "queue": [
-    1,
-    0
+    14
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "request_id": "R13",
@@ -632,6 +637,7 @@
    "floor": 18,
    "queue": [
     16,
+    5,
     0
    ],
    "persons": 0
@@ -641,27 +647,28 @@
    "time_s": 83.484,
    "floor": 10,
    "queue": [
-    0,
     14
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E3",
    "time_s": 83.484,
    "floor": 20,
-   "queue": [],
+   "queue": [
+    1,
+    0
+   ],
    "persons": 0
   },
   {
    "elevator_id": "E4",
    "time_s": 83.484,
-   "floor": 1,
+   "floor": 0,
    "queue": [
-    5,
-    0
+    14
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "request_id": "R14",
@@ -674,6 +681,7 @@
    "time_s": 87.978,
    "floor": 16,
    "queue": [
+    5,
     0
    ],
    "persons": 1
@@ -683,29 +691,30 @@
    "time_s": 87.978,
    "floor": 10,
    "queue": [
-    0,
+    14,
+    20,
     14
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E3",
    "time_s": 87.978,
    "floor": 20,
    "queue": [
-    14
+    1,
+    0
    ],
-   "persons": 1
+   "persons": 0
   },
   {
    "elevator_id": "E4",
    "time_s": 87.978,
-   "floor": 1,
+   "floor": 0,
    "queue": [
-    5,
-    0
+    14
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "request_id": "R15",
@@ -718,6 +727,7 @@
    "time_s": 90.155,
    "floor": 16,
    "queue": [
+    5,
     0
    ],
    "persons": 1
@@ -725,9 +735,9 @@
   {
    "elevator_id": "E2",
    "time_s": 90.155,
-   "floor": 10,
+   "floor": 14,
    "queue": [
-    0,
+    20,
     14
    ],
    "persons": 0
@@ -737,20 +747,20 @@
    "time_s": 90.155,
    "floor": 20,
    "queue": [
-    14
+    1,
+    0
    ],
-   "persons": 1
+   "persons": 0
   },
   {
    "elevator_id": "E4",
    "time_s": 90.155,
    "floor": 1,
    "queue": [
-    5,
-    20,
-    0
+    14,
+    20
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "request_id": "R16",
@@ -763,6 +773,7 @@
    "time_s": 92.131,
    "floor": 16,
    "queue": [
+    5,
     0
    ],
    "persons": 2
@@ -770,9 +781,9 @@
   {
    "elevator_id": "E2",
    "time_s": 92.131,
-   "floor": 10,
+   "floor": 14,
    "queue": [
-    0,
+    20,
     14
    ],
    "persons": 0
@@ -782,20 +793,20 @@
    "time_s": 92.131,
    "floor": 20,
    "queue": [
-    14
+    1,
+    0
    ],
-   "persons": 1
+   "persons": 0
   },
   {
    "elevator_id": "E4",
    "time_s": 92.131,
    "floor": 1,
    "queue": [
-    5,
-    20,
-    0
+    14,
+    20
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "request_id": "R17",
@@ -808,6 +819,7 @@
    "time_s": 101.908,
    "floor": 16,
    "queue": [
+    5,
     0,
     8
    ],
@@ -816,28 +828,32 @@
   {
    "elevator_id": "E2",
    "time_s": 101.908,
-   "floor": 0,
+   "floor": 14,
    "queue": [
+    20,
     14
    ],
-   "persons": 1
+   "persons": 0
   },
   {
    "elevator_id": "E3",
    "time_s": 101.908,
-   "floor": 14,
-   "queue": [],
+   "floor": 20,
+   "queue": [
+    1,
+    0
+   ],
    "persons": 0
   },
   {
    "elevator_id": "E4",
    "time_s": 101.908,
-   "floor": 5,
+   "floor": 1,
    "queue": [
-    20,
-    0
+    14,
+    20
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "request_id": "R18",
@@ -850,6 +866,7 @@
    "time_s": 102.777,
    "floor": 16,
    "queue": [
+    5,
     0,
     8
    ],
@@ -858,7 +875,7 @@
   {
    "elevator_id": "E2",
    "time_s": 102.777,
-   "floor": 0,
+   "floor": 20,
    "queue": [
     14
    ],
@@ -867,22 +884,23 @@
   {
    "elevator_id": "E3",
    "time_s": 102.777,
-   "floor": 14,
+   "floor": 20,
    "queue": [
     1,
-    18
+    0
    ],
    "persons": 0
   },
   {
    "elevator_id": "E4",
    "time_s": 102.777,
-   "floor": 5,
+   "floor": 1,
    "queue": [
-    20,
-    0
+    14,
+    18,
+    20
    ],
-   "persons": 1
+   "persons": 3
   },
   {
    "request_id": "R19",
@@ -893,7 +911,7 @@
   {
    "elevator_id": "E1",
    "time_s": 109.581,
-   "floor": 16,
+   "floor": 5,
    "queue": [
     0,
     8
@@ -903,31 +921,33 @@
   {
    "elevator_id": "E2",
    "time_s": 109.581,
-   "floor": 0,
+   "floor": 20,
    "queue": [
-    14
+    16,
+    14,
+    0
    ],
    "persons": 1
   },
   {
    "elevator_id": "E3",
    "time_s": 109.581,
-   "floor": 14,
+   "floor": 1,
    "queue": [
-    1,
-    18
+    0
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E4",
    "time_s": 109.581,
-   "floor": 5,
+   "floor": 1,
    "queue": [
-    20,
-    0
+    14,
+    18,
+    20
    ],
-   "persons": 1
+   "persons": 3
   },
   {
    "request_id": "R20",
@@ -938,7 +958,7 @@
   {
    "elevator_id": "E1",
    "time_s": 112.654,
-   "floor": 16,
+   "floor": 5,
    "queue": [
     0,
     8
@@ -948,33 +968,33 @@
   {
    "elevator_id": "E2",
    "time_s": 112.654,
-   "floor": 0,
+   "floor": 18,
    "queue": [
+    16,
     14,
-    18,
     0
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "elevator_id": "E3",
    "time_s": 112.654,
-   "floor": 14,
+   "floor": 1,
    "queue": [
-    1,
-    18
+    0
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E4",
    "time_s": 112.654,
-   "floor": 5,
+   "floor": 1,
    "queue": [
-    20,
-    0
+    14,
+    18,
+    20
    ],
-   "persons": 1
+   "persons": 3
   },
   {
    "request_id": "R21",
@@ -985,7 +1005,7 @@
   {
    "elevator_id": "E1",
    "time_s": 115.217,
-   "floor": 16,
+   "floor": 5,
    "queue": [
     0,
     8
@@ -995,34 +1015,32 @@
   {
    "elevator_id": "E2",
    "time_s": 115.217,
-   "floor": 14,
+   "floor": 18,
    "queue": [
-    18,
+    16,
+    14,
     0
    ],
-   "persons": 0
+   "persons": 2
   },
   {
    "elevator_id": "E3",
    "time_s": 115.217,
-   "floor": 14,
+   "floor": 0,
    "queue": [
-    1,
-    0,
-    13,
-    18
+    13
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E4",
    "time_s": 115.217,
-   "floor": 5,
+   "floor": 14,
    "queue": [
-    20,
-    0
+    18,
+    20
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "request_id": "R22",
@@ -1033,7 +1051,7 @@
   {
    "elevator_id": "E1",
    "time_s": 117.506,
-   "floor": 16,
+   "floor": 5,
    "queue": [
     0,
     8
@@ -1043,35 +1061,34 @@
   {
    "elevator_id": "E2",
    "time_s": 117.506,
-   "floor": 14,
+   "floor": 18,
    "queue": [
-    18,
-    10,
+    16,
+    14,
     0
    ],
-   "persons": 0
+   "persons": 2
   },
   {
    "elevator_id": "E3",
    "time_s": 117.506,
-   "floor": 14,
+   "floor": 0,
    "queue": [
-    1,
-    0,
     13,
-    18
+    10,
+    0
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E4",
    "time_s": 117.506,
-   "floor": 5,
+   "floor": 14,
    "queue": [
-    20,
-    0
+    18,
+    20
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "request_id": "R23",
@@ -1082,45 +1099,44 @@
   {
    "elevator_id": "E1",
    "time_s": 120.77,
-   "floor": 0,
+   "floor": 5,
    "queue": [
+    0,
     8
    ],
-   "persons": 1
+   "persons": 3
   },
   {
    "elevator_id": "E2",
    "time_s": 120.77,
-   "floor": 14,
+   "floor": 17,
    "queue": [
-    18,
-    17,
-    10,
+    16,
+    14,
     0
    ],
-   "persons": 0
+   "persons": 3
   },
   {
    "elevator_id": "E3",
    "time_s": 120.77,
-   "floor": 14,
+   "floor": 0,
    "queue": [
-    1,
-    0,
     13,
-    18
+    10,
+    0
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E4",
    "time_s": 120.77,
-   "floor": 5,
+   "floor": 14,
    "queue": [
-    20,
-    0
+    18,
+    20
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "request_id": "R24",
@@ -1131,45 +1147,44 @@
   {
    "elevator_id": "E1",
    "time_s": 122.214,
-   "floor": 0,
+   "floor": 5,
    "queue": [
+    0,
     8
    ],
-   "persons": 1
+   "persons": 3
   },
   {
    "elevator_id": "E2",
    "time_s": 122.214,
-   "floor": 14,
+   "floor": 17,
    "queue": [
-    18,
-    17,
-    10,
+    16,
+    14,
     0
    ],
-   "persons": 0
+   "persons": 3
   },
   {
    "elevator_id": "E3",
    "time_s": 122.214,
-   "floor": 13,
+   "floor": 0,
    "queue": [
-    1,
-    0,
     13,
-    18
+    10,
+    0
    ],
    "persons": 1
   },
   {
    "elevator_id": "E4",
    "time_s": 122.214,
-   "floor": 5,
+   "floor": 14,
    "queue": [
-    20,
-    0
+    18,
+    20
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "request_id": "R25",
@@ -1180,47 +1195,45 @@
   {
    "elevator_id": "E1",
    "time_s": 122.514,
-   "floor": 0,
+   "floor": 5,
    "queue": [
     0,
     8,
     10
    ],
-   "persons": 1
+   "persons": 3
   },
   {
    "elevator_id": "E2",
    "time_s": 122.514,
-   "floor": 14,
+   "floor": 17,
    "queue": [
-    18,
-    17,
-    10,
+    16,
+    14,
     0
    ],
-   "persons": 0
+   "persons": 3
   },
   {
    "elevator_id": "E3",
    "time_s": 122.514,
-   "floor": 13,
+   "floor": 0,
    "queue": [
-    1,
-    0,
     13,
-    18
+    10,
+    0
    ],
    "persons": 1
   },
   {
    "elevator_id": "E4",
    "time_s": 122.514,
-   "floor": 5,
+   "floor": 14,
    "queue": [
-    20,
-    0
+    18,
+    20
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "request_id": "R26",
@@ -1241,36 +1254,34 @@
   {
    "elevator_id": "E2",
    "time_s": 129.0,
-   "floor": 18,
+   "floor": 16,
    "queue": [
-    17,
+    14,
+    0
+   ],
+   "persons": 4
+  },
+  {
+   "elevator_id": "E3",
+   "time_s": 129.0,
+   "floor": 0,
+   "queue": [
+    13,
     10,
     0
    ],
    "persons": 1
   },
   {
-   "elevator_id": "E3",
-   "time_s": 129.0,
-   "floor": 13,
-   "queue": [
-    1,
-    0,
-    -2,
-    -1,
-    13,
-    18
-   ],
-   "persons": 1
-  },
-  {
    "elevator_id": "E4",
    "time_s": 129.0,
-   "floor": 20,
+   "floor": 18,
    "queue": [
-    0
+    20,
+    -2,
+    -1
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "request_id": "R27",
@@ -1284,39 +1295,37 @@
    "floor": 0,
    "queue": [
     8,
-    10,
+    10
+   ],
+   "persons": 2
+  },
+  {
+   "elevator_id": "E2",
+   "time_s": 139.398,
+   "floor": 14,
+   "queue": [
+    0,
     20
    ],
    "persons": 3
   },
   {
-   "elevator_id": "E2",
+   "elevator_id": "E3",
    "time_s": 139.398,
-   "floor": 17,
+   "floor": 13,
    "queue": [
     10,
     0
    ],
-   "persons": 2
-  },
-  {
-   "elevator_id": "E3",
-   "time_s": 139.398,
-   "floor": 0,
-   "queue": [
-    -2,
-    -1,
-    13,
-    18
-   ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E4",
    "time_s": 139.398,
    "floor": 20,
    "queue": [
-    0
+    -2,
+    -1
    ],
    "persons": 0
   },
@@ -1331,41 +1340,41 @@
    "time_s": 146.987,
    "floor": 8,
    "queue": [
-    10,
-    20
+    10
    ],
-   "persons": 2
+   "persons": 1
   },
   {
    "elevator_id": "E2",
    "time_s": 146.987,
-   "floor": 10,
+   "floor": 14,
    "queue": [
-    0
+    0,
+    20
    ],
    "persons": 3
   },
   {
    "elevator_id": "E3",
    "time_s": 146.987,
-   "floor": 0,
+   "floor": 13,
    "queue": [
-    -2,
-    -1,
-    13,
-    18
+    10,
+    0
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "elevator_id": "E4",
    "time_s": 146.987,
-   "floor": 14,
+   "floor": 20,
    "queue": [
+    14,
     13,
-    0
+    -2,
+    -1
    ],
-   "persons": 1
+   "persons": 0
   },
   {
    "request_id": "R29",
@@ -1376,43 +1385,42 @@
   {
    "elevator_id": "E1",
    "time_s": 149.948,
-   "floor": 8,
+   "floor": 10,
    "queue": [
-    10,
-    20
+    0,
+    7
    ],
-   "persons": 2
+   "persons": 0
   },
   {
    "elevator_id": "E2",
    "time_s": 149.948,
-   "floor": 10,
+   "floor": 14,
    "queue": [
-    0
+    0,
+    20
    ],
    "persons": 3
   },
   {
    "elevator_id": "E3",
    "time_s": 149.948,
-   "floor": -2,
+   "floor": 10,
    "queue": [
-    -1,
-    0,
-    7,
-    13,
-    18
+    0
    ],
-   "persons": 1
+   "persons": 2
   },
   {
    "elevator_id": "E4",
    "time_s": 149.948,
-   "floor": 13,
+   "floor": 14,
    "queue": [
-    0
+    13,
+    -2,
+    -1
    ],
-   "persons": 0
+   "persons": 1
   },
   {
    "request_id": "R30",
@@ -1500,31 +1508,31 @@
   },
   {
    "request_id": "R20",
-   "elevator_id": "E1"
+   "elevator_id": "E2"
   },
   {
    "request_id": "R21",
-   "elevator_id": "E2"
+   "elevator_id": "E3"
   },
   {
    "request_id": "R22",
-   "elevator_id": "E2"
+   "elevator_id": "E4"
   },
   {
    "request_id": "R23",
-   "elevator_id": "E1"
-  },
-  {
-   "request_id": "R24",
    "elevator_id": "E2"
   },
   {
+   "request_id": "R24",
+   "elevator_id": "E4"
+  },
+  {
    "request_id": "R25",
-   "elevator_id": "E1"
+   "elevator_id": "E3"
   },
   {
    "request_id": "R26",
-   "elevator_id": "E1"
+   "elevator_id": "E3"
   },
   {
    "request_id": "R27",
@@ -1536,11 +1544,11 @@
   },
   {
    "request_id": "R29",
-   "elevator_id": "E3"
+   "elevator_id": "E1"
   },
   {
    "request_id": "R30",
-   "elevator_id": "E3"
+   "elevator_id": "E1"
   }
  ]
 }

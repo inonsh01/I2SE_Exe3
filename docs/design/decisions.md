@@ -36,6 +36,7 @@ config.json + requests.csv ──► Simulator ◄──network (JSON)──► 
   - **The simulator makes no decisions.** It represents the physical elevators: it carries out the algorithm's instructions and operates each elevator by fixed, documented rules, the same way it applies the motion and door formulas.
   - One of these fixed rules is the **stop-ordering rule (LOOK)**: the elevator keeps moving in its current direction until there are no more stops in that direction, then reverses. A new request's `src` and `dst` are inserted into the assigned elevator's queue by this rule. Like a real elevator controller, the rule is built in, known in advance, and never changes.
   - **Pickups are direction-aware:** a passenger is picked up only on a pass in their own direction of travel. Example: an elevator at floor 4 going up with queue `[7, 10]` gets a trip 8 → 2. The queue becomes `[7, 10, 8, 2]`, not `[7, 8, 10, 2]`: nobody boards a car going the wrong way, as in a real elevator with direction lanterns. The passenger's arrival time is about the same, and they do not occupy a place in the car on the upward leg. (Decided while specifying feature 001.)
+  - **Turning-point pickups are kept:** a pickup at the point where the elevator turns (for example a down passenger at floor 10, the top of the up pass) would be lost when a later trip extends that pass beyond 10. So after every insertion, each waiting passenger is checked, and one whose pickup is no longer on a pass in their direction is inserted again (`LookQueue.serves` / `repair`). The simulator and the algorithm use the same code. (Found and fixed while implementing feature 005: without it a passenger could wait forever. The recorded vectors were re-recorded.)
   - The algorithm knows the rule, so it keeps an exact **prediction** of each elevator's queue (contract §10: "updates its internal queues") and can compute the outcome of each possible assignment before choosing.
   - When an `ElevatorState` arrives, the algorithm replaces its prediction with the reported state (contract §8: "correct its model").
 - **Why:** `Response` contains only `request_id` and `elevator_id`, and fields cannot be added (P1). There is no channel to send a stop order, so the order must be a fixed rule that everyone knows. The algorithm still controls the outcome through its choice of elevator.
@@ -241,6 +242,33 @@ See [`allocation-method.md`](allocation-method.md) and [`low-level-design.md`](l
 - **An idle elevator already at the pickup floor** opens its doors immediately (as in the contract example: `ASSIGN` 3.10 → `PICKUP` 5.10).
 - **A passenger arriving while their assigned elevator stands at the floor with doors open** boards immediately.
 - The number of elevators is the length of `building.elevators` in the config. One `SimElevator` (and one algorithm `ElevatorModel`) is built per entry.
+
+### D20 – Simulator gap rules
+Decided while specifying feature 005. Each rule fills a gap the earlier decisions left open. Each
+one also matches what the algorithm's own prediction (feature 002) already assumes, so the simulator
+still makes no decisions (D1).
+- **When a stop leaves the queue:** the floor the elevator is serving stays first in the reported
+  `queue` while the doors open and passengers move. It is removed when the doors **start closing**,
+  and that state report already carries the final `persons`. The algorithm reads "stop left the
+  queue" as "its exits and boardings are done" (002 research R3).
+- **Retry time:** a passenger who could not board (D4) sends the retry when the doors start
+  closing.
+- **Joining open doors:** a passenger assigned while their elevator stands at their floor with the
+  doors open (or opening), and who will leave in their direction, boards in this stop (D19). Their
+  `PICKUP` time is the assignment time if the doors were already open, so `PICKUP` is never
+  before `ASSIGN`.
+- **Doors closing:** a pickup assigned at the floor while the doors are closing makes the doors
+  reopen after they close, with a full door cycle (travel distance 0).
+- **Full elevator at its own floor:** if the elevator is full while its doors are closing, a new
+  pickup at that floor is not served in this stop. It goes on a later pass. Otherwise an algorithm
+  that ignores capacity (the baseline, A5) could keep the elevator reopening at the same floor
+  forever.
+- **Orphan destination:** when a passenger cannot board, their destination stays in that
+  elevator's queue, and the elevator still stops there. Stops are registered when the request is
+  assigned (destination dispatch), and every algorithm predicts the visit.
+- **Floor passes:** a moving elevator reports every floor it passes, including floors it does not
+  serve.
+- **`errors.log`:** CSV with header `request_id,time_s,reason`, one row per failed request (D10).
 
 ---
 

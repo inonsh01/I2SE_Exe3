@@ -228,6 +228,29 @@ class LookQueue:
         if self.direction == IDLE and self.stops:
             self.direction = first
 
+    def serves(self, src, dst):
+        """True if the stops pick up src -> dst: src is left in the trip's direction (D1) and
+        dst comes later."""
+        trip_direction = UP if dst > src else DOWN
+        stops = self.stops
+        for index in range(len(stops) - 1):
+            here, nxt = stops[index], stops[index + 1]
+            if here == src and nxt != here and (UP if nxt > here else DOWN) == trip_direction:
+                return dst in stops[index + 1:]
+        return False
+
+    def repair(self, trips, current_floor):
+        """Re-insert any waiting trip (src, dst) the stops no longer serve.
+
+        A pickup at a pass's turning point is lost when a later trip extends that pass, so after
+        every insertion the waiting trips are checked again (found in feature 005).
+        """
+        for _ in range(len(trips) + 1):
+            broken = [t for t in trips if not self.serves(t[0], t[1])]
+            if not broken:
+                return
+            self.insert_trip(broken[0][0], broken[0][1], current_floor)
+
 
 def _insert_sorted(floors, floor, direction):
     """Insert `floor` into one pass keeping its order; no duplicates within a pass."""
