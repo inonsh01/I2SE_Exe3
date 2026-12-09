@@ -191,3 +191,27 @@ def test_close_line_reports_counts():
         client.close()
         assert wait_for(lambda: any("closed" in line for line in log))
     assert any(line.endswith("closed: 2 requests, 1 answered") for line in log)
+
+
+# --- Latency (SC-003) ---------------------------------------------------------------------
+
+
+def test_reply_latency_with_a_loaded_building():
+    import statistics
+    import sys
+    import time
+
+    sys.path.insert(0, str(REPO / "tests" / "unit"))
+    from test_allocation_performance import loaded_allocator  # 4 elevators x 20 passengers
+
+    with running_server(loaded_allocator) as server:
+        client = LineClient(server.address)
+        times = []
+        for i in range(20):
+            request = {"request_id": "N%d" % i, "time_s": 1.0 + i, "src": 3, "dst": 17}
+            start = time.perf_counter()
+            client.send(request)
+            assert client.read_line()["request_id"] == request["request_id"]
+            times.append(time.perf_counter() - start)
+        client.close()
+    assert statistics.median(times) < 0.050, times

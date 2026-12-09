@@ -14,6 +14,7 @@ on an **ESP32** microcontroller connected over WiFi.
 > - Feature 002 (allocation core: smart algorithm, nearest-elevator baseline, shared vectors) is
 >   done.
 > - Feature 003 (request generator: the `generate` command) is done.
+> - Feature 004 (algorithm server: the `algo-server` command) is done.
 >
 > The other commands under "Usage (planned)" describe the interface of features still to come.
 
@@ -85,7 +86,7 @@ classes in the low-level design.
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents and checklists |
-| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md) |
+| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
 | `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
@@ -146,6 +147,33 @@ generate --config contracts/example.config.json --out requests.csv
 
 It also runs as `python -m generator`. Details: [CLI contract](specs/003-request-generator/contracts/cli.md),
 [decisions](specs/003-request-generator/research.md).
+
+### Running the algorithm server
+
+`algo-server` is available now (feature 004). It serves elevator assignments over TCP: one
+contract JSON message per line, and a reply only to each `Request`
+([D13](docs/design/decisions.md#d13--network-protocol)).
+
+```bash
+algo-server                                # smart algorithm on 0.0.0.0:5000
+algo-server --algo nearest --port 5001     # baseline (A5)
+algo-server --no-priority                  # smart without the long-wait priority (A2)
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--host` | `0.0.0.0` | Address to listen on |
+| `--port` | 5000 | Port. 0 picks any free port. |
+| `--algo` | `smart` | `smart` or `nearest` |
+| `--no-priority`, `--no-capacity` | off | Turn off one part of the smart algorithm, for experiments. Rejected with `nearest`. |
+
+- **Sessions:** it serves one simulator at a time and starts a fresh algorithm for each
+  connection.
+- **Errors:** a bad message is logged and never ends the session. Stop the server with Ctrl+C.
+- **ESP32:** the per-connection handling (`StreamSession` in `elevator_core.protocol`) is shared
+  with the ESP32 firmware.
+
+Details: [CLI contract](specs/004-algo-server/contracts/cli.md).
 
 ### ESP32 demo
 

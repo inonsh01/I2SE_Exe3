@@ -184,15 +184,15 @@ written first and MUST fail before its implementation task starts.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T013 [P] Add a latency test in `tests/integration/test_algo_server.py`. Load a smart server
+- [X] T013 [P] Add a latency test in `tests/integration/test_algo_server.py`. Load a smart server
   with 4 elevators and about 20 assigned passengers (reuse the performance scenario from
   `tests/unit/test_allocation_performance.py`), then measure the request → reply round trip.
   The median of 20 requests must be under 50 ms (SC-003).
-- [ ] T014 [P] Replace `tests/integration/README.md` with a description of the integration
+- [X] T014 [P] Replace `tests/integration/README.md` with a description of the integration
   tests. Update `README.md`: the status (004 done), a "Running the algorithm server" section, and
   the spec link in the layout table. Add `StreamSession` to the core API contract notes in
   `specs/004-algo-server/contracts/server-api.md` if anything changed.
-- [ ] T015 Run every scenario in [quickstart.md](quickstart.md) by hand and run
+- [X] T015 Run every scenario in [quickstart.md](quickstart.md) by hand and run
   `scripts/test_all.sh`. Fix any mismatch, and record the real reply in scenario 4.
 
 ---
