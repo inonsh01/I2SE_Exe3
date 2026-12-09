@@ -269,7 +269,7 @@ replay --config contracts/example.config.json --output smart.csv --compare neare
   waiting until the retry picks them up
   ([D22](docs/design/decisions.md#d22--replay-gap-rules)).
 - **The panel** shows delivered / total, waiting now, and the average waiting time so far.
-- **Keys:** Space play/pause · ←/→ ±10 s (Shift ±60 s) · ↑/↓ speed (0.5×–100×) · Home restart ·
+- **Keys:** Space play/pause · ←/→ ±10 s (Shift ±60 s) · ↑/↓ speed (0.5×–100×) · Home or R restart ·
   click the bar to seek · Esc quit.
 - `--screenshot` saves one frame without a window. The images here were made with it.
 

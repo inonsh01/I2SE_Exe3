@@ -14,6 +14,7 @@ def handle_key(controller, key, shift=False):
         return False
     step = 60 if shift else 10
     actions = {pygame.K_SPACE: controller.toggle, pygame.K_HOME: controller.restart,
+               pygame.K_r: controller.restart,  # Mac keyboards have no Home key
                pygame.K_UP: controller.faster, pygame.K_DOWN: controller.slower,
                pygame.K_RIGHT: lambda: controller.jump(step),
                pygame.K_LEFT: lambda: controller.jump(-step)}

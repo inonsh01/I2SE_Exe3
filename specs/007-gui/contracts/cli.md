@@ -10,7 +10,7 @@ replay --config <path> --output <path> [--compare <output2>] [--speed X]
 - `--screenshot PNG --at T` draws the frame at time T (default 0) without a window, writes the
   PNG, prints `wrote PNG`, and exits.
 
-Keys: Space play/pause · ←/→ ±10 s (Shift ±60 s) · ↑/↓ speed · Home restart · click the bar to
+Keys: Space play/pause · ←/→ ±10 s (Shift ±60 s) · ↑/↓ speed · Home or R restart · click the bar to
 seek · Esc or Q quit.
 
 Exit codes: 0 done, 2 invalid options or files (`replay: error: …`).

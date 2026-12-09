@@ -62,7 +62,7 @@ bar.
 2. **Given** a paused replay, **When** time passes, **Then** the replay time does not change.
 3. **Given** any time, **When** the user seeks before 0 or past the end, **Then** the time is clamped
    to the run, and playback pauses at the end.
-4. **Given** the keys (space, arrows, Home) and a click on the progress bar, **When** they are
+4. **Given** the keys (space, arrows, Home or R) and a click on the progress bar, **When** they are
    pressed, **Then** play / pause, ±10 s (±60 s with Shift), speed up / down, restart, and seek to
    the clicked time happen.
 

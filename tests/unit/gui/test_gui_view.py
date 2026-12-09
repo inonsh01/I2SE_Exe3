@@ -14,7 +14,7 @@ def colors(surface):
 
 def car_pixel(surface, view, area, elevator, t):
     rect = view.car_rect(area, elevator, t)
-    return tuple(surface.get_at((rect.left + 3, rect.top + 3)))[:3], rect
+    return tuple(surface.get_at((rect.left + 1, rect.centery)))[:3], rect   # the frame
 
 
 def test_one_run_frame():

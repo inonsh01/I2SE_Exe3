@@ -76,6 +76,9 @@ def test_keys_and_clicks():
     assert c.speed == 5
     handle_key(c, pygame.K_HOME)
     assert c.t == 0.0
+    c.jump(30)
+    handle_key(c, pygame.K_r)
+    assert c.t == 0.0
     assert handle_key(c, pygame.K_ESCAPE) is False and handle_key(c, pygame.K_q) is False
     size = (1280, 760)
     bar = progress_rect(size)

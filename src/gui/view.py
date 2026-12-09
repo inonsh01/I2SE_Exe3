@@ -14,7 +14,9 @@ CAR_COLORS = [(0x25, 0x7D, 0xE0), (0xF4, 0x72, 0x30)]
 PAGE, SURFACE = (0xF9, 0xF9, 0xF9), (0xFF, 0xFF, 0xFF)
 INK, INK_2, GRID, AXIS = (0x19, 0x19, 0x19), (0x66, 0x66, 0x66), (0xE7, 0xE7, 0xE7), (0xC2, 0xC2, 0xC2)
 SHAFT, UNSERVED = (0xF1, 0xF1, 0xF1), (0xDC, 0xDC, 0xDC)
-BAR_H, PANEL_H, LABEL_W, BADGE_W, MAX_SHAFT_W = 40, 92, 44, 52, 90
+BAR_H, PANEL_H, LABEL_W, BADGE_W, MAX_SHAFT_W = 40, 128, 44, 52, 130
+CABIN, DOOR, DOOR_EDGE, CABLE = (0xFA, 0xFA, 0xFA), (0xC9, 0xD1, 0xD8), (0x8A, 0x95, 0x9E), (0xA8, 0xA8, 0xA8)
+FULL = (0xD0, 0x3B, 0x3B)
 
 _fonts = {}
 
@@ -39,6 +41,22 @@ def text(surface, s, pos, size=20, color=INK, bold=False, anchor="topleft"):
     rect = image.get_rect(**{anchor: pos})
     surface.blit(image, rect)
     return rect
+
+
+def floors_summary(floors):
+    """[0, 10, 11, ..., 20] -> '0, 10 to 20' ('to', since floors can be negative)."""
+    parts, start = [], None
+    for f in sorted(floors):
+        if start is None:
+            start = prev = f
+        elif f == prev + 1:
+            prev = f
+        else:
+            parts.append(str(start) if start == prev else "%d to %d" % (start, prev))
+            start = prev = f
+    if start is not None:
+        parts.append(str(start) if start == prev else "%d to %d" % (start, prev))
+    return ", ".join(parts)
 
 
 class BuildingView:
@@ -73,7 +91,7 @@ class BuildingView:
     def car_rect(self, area, elevator_id, t):
         index = [e["id"] for e in self.elevators].index(elevator_id)
         shaft = self.shaft_rect(area, index)
-        h = max(6, int(self.floor_height(area) * 0.82))
+        h = max(6, int(self.floor_height(area) * 0.9))
         y = self.floor_y(area, self.timeline.elevator_position(elevator_id, t))
         return pygame.Rect(shaft.left + 3, int(round(y - h / 2)), shaft.width - 6, h)
 
@@ -110,17 +128,48 @@ class BuildingView:
                 y = self.floor_y(area, floor)
                 pygame.draw.rect(surface, UNSERVED,
                                  (shaft.left, int(y - fh / 2) + 1, shaft.width, max(1, int(fh) - 1)))
-        text(surface, elevator["id"], (shaft.centerx, shaft.top - 4), 20, INK_2, True, "midbottom")
+        self._indicator(surface, shaft, elevator, t)
         car = self.car_rect(area, elevator["id"], t)
-        pygame.draw.rect(surface, self.color, car, border_radius=4)
-        state, fraction = self.timeline.door_state(elevator["id"], t)
-        if fraction > 0:  # the doors: a gap opening from the middle of the car
-            gap = int((car.width - 8) * fraction)
-            pygame.draw.rect(surface, SURFACE, (car.centerx - gap // 2, car.top + 3, gap,
-                                                car.height - 6))
-        persons = self.timeline.onboard(elevator["id"], t)
-        ink = INK if fraction > 0 else SURFACE  # the gap is in the middle, under the digits
-        text(surface, str(persons), car.center, max(12, min(22, car.height)), ink, True, "center")
+        pygame.draw.line(surface, CABLE, (car.centerx, shaft.top), (car.centerx, car.top), 2)
+        self._cabin(surface, car, elevator, t)
+
+    def _indicator(self, surface, shaft, elevator, t):
+        """Above the shaft, like the display over real elevator doors: id, floor, direction,
+        and the floors this elevator stops at."""
+        tl = self.timeline
+        position = tl.elevator_position(elevator["id"], t)
+        ahead = tl.elevator_position(elevator["id"], t + 0.25)
+        label = "%s  %d" % (elevator["id"], round(position))
+        r = text(surface, label, (shaft.centerx - 6, shaft.top - 40), 24, INK, True, "midtop")
+        if abs(ahead - position) > 1e-6:  # moving: an arrow
+            x, y, up = r.right + 9, r.centery, ahead > position
+            points = [(x - 6, y + 4), (x + 6, y + 4), (x, y - 6)] if up else \
+                     [(x - 6, y - 4), (x + 6, y - 4), (x, y + 6)]
+            pygame.draw.polygon(surface, self.color, points)
+        text(surface, "stops " + floors_summary(self.served[elevator["id"]]),
+             (shaft.centerx, shaft.top - 6), 17, INK_2, anchor="midbottom")
+
+    def _cabin(self, surface, car, elevator, t):
+        """A cabin: frame in the run's color, two sliding doors, and persons / max_persons."""
+        tl = self.timeline
+        frame = 3
+        pygame.draw.rect(surface, self.color, car, border_radius=3)
+        inner = car.inflate(-2 * frame, -2 * frame)
+        pygame.draw.rect(surface, CABIN, inner)
+        _, fraction = tl.door_state(elevator["id"], t)
+        half = inner.width / 2
+        panel = max(0, int(half * (1 - 0.85 * fraction)))
+        if panel:
+            left = pygame.Rect(inner.left, inner.top, panel, inner.height)
+            right = pygame.Rect(inner.right - panel, inner.top, panel, inner.height)
+            for door in (left, right):
+                pygame.draw.rect(surface, DOOR, door)
+            pygame.draw.line(surface, DOOR_EDGE, (left.right - 1, inner.top), (left.right - 1, inner.bottom - 1))
+            pygame.draw.line(surface, DOOR_EDGE, (right.left, inner.top), (right.left, inner.bottom - 1))
+        persons, limit = tl.onboard(elevator["id"], t), elevator["max_persons"]
+        ink = FULL if persons >= limit else INK
+        text(surface, "%d/%d" % (persons, limit), car.center, max(12, min(22, car.height - 2)),
+             ink, True, "center")
 
     def _panel(self, surface, area, t):
         tl = self.timeline
@@ -131,8 +180,8 @@ class BuildingView:
                  "waiting now %d" % sum(tl.waiting_at(f, t) for f in range(self.low, self.high + 1)),
                  "avg wait %s" % ("-" if avg is None else "%.1f s" % avg)]
         text(surface, "   ".join(lines), (x, y + 30), 22, INK_2)
-        pygame.draw.line(surface, AXIS, (area.left + 10, area.top + PANEL_H - 26),
-                         (area.right - 10, area.top + PANEL_H - 26))
+        pygame.draw.line(surface, AXIS, (area.left + 10, area.top + 72),
+                         (area.right - 10, area.top + 72))
 
 
 def progress_rect(size):
@@ -147,7 +196,7 @@ def draw_bar(surface, size, t, duration, speed, playing):
     pygame.draw.rect(surface, INK_2, (bar.left, bar.top, done, bar.height), border_radius=6)
     text(surface, "%s  %.1f / %.1f s" % ("||" if playing else ">", t, duration),
          (14, bar.centery), 22, INK, anchor="midleft")
-    text(surface, "x%g   space  arrows  home  esc" % speed, (size[0] - 14, bar.centery), 20,
+    text(surface, "x%g   space  arrows  R restart  esc" % speed, (size[0] - 14, bar.centery), 20,
          INK_2, anchor="midright")
 
 
