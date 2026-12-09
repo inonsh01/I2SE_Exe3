@@ -101,3 +101,41 @@ class AlgorithmSession:
             self.on_error(str(e))
             return None
         return self.handle(msg)
+
+
+class StreamSession:
+    """One connection's handling: bytes in -> encoded reply bytes out (004 research R1).
+
+    Shared by the PC server and the ESP32 firmware, which differ only in socket code (D14).
+    """
+
+    def __init__(self, allocator, on_error=None):
+        self.session = AlgorithmSession(allocator, on_error)
+        self.on_error = self.session.on_error
+        self.buffer = LineBuffer()
+        self.requests = 0
+        self.answered = 0
+
+    def feed(self, chunk):
+        """Handle every complete line in order; return their replies joined (b"" if none)."""
+        replies = []
+        for line in self.buffer.feed(chunk):
+            try:
+                msg = decode(line)
+            except ValueError as e:
+                self.on_error(str(e))
+                continue
+            if classify(msg) == REQUEST:
+                self.requests += 1
+            reply = self.session.handle(msg)
+            if reply is not None:
+                self.answered += 1
+                replies.append(encode(reply))
+        return b"".join(replies)
+
+    def close(self):
+        """Report and drop a partial line left when the connection ends."""
+        if self.buffer.pending:
+            self.on_error("connection closed with %d bytes of an unfinished line"
+                          % len(self.buffer.pending))
+            self.buffer.pending = b""
