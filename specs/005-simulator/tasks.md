@@ -72,7 +72,7 @@ implementation task.
 
 **Independent Test**: the golden example and a generated run.
 
-- [ ] T005 [US1] Write failing tests in `tests/unit/simulator/test_sim_elevator.py`, basic
+- [X] T005 [US1] Write failing tests in `tests/unit/simulator/test_sim_elevator.py`, basic
   section (std 0):
   - **Golden:** E1 idle at 0. `assign(R1 0→7, 3.1)` gives a `PICKUP` row at 5.100 and a `DROPOFF`
     row at 22.217 (floor 7), and E1 ends idle at floor 7 with an empty queue (D6, SC-001).
@@ -84,11 +84,11 @@ implementation task.
     report when the doors start closing no longer has X and has the final `persons`.
   - **State fields:** `to_state` has `elevator_id`, `time_s`, `floor`, `queue`, `persons`, and
     `load_kg` = persons × 1000/13.
-- [ ] T006 [US1] Implement `SimElevator` in `src/simulator/elevator.py` (phases, assign for the
+- [X] T006 [US1] Implement `SimElevator` in `src/simulator/elevator.py` (phases, assign for the
   idle and moving cases, arrive, doors open/close, passenger done, floor passes, `to_state`), per
   research R3–R6 and data-model.md SimElevator.queue, SimElevator.on_board and SimElevator.phase.
   Implement the boarding draw (research R5). `T005` must pass.
-- [ ] T007 [US1] Write failing tests in `tests/unit/simulator/test_sim_run.py`:
+- [X] T007 [US1] Write failing tests in `tests/unit/simulator/test_sim_run.py`:
   - **Golden run:** `Simulation(example(std=0), [R1], InProcessAlgorithmLink(SmartAllocator()),
     out, err).run()` writes exactly the three rows `R1,3.100,0,7,E1,ASSIGN,0`,
     `R1,5.100,0,7,E1,PICKUP,0` and `R1,22.217,0,7,E1,DROPOFF,7`. `errors.log` has only its header.
@@ -103,7 +103,7 @@ implementation task.
     - replaying the PICKUP/DROPOFF rows never puts more than `max_persons` in an elevator.
   - **Header only:** no rows, and the result shows 0 requests.
   - `summary_lines()` holds the counts and the latency line.
-- [ ] T008 [US1] Implement `records.py` (OutputWriter, ErrorLog), `links.py`
+- [X] T008 [US1] Implement `records.py` (OutputWriter, ErrorLog), `links.py`
   (InProcessAlgorithmLink and the AlgorithmLink base), and `simulation.py` (Simulation,
   SimulationResult), per research R7–R9 and data-model.md. `T007` must pass.
 

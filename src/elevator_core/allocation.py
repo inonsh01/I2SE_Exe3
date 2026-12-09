@@ -214,6 +214,8 @@ class ElevatorModel:
     def commit(self, request):
         self.queue.insert_trip(request["src"], request["dst"], self.floor)
         self.passengers.append(AssignedPassenger.from_request(request))
+        self.queue.repair([(p.src, p.dst) for p in self.passengers if p.status == WAITING],
+                          self.floor)
 
     def copy(self):
         other = ElevatorModel(self.spec, self.motion)

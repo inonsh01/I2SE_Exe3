@@ -108,3 +108,31 @@ def test_direction_from_current_floor():
     assert q.direction_from(4) == UP
     assert q.direction_from(8.5) == DOWN
     assert LookQueue().direction_from(3) == IDLE
+
+
+# --- turning-point pickups survive later insertions (found in feature 005) ----------------
+
+def test_serves_checks_direction_and_order():
+    q = LookQueue([5, 8, 10, 0], UP)
+    assert q.serves(10, 0)          # turning point at 10, then down to 0
+    assert q.serves(5, 8)
+    assert not q.serves(8, 5)       # 8 is passed going up only
+    assert not q.serves(10, 13)     # never leaves 10 going up
+
+
+def test_extending_a_pass_breaks_a_turning_pickup_and_repair_restores_it():
+    q = LookQueue([5, 8], UP)
+    q.insert_trip(10, 0, 0)         # down pickup at the turning point
+    assert q.as_list() == [5, 8, 10, 0]
+    q.insert_trip(9, 13, 0)         # extends the up pass beyond 10
+    assert q.as_list() == [5, 8, 9, 10, 13, 0]
+    assert not q.serves(10, 0)      # 10 is now passed going up only
+    q.repair([(10, 0), (9, 13)], 0)
+    assert q.serves(10, 0) and q.serves(9, 13)
+    assert q.as_list() == [5, 8, 9, 10, 13, 10, 0]
+
+
+def test_repair_leaves_a_served_queue_alone():
+    q = LookQueue([7, 10, 8, 2], UP)
+    q.repair([(8, 2), (7, 10)], 4)
+    assert q.as_list() == [7, 10, 8, 2]
