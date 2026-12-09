@@ -8,10 +8,10 @@
 - [X] T003 [US1] Implement `prefer_restricted_s` in `src/elevator_core/allocation.py` (research R1)
 
 ## Phase 3: US2 Parking (P2)
-- [ ] T004 [US2] Tests for `without_trip` in `tests/unit/whatif/test_whatif_queue.py`
-- [ ] T005 [US2] Implement `src/whatif/queue_ops.py` (R4)
-- [ ] T006 [US2] Tests for `WhatIfElevator` parking and arrival with no stops in `tests/unit/whatif/test_whatif_elevator.py`
-- [ ] T007 [US2] Implement `src/whatif/elevator.py` (park_to, arrival) and `src/whatif/simulation.py` with the parking policy (R3, R6)
+- [X] T004 [US2] Tests for `without_trip` in `tests/unit/whatif/test_whatif_queue.py`
+- [X] T005 [US2] Implement `src/whatif/queue_ops.py` (R4)
+- [X] T006 [US2] Tests for `WhatIfElevator` parking and arrival with no stops in `tests/unit/whatif/test_whatif_elevator.py`
+- [X] T007 [US2] Implement `src/whatif/elevator.py` (park_to, arrival) and `src/whatif/simulation.py` with the parking policy (R3, R6)
 
 ## Phase 4: US3 Reassignment (P3)
 - [ ] T008 [US3] Tests for `unassign`, `ReassigningSmart.reconsider` and a crafted move

@@ -40,6 +40,8 @@ class SimulationResult:
 class Simulation:
     """Run requests through the elevators, asking `link` for every assignment."""
 
+    ELEVATOR = SimElevator  # the what-if experiments (D24) use a subclass
+
     def __init__(self, config, requests, link, output_path, errors_path):
         self.config = config
         self.requests = requests
@@ -56,8 +58,8 @@ class Simulation:
         started = time.perf_counter()
         rng = random.Random(self.config["seed"])
         for e in self.config["building"]["elevators"]:
-            self.elevators[e["id"]] = SimElevator(ElevatorSpec.from_dict(e), rng, self)
-        self.output = OutputWriter(self.output_path)
+            self.elevators[e["id"]] = self.ELEVATOR(ElevatorSpec.from_dict(e), rng, self)
+        self.output = self._open_output()
         self.errors = ErrorLog(self.errors_path)
         try:
             self.link.send_config(self.config)
@@ -77,6 +79,9 @@ class Simulation:
         self.result.latencies_ms = list(self.link.latencies_ms)
         self.result.wall_s = time.perf_counter() - started
         return self.result
+
+    def _open_output(self):
+        return OutputWriter(self.output_path)
 
     # --- requests (D9, D10) ---------------------------------------------------------------
 
