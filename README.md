@@ -142,7 +142,7 @@ replay    --config contracts/example.config.json --output output.csv
 
 ### Generating requests
 
-`generate` is available now (feature 003). It reads a contract config and writes a contract
+`generate` reads a contract config and writes a contract
 `requests.csv`. The same config (including its `seed`) and options always give the same file.
 
 ```bash
@@ -163,7 +163,7 @@ It also runs as `python -m generator`. Details: [CLI contract](specs/003-request
 
 ### Running the algorithm server
 
-`algo-server` is available now (feature 004). It serves elevator assignments over TCP: one
+`algo-server` serves elevator assignments over TCP: one
 contract JSON message per line, and a reply only to each `Request`
 ([D13](docs/design/decisions.md#d13--network-protocol)).
 
@@ -190,7 +190,7 @@ Details: [CLI contract](specs/004-algo-server/contracts/cli.md).
 
 ### Running a simulation
 
-`simulate` is available now (feature 005). It runs a request file against any contract-compliant
+`simulate` runs a request file against any contract-compliant
 algorithm server, writes `output.csv` (contract §12) and `errors.log`, and prints a summary.
 
 ```bash
@@ -223,7 +223,7 @@ Details: [CLI contract](specs/005-simulator/contracts/cli.md),
 
 ### Checking and analyzing a run
 
-`check-run` and `analyze` are available now (feature 006). Both read only the run's files, so they
+`check-run` and `analyze` read only the run's files, so they
 also work on another team's output.
 
 ```bash
@@ -261,7 +261,7 @@ chooses by marginal cost, not because of its capacity check
 
 ### Replaying a run (GUI)
 
-`replay` is available now (feature 007). It plays a finished run from its files like a video, so
+`replay` plays a finished run from its files like a video, so
 it also works on another team's `output.csv`
 ([D15](docs/design/decisions.md#d15--gui-replay-from-files)).
 
