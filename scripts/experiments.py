@@ -1,0 +1,266 @@
+"""Experiments behind the conclusions (assignment item 12, testing-strategy §2).
+
+    python scripts/experiments.py [--seeds 5] [--out docs/results]
+
+Every run is a full simulation through the real simulator, with the algorithm in-process (the
+same JSON round trip as algo-server), measured with the analysis package. Each cell is the mean
+over several seeds: the seed changes both the requests and the boarding times. Writes
+experiments.md (tables), experiments.csv (every run) and charts (PNG). About a minute.
+"""
+import argparse
+import copy
+import csv
+import json
+import os
+import statistics
+import sys
+import tempfile
+import time
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+from analysis.charts import AXIS, DPI, GRID, INK, INK_2, SERIES  # noqa: E402
+from analysis.metrics import Metrics  # noqa: E402
+from analysis.run import RunData  # noqa: E402
+from contract_io import load_config  # noqa: E402
+from elevator_core.allocation import NearestAllocator, SmartAllocator  # noqa: E402
+from generator import PATTERNS, RequestGenerator  # noqa: E402
+from simulator.links import InProcessAlgorithmLink  # noqa: E402
+from simulator.simulation import Simulation  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG = os.path.join(ROOT, "contracts", "example.config.json")
+DURATION_S = 600  # 10 minutes of requests; the run goes on until everyone is delivered
+SEEDS = [42, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+ALGORITHMS = {
+    "smart": lambda: SmartAllocator(),
+    "nearest": lambda: NearestAllocator(),
+    "smart, no priority": lambda: SmartAllocator(use_priority=False),
+    "smart, no capacity": lambda: SmartAllocator(use_capacity=False),
+    "smart, neither": lambda: SmartAllocator(use_priority=False, use_capacity=False),
+}
+
+
+def all_floors(config):
+    """What-if: E2 stops at every floor (the contract is unchanged; only this config differs)."""
+    config = copy.deepcopy(config)
+    for elevator in config["building"]["elevators"]:
+        elevator["floors"] = dict(config["building"]["floors"])
+    return config
+
+
+def run_once(config, pattern, rate, algorithm, folder):
+    """One simulation; returns a dict of measured values."""
+    requests = RequestGenerator(config, pattern=PATTERNS[pattern], duration_s=DURATION_S,
+                                rate_per_min=rate).generate()
+    config_path = os.path.join(folder, "config.json")
+    with open(config_path, "w") as f:
+        json.dump(config, f)
+    out, errors = os.path.join(folder, "output.csv"), os.path.join(folder, "errors.log")
+    link = InProcessAlgorithmLink(ALGORITHMS[algorithm]())
+    result = Simulation(config, requests, link, out, errors).run()
+    m = Metrics.compute(RunData.load(config_path, out, errors))
+    rows = list(csv.DictReader(open(out)))
+    end = max(float(r["time_s"]) for r in rows) if rows else 0.0
+    return {"passengers": m.passengers, "delivered": m.delivered, "full_arrivals": m.full_arrivals,
+            "failed": m.failed or 0, "total_avg": m.total.avg, "total_p95": m.total.p95,
+            "total_max": m.total.max, "wait_avg": m.waiting.avg, "wait_p95": m.waiting.p95,
+            "travel_avg": m.travel.avg, "last_dropoff_s": end,
+            "response_ms_avg": statistics.mean(link.latencies_ms),
+            "response_ms_max": max(link.latencies_ms), "aborted": bool(result.aborted)}
+
+
+class Experiments:
+    def __init__(self, seeds, folder):
+        self.seeds, self.folder, self.rows = seeds, folder, []
+
+    def cell(self, experiment, building, pattern, rate, algorithm):
+        """Mean of each value over the seeds (and the raw runs kept for the CSV)."""
+        base = load_config(CONFIG)
+        runs = []
+        for seed in self.seeds:
+            config = copy.deepcopy(base)
+            config["seed"] = seed
+            if building == "E2 all floors":
+                config = all_floors(config)
+            values = run_once(config, pattern, rate, algorithm, self.folder)
+            values.update(experiment=experiment, building=building, pattern=pattern,
+                          rate=rate if rate is not None else "default", algorithm=algorithm,
+                          seed=seed)
+            self.rows.append(values)
+            runs.append(values)
+        keys = [k for k, v in runs[0].items() if isinstance(v, (int, float)) and k != "seed"]
+        mean = {k: statistics.mean(r[k] for r in runs) for k in keys}
+        mean["total_avg_sd"] = statistics.stdev(r["total_avg"] for r in runs) if len(runs) > 1 else 0
+        return mean
+
+
+def default_rate(pattern):
+    config = load_config(CONFIG)
+    return RequestGenerator(config, pattern=PATTERNS[pattern]).rate_per_min
+
+
+def fmt(value, digits=1):
+    return "{:,.{}f}".format(value, digits)
+
+
+def change(value, base):
+    return "%+.0f%%" % (100.0 * (value - base) / base) if base >= 1 else "-"
+
+
+# --- charts -----------------------------------------------------------------------------------
+
+def _style(ax):
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(AXIS)
+    ax.tick_params(colors=INK_2)
+    ax.yaxis.grid(True, color=GRID, linewidth=0.8)
+    ax.set_axisbelow(True)
+
+
+def chart_patterns(results, path):
+    patterns = list(results)
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    _style(ax)
+    width = 0.38
+    for i, algo in enumerate(("smart", "nearest")):
+        xs = [p + (i - 0.5) * (width + 0.02) for p in range(len(patterns))]
+        values = [results[p][algo]["total_avg"] for p in patterns]
+        bars = ax.bar(xs, values, width, color=SERIES[i], label=algo)
+        for bar, value in zip(bars, values):
+            ax.annotate(fmt(value, 0), (bar.get_x() + bar.get_width() / 2, value),
+                        xytext=(0, 3), textcoords="offset points", ha="center", color=INK,
+                        fontsize=9)
+    ax.set_xticks(range(len(patterns)), patterns)
+    ax.set_ylabel("average total time (s)", color=INK_2)
+    ax.set_title("Smart vs nearest, 10 minutes at the default rate", color=INK, loc="left")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=DPI, facecolor="white")
+    plt.close(fig)
+
+
+def chart_load(sweep, rates, path):
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    _style(ax)
+    for i, algo in enumerate(("smart", "nearest")):
+        values = [sweep[r][algo]["total_avg"] for r in rates]
+        ax.plot(rates, values, color=SERIES[i], linewidth=2, marker="o", markersize=8,
+                markeredgecolor="white", markeredgewidth=2, label=algo)
+        ax.annotate(algo, (rates[-1], values[-1]), xytext=(6, 0), textcoords="offset points",
+                    va="center", color=INK, fontsize=9)
+    ax.set_xlabel("requests per minute (up_peak)", color=INK_2)
+    ax.set_ylabel("average total time (s)", color=INK_2)
+    ax.set_title("Load sweep: where the building saturates", color=INK, loc="left")
+    ax.legend(frameon=False, loc="upper left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=DPI, facecolor="white")
+    plt.close(fig)
+
+
+# --- report -----------------------------------------------------------------------------------
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--seeds", type=int, default=5, help="seeds per cell (default 5, max 10)")
+    parser.add_argument("--out", default=os.path.join(ROOT, "docs", "results"))
+    args = parser.parse_args(argv)
+    os.makedirs(args.out, exist_ok=True)
+    start = time.monotonic()
+    work = tempfile.mkdtemp(prefix="experiments-")
+    ex = Experiments(SEEDS[:args.seeds], work)
+    md = ["# Experiments", "",
+          "Generated by `python scripts/experiments.py --seeds %d`. Example building "
+          "(`contracts/example.config.json`), %d minutes of requests per run, each cell the mean "
+          "of %d seeds (seeds %s). Times in seconds." % (
+              args.seeds, DURATION_S // 60, args.seeds, ", ".join(map(str, ex.seeds))), ""]
+
+    # 1. smart vs nearest, every pattern, default rate
+    patterns = ["up_peak", "down_peak", "lunch", "interfloor"]
+    main_results = {}
+    md += ["## 1. Smart vs nearest, every pattern (default rate)", "",
+           "| Pattern | Rate /min | Passengers | Algorithm | Total avg | Total p95 | Waiting avg "
+           "| Travel avg | Full arrivals | Last drop-off | Response ms avg / max |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for p in patterns:
+        main_results[p] = {}
+        for algo in ("smart", "nearest"):
+            r = ex.cell("patterns", "example", p, None, algo)
+            main_results[p][algo] = r
+            md.append("| %s | %s | %s | %s | %s ± %s | %s | %s | %s | %s | %s | %s / %s |" % (
+                p, fmt(default_rate(p)), fmt(r["passengers"], 0), algo, fmt(r["total_avg"]),
+                fmt(r["total_avg_sd"]), fmt(r["total_p95"]), fmt(r["wait_avg"]),
+                fmt(r["travel_avg"]), fmt(r["full_arrivals"], 0), fmt(r["last_dropoff_s"], 0),
+                fmt(r["response_ms_avg"], 2), fmt(r["response_ms_max"], 2)))
+    md += ["", "| Pattern | Total avg, nearest vs smart | Waiting avg | Full arrivals |",
+           "|---|---|---|---|"]
+    for p in patterns:
+        s, n = main_results[p]["smart"], main_results[p]["nearest"]
+        md.append("| %s | %s | %s | %s |" % (p, change(n["total_avg"], s["total_avg"]),
+                                             change(n["wait_avg"], s["wait_avg"]),
+                                             change(n["full_arrivals"], s["full_arrivals"])))
+    chart_patterns(main_results, os.path.join(args.out, "patterns.png"))
+    md += ["", "![Smart vs nearest per pattern](patterns.png)", ""]
+
+    # 2. load sweep
+    rates = [3, 6, 9, 12, 15, 18, 21.6]
+    sweep = {}
+    md += ["## 2. Load sweep (up_peak)", "",
+           "| Rate /min | Passengers / hour | Smart total avg | Smart full arrivals "
+           "| Nearest total avg | Nearest full arrivals |", "|---|---|---|---|---|---|"]
+    for rate in rates:
+        sweep[rate] = {a: ex.cell("load", "example", "up_peak", rate, a) for a in ("smart", "nearest")}
+        s, n = sweep[rate]["smart"], sweep[rate]["nearest"]
+        md.append("| %s | %s | %s | %s | %s | %s |" % (
+            fmt(rate), fmt(rate * 60, 0), fmt(s["total_avg"]), fmt(s["full_arrivals"], 0),
+            fmt(n["total_avg"]), fmt(n["full_arrivals"], 0)))
+    chart_load(sweep, rates, os.path.join(args.out, "load.png"))
+    md += ["", "![Load sweep](load.png)", ""]
+
+    # 3. ablation of the two smart features
+    md += ["## 3. The smart algorithm's two features (A2 priority, A3 capacity)", "",
+           "| Pattern | Rate /min | Variant | Total avg | Total p95 | Total max | Waiting avg "
+           "| Full arrivals |", "|---|---|---|---|---|---|---|---|"]
+    for p, rate in (("up_peak", None), ("up_peak", 9), ("lunch", None), ("interfloor", None)):
+        for algo in ("smart", "smart, no priority", "smart, no capacity", "smart, neither",
+                     "nearest"):
+            r = ex.cell("ablation", "example", p, rate, algo)
+            md.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                p, fmt(rate if rate else default_rate(p)), algo, fmt(r["total_avg"]),
+                fmt(r["total_p95"]), fmt(r["total_max"]), fmt(r["wait_avg"]),
+                fmt(r["full_arrivals"], 0)))
+    md.append("")
+
+    # 4. what-if: E2 serves every floor
+    md += ["## 4. What if E2 stopped at every floor? (config change only)", "",
+           "| Pattern | Rate /min | Building | Algorithm | Total avg | Waiting avg | Full arrivals "
+           "| Last drop-off |", "|---|---|---|---|---|---|---|---|"]
+    for p, rate in (("up_peak", None), ("up_peak", 9), ("lunch", None)):
+        for building in ("example", "E2 all floors"):
+            for algo in ("smart", "nearest"):
+                r = ex.cell("what-if", building, p, rate, algo)
+                md.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                    p, fmt(rate if rate else default_rate(p)), building, algo,
+                    fmt(r["total_avg"]), fmt(r["wait_avg"]), fmt(r["full_arrivals"], 0),
+                    fmt(r["last_dropoff_s"], 0)))
+    md.append("")
+
+    md.append("%d simulations in %.0f s." % (len(ex.rows), time.monotonic() - start))
+    with open(os.path.join(args.out, "experiments.md"), "w") as f:
+        f.write("\n".join(md) + "\n")
+    with open(os.path.join(args.out, "experiments.csv"), "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(ex.rows[0]))
+        writer.writeheader()
+        writer.writerows(ex.rows)
+    print("\n".join(md))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
