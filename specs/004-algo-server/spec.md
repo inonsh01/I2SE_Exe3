@@ -141,8 +141,8 @@ over User Stories 1–3.
   fields (P1).
 - **FR-004**: The server MUST handle messages split across packets and several messages in one
   packet, in order.
-- **FR-005**: The reply for a request MUST be sent as soon as it is computed, before the next
-  message is read.
+- **FR-005**: The reply for a request MUST be sent as soon as it is computed, without waiting for
+  more input from the client.
 
 **Sessions (User Story 2)**
 
