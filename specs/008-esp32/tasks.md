@@ -36,7 +36,7 @@
 
 ## Phase 4: User Story 3 - Prepare the board (P3)
 
-- [ ] T012 [US3] Implement `scripts/esp32_upload.sh` (R6) with a dry-run test in `tests/unit/firmware/test_upload_script.py`
+- [X] T012 [US3] Implement `scripts/esp32_upload.sh` (R6) with a dry-run test in `tests/unit/firmware/test_upload_script.py`
 
 ## Phase 5: Polish
 
