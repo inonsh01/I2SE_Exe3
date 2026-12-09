@@ -147,7 +147,7 @@ implementation task.
 
 ## Phase 5: User Story 3 - Algorithm failures do not break the run (Priority: P3)
 
-- [ ] T011 [P] [US3] Write failing tests in `tests/unit/simulator/test_sim_failures.py`, with fake
+- [X] T011 [P] [US3] Write failing tests in `tests/unit/simulator/test_sim_failures.py`, with fake
   links and allocators:
   - **Unknown elevator / not serving both floors:** the request is in `errors.log` with a reason
     citing rule 8, it is not in `output.csv`, and the run continues and answers later requests.
@@ -162,7 +162,7 @@ implementation task.
   - **Clock pause:** a link that sleeps 50 ms per request gives the same `output.csv` as one that
     does not (FR-015).
   - `errors.log` follows [contracts/errors-log.md](contracts/errors-log.md).
-- [ ] T012 [US3] Implement the failure handling in `simulation.py` and `records.py` (validation
+- [X] T012 [US3] Implement the failure handling in `simulation.py` and `records.py` (validation
   with `validate_response`, ErrorLog counters, the abort rule). `T011` must pass.
 - [ ] T013 [US3] Write failing tests in `tests/integration/test_simulate_tcp.py`, links section:
   - **TCP equals in-process:** a 600 s `up_peak` run through `TcpAlgorithmLink` to
