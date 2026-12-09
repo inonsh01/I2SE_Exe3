@@ -47,9 +47,13 @@ def test_waiting_badge_appears():
     area = pygame.Rect(0, 0, SIZE[0], SIZE[1] - 40)
     before = render_frame([("smart", tl)], 0.5, SIZE)
     after = render_frame([("smart", tl)], 2.0, SIZE)
-    cx, cy = view.badge_center(area, 3)
-    ring = [(cx + dx, cy + dy) for dx in (-5, 5) for dy in (-5, 5)]   # around the digit
-    assert all(before.get_at(p) != after.get_at(p) for p in ring)
+    cx, cy = view.badge_center(area, 3)          # the lobby of floor 3: a person appears
+    half = int(view._layout(area)[1] / 2)       # the whole lobby width
+    row = [(x, y) for x in range(cx - half, cx + half, 2) for y in range(cy - 8, cy + 9, 2)]
+    changed = sum(before.get_at(p) != after.get_at(p) for p in row)
+    assert changed > 10
+    floor_9 = [(x, y - (cy - int(view.floor_y(area, 9)))) for x, y in row]
+    assert all(before.get_at(p) == after.get_at(p) for p in floor_9)   # nobody on floor 9
 
 
 def test_comparison_frame_shares_the_clock():
