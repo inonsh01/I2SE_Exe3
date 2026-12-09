@@ -172,7 +172,7 @@ contract-valid, reproducible list.
 
 **Independent Test**: run `main([...])` with valid and invalid options.
 
-- [ ] T012 [P] [US4] Write failing tests in `tests/unit/generator/test_cli.py`. Call
+- [X] T012 [P] [US4] Write failing tests in `tests/unit/generator/test_cli.py`. Call
   `generator.cli.main(argv)` directly, and use `monkeypatch.chdir(tmp_path)` where needed:
   - A valid run writes the file, returns 0, and prints one line with the count, pattern, rate,
     duration and seed (acceptance 1).
@@ -183,7 +183,7 @@ contract-valid, reproducible list.
     "contract §13 rule" message, and no file is created (acceptance 3).
   - With no `--out`, `requests.csv` is written in the current folder (acceptance 4).
   - `python -m generator --help` exits with code 0 (subprocess).
-- [ ] T013 [US4] Implement `main` in `src/generator/cli.py` and `src/generator/__main__.py`, per
+- [X] T013 [US4] Implement `main` in `src/generator/cli.py` and `src/generator/__main__.py`, per
   research R6. `T012` must pass. Then run `generate --config contracts/example.config.json --out
   /tmp/r.csv` once by hand.
 
