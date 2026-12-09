@@ -17,7 +17,7 @@
 
 - [X] T004 [US1] Write timeline tests: golden positions and door states (data-model.md `Stop`, `Trip`, `ElevatorTrack`), initial floor, same-floor groups merged, clamp (D22), waiting with a retry chain, onboard, delivered and average wait, empty run, duration, and every stop of a real simulator run reached at its arrival time, in tests/unit/gui/test_gui_timeline.py
 - [X] T005 [US1] Implement `ReplayTimeline` in src/gui/timeline.py (research R1, R2)
-- [ ] T006 [US1] Write headless frame tests (one run: size, not blank, car color at the expected height) in tests/unit/gui/test_gui_view.py, then implement `BuildingView` and `render_frame` in src/gui/view.py (research R4)
+- [X] T006 [US1] Write headless frame tests (one run: size, not blank, car color at the expected height) in tests/unit/gui/test_gui_view.py, then implement `BuildingView` and `render_frame` in src/gui/view.py (research R4)
 
 ## Phase 4: User Story 2 - Control playback (P2)
 
