@@ -260,13 +260,18 @@ replay --config contracts/example.config.json --output smart.csv --compare neare
 replay --config contracts/example.config.json --output smart.csv --compare nearest.csv --screenshot frame.png --at 300
 ```
 
-![Smart vs nearest at t = 300 s](docs/media/replay-compare.png)
+![Smart vs nearest at t = 320 s](docs/media/replay-compare.png)
 
-- **Each car** is drawn at its exact position, rebuilt from the motion model between the stops in
-  `output.csv`. It shows the passengers on board, and its doors open as a gap in the middle.
-  Shaded cells are floors the elevator does not serve.
-- **Grey badges** are passengers waiting at each floor. A passenger who met a full car keeps
-  waiting until the retry picks them up
+- **The building** is drawn as a cut-away: floors above the ground, basements below it, windows,
+  and a roof with the machine room the cables hang from.
+- **Each cabin** is drawn at its exact position, rebuilt from the motion model between the stops
+  in `output.csv`. It shows persons / `max_persons` (red when full), and its doors slide open at a
+  stop.
+- **Above each shaft** there is a display like the one over real elevator doors: the current
+  floor, an arrow while moving, and the floors the elevator stops at. Floors it does not stop at
+  have no landing door, and its shaft is shaded there.
+- **People** queue in the lobby of their floor, with `+N` when the lobby is full. A passenger who
+  met a full car keeps waiting until the retry picks them up
   ([D22](docs/design/decisions.md#d22--replay-gap-rules)).
 - **The panel** shows delivered / total, waiting now, and the average waiting time so far.
 - **Keys:** Space play/pause · ←/→ ±10 s (Shift ±60 s) · ↑/↓ speed (0.5×–100×) · Home or R restart ·

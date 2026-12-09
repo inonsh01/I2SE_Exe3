@@ -52,6 +52,10 @@ Design decisions already made (D8, D15, D16, D21) are not repeated. New gap rule
   - the car is a rectangle at its position, with the on-board count, and its doors drawn as two
     halves by the door fraction;
   - waiting passengers are shown as a count badge at each floor, left of the shafts.
+  - *Updated after review with the user:* the final look is a cut-away building (sky, ground,
+    basements, windows, roof and machine room, dark shafts with landing doors, people queueing in
+    each lobby, sliding cabin doors, persons / max_persons, a floor-and-direction display per
+    shaft). The geometry helpers and the tests are unchanged in kind.
 - **Floor height:** `(height − panel − bar) / floors`, so 25+ floors fit.
 - **Comparison:** the window is split into two halves, one `BuildingView` each, with one shared
   progress bar.
