@@ -28,9 +28,9 @@ implementation task.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the `src/simulator/` skeleton (all modules from the plan, docstrings only). Add
+- [X] T001 Create the `src/simulator/` skeleton (all modules from the plan, docstrings only). Add
   `simulate = "simulator.cli:main"` to `[project.scripts]` in `pyproject.toml`, then reinstall.
-- [ ] T002 [P] Create `tests/unit/simulator/sim_fixtures.py`:
+- [X] T002 [P] Create `tests/unit/simulator/sim_fixtures.py`:
   - `EXAMPLE`: the contract example config.
   - `example(std=None)`: a deep copy, with every elevator's boarding `std` set when given.
   - `one_elevator(floors=(0, 10), max_persons=13, std=0.0, initial_floor=0)`: a one-elevator
@@ -45,7 +45,7 @@ implementation task.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 Write failing tests in `tests/unit/simulator/test_sim_basics.py`:
+- [X] T003 Write failing tests in `tests/unit/simulator/test_sim_basics.py`:
   - **EventQueue:** pops by time, equal times in scheduling order, and `is_empty`.
   - **Trip:** `from_request`, `as_request` (contract keys only), and
     `make_retry(10.0)` → `R5-2` with `original_id` `R5`, `attempt` 2 and request time 10.0. A retry
@@ -61,7 +61,7 @@ implementation task.
 
   Fields follow data-model.md Trip.request_id, Trip.original_id, Trip.attempt and
   Trip.request_time.
-- [ ] T004 Implement `events.py`, `trip.py` and `kinematics.py` per research R2 and R4 and
+- [X] T004 Implement `events.py`, `trip.py` and `kinematics.py` per research R2 and R4 and
   data-model.md Events and Trip. `T003` must pass.
 
 ---
