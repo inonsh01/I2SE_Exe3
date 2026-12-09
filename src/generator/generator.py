@@ -8,6 +8,19 @@ import random
 from generator.patterns import TripTable, pattern_for
 
 
+# Requests per minute = occupants x _PEAK_SHARE / 5 minutes, times the pattern factor (D3).
+_PEAK_SHARE_PER_5_MIN = 0.12
+_RATE_FACTOR = {"up_peak": 1.0, "down_peak": 1.0, "lunch": 0.5, "interfloor": 0.25}
+_RATE_WITHOUT_OCCUPANTS = 10.0
+
+
+def default_rate(pattern, occupants):
+    """Default requests per minute (FR-012). No occupants (missing or 0) gives 10 per minute."""
+    if not occupants:
+        return _RATE_WITHOUT_OCCUPANTS
+    return occupants * _PEAK_SHARE_PER_5_MIN / 5.0 * _RATE_FACTOR.get(pattern.name, 0.25)
+
+
 class RequestGenerator:
     """Generate contract Request dicts for one building (data-model.md RequestGenerator)."""
 
@@ -16,7 +29,9 @@ class RequestGenerator:
         metadata = config["building"].get("metadata") or {}
         self.pattern = pattern if pattern is not None else pattern_for(metadata.get("building_type"))
         self.duration_s = duration_s
-        self.rate_per_min = rate_per_min if rate_per_min is not None else 10.0
+        if rate_per_min is None:
+            rate_per_min = default_rate(self.pattern, metadata.get("occupants"))
+        self.rate_per_min = rate_per_min
 
     def generate(self):
         """Return R1..Rn with strictly increasing 3-decimal times in [0, duration] (research R3)."""

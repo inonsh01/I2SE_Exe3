@@ -148,7 +148,7 @@ contract-valid, reproducible list.
 
 **Independent Test**: measure the count and the gaps of long files.
 
-- [ ] T010 [P] [US3] Write failing tests in `tests/unit/generator/test_rate.py`:
+- [X] T010 [P] [US3] Write failing tests in `tests/unit/generator/test_rate.py`:
   - `default_rate`: `up_peak` with 900 gives 21.6, `down_peak` 21.6, `lunch` 10.8, `interfloor`
     5.4, and no occupants gives 10.0 (FR-012, acceptance 2–3).
   - 10/min over 3,600 s gives 540…660 requests (SC-004, acceptance 1).
@@ -159,7 +159,7 @@ contract-valid, reproducible list.
     acceptance 5).
   - The first and second halves of a long run have similar counts (within 15%), so the rate is
     constant.
-- [ ] T011 [US3] Implement `default_rate` in `src/generator/generator.py` per research R5 and use
+- [X] T011 [US3] Implement `default_rate` in `src/generator/generator.py` per research R5 and use
   it when `rate_per_min` is `None`. Export it from `__init__.py`. `T010` must pass.
 
 **Checkpoint**: the rate behaves as specified.

@@ -86,7 +86,8 @@ conventions from [feature 001](../001-core-foundation/research.md) still apply.
     - peaks: `0.12 × occupants / 5` per minute
     - `lunch`: half of that
     - `interfloor`: a quarter
-    - no `occupants`: 10 per minute
+    - no `occupants` (missing, or 0): 10 per minute. A count of 0 is allowed by the contract,
+      but it would give a rate of 0 and an empty file, so it is treated as missing.
   - The rate stays constant for the whole duration and is not capped by occupants (clarification,
     D3).
 - **Check:** with 900 occupants, the peak rate is 21.6/min, so 3,600 s gives about 1,296 requests.
