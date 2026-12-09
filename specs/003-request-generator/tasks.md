@@ -193,11 +193,11 @@ contract-valid, reproducible list.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T014 [P] Add a performance test in `tests/unit/generator/test_rate.py`: one hour of `up_peak`
+- [X] T014 [P] Add a performance test in `tests/unit/generator/test_rate.py`: one hour of `up_peak`
   on `EXAMPLE`, with the write, in under 2 s (SC-005).
-- [ ] T015 [P] Update `README.md`: the status table (003 done), a "Generating requests" section with
+- [X] T015 [P] Update `README.md`: the status table (003 done), a "Generating requests" section with
   the example command and options, and a link to `specs/003-request-generator/`.
-- [ ] T016 Run every scenario in [quickstart.md](quickstart.md) and `scripts/test_all.sh`. Fix any
+- [X] T016 Run every scenario in [quickstart.md](quickstart.md) and `scripts/test_all.sh`. Fix any
   mismatch, and record the measured counts in quickstart.md if they differ.
 
 ---

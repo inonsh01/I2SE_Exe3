@@ -54,3 +54,14 @@ def test_rate_is_constant_over_time():
     first = sum(1 for r in requests if r["time_s"] <= 1800)
     second = len(requests) - first
     assert abs(first - second) <= 0.15 * max(first, second)
+
+
+def test_one_hour_of_peak_traffic_is_fast(tmp_path):
+    import time
+
+    from contract_io import write_requests
+
+    start = time.perf_counter()
+    requests = RequestGenerator(EXAMPLE, pattern=PATTERNS["up_peak"]).generate()
+    write_requests(tmp_path / "r.csv", requests)
+    assert time.perf_counter() - start < 2.0  # SC-005

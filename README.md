@@ -13,8 +13,9 @@ on an **ESP32** microcontroller connected over WiFi.
 > - Feature 001 (core foundation: contract I/O, shared elevator rules, protocol, CI) is done.
 > - Feature 002 (allocation core: smart algorithm, nearest-elevator baseline, shared vectors) is
 >   done.
+> - Feature 003 (request generator: the `generate` command) is done.
 >
-> The commands under "Usage (planned)" describe the interface of features still to come.
+> The other commands under "Usage (planned)" describe the interface of features still to come.
 
 [![tests](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml/badge.svg)](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml)
 
@@ -84,7 +85,7 @@ classes in the low-level design.
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents and checklists |
-| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md) |
+| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
 | `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
@@ -124,6 +125,27 @@ replay    --config contracts/example.config.json --output output.csv
 | `check-run` | [Run invariants (T2)](docs/design/testing-strategy.md#25-invariants-t2) |
 | `analyze` | [Metrics](docs/design/decisions.md#metrics) |
 | `replay` | [GUI replay (D15)](docs/design/decisions.md#d15--gui-replay-from-files), [GUI design](docs/design/architecture.md#6-gui-design-d15-d16) |
+
+### Generating requests
+
+`generate` is available now (feature 003). It reads a contract config and writes a contract
+`requests.csv`. The same config (including its `seed`) and options always give the same file.
+
+```bash
+generate --config contracts/example.config.json --out requests.csv
+# wrote 1227 requests to requests.csv (pattern up_peak, 21.6/min, 3600 s, seed 42)
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--config` | (required) | Contract config file. It is validated first. |
+| `--duration` | 3600 | Seconds of traffic. Use 300 for a realistic 5-minute peak. |
+| `--pattern` | from `building_type` | `up_peak` (office), `down_peak` (residential), `lunch`, or `interfloor` (anything else) |
+| `--rate` | from `occupants` | Requests per minute. Default: 12% of occupants per 5 minutes for the peaks, half for `lunch`, a quarter for `interfloor`, 10 without occupants. |
+| `--out` | `requests.csv` | Output file. Nothing is written on error, and the exit code is 2. |
+
+It also runs as `python -m generator`. Details: [CLI contract](specs/003-request-generator/contracts/cli.md),
+[decisions](specs/003-request-generator/research.md).
 
 ### ESP32 demo
 
