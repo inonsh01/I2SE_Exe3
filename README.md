@@ -9,17 +9,26 @@ request until arrival at the destination. The project includes a request generat
 discrete-event simulator with a replay GUI, and the same allocation algorithm running on a PC and
 on an **ESP32** microcontroller connected over WiFi.
 
-> **Status:** design phases complete. Implementation in progress:
-> - Feature 001 (core foundation: contract I/O, shared elevator rules, protocol, CI) is done.
-> - Feature 002 (allocation core: smart algorithm, nearest-elevator baseline, shared vectors) is
->   done.
-> - Feature 003 (request generator: the `generate` command) is done.
-> - Feature 004 (algorithm server: the `algo-server` command) is done.
-> - Feature 005 (simulator: the `simulate` command) is done.
-> - Feature 006 (analysis and run checker: the `analyze` and `check-run` commands) is done.
-> - Feature 007 (GUI replay: the `replay` command) is done.
->
-> The other commands under "Usage (planned)" describe the interface of features still to come.
+> **Status:** complete. All design phases and features 001–008 are implemented, and the
+> [conclusions](docs/conclusions.md) are written. The only part not yet run on real hardware is the
+> ESP32: its code is tested on the PC, and the [hardware checklist](docs/testing/hardware-checklist.md)
+> is ready for when the board arrives.
+
+## Results in short
+
+Full analysis: [`docs/conclusions.md`](docs/conclusions.md). Numbers:
+[`docs/results/experiments.md`](docs/results/experiments.md) (540 simulations, 10 seeds each).
+
+- **The smart algorithm beats the nearest-elevator baseline everywhere.** With nearest,
+  passengers spend 28% (light interfloor traffic) to 213% (morning peak) longer.
+- **The example building is overloaded at its default peak:** about 1,300 requests an hour
+  against a capacity of about 700.
+- **Choosing by marginal cost (A1) is what makes the difference.** The priority (A2) and capacity
+  (A3) features show no measurable gain in this building.
+- **E2's express zone leaves floors 1–9 to E1 alone.** Letting E2 stop everywhere would cut
+  times by 15–20% at normal loads.
+
+![Smart vs nearest per pattern](docs/results/patterns.png)
 
 [![tests](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml/badge.svg)](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml)
 
@@ -76,6 +85,7 @@ Full component diagram: [architecture §1](docs/design/architecture.md#1-compone
 | [`docs/design/low-level-design.md`](docs/design/low-level-design.md) | Classes, public methods and parameters, class diagrams | 4 |
 | [`docs/design/testing-strategy.md`](docs/design/testing-strategy.md) | [Test levels](docs/design/testing-strategy.md#2-test-levels), [invariants](docs/design/testing-strategy.md#25-invariants-t2), [shared vectors](docs/design/testing-strategy.md#23-shared-vectors-t3), [CI](docs/design/testing-strategy.md#continuous-integration-t4) | 9 |
 | [`docs/testing/hardware-checklist.md`](docs/testing/hardware-checklist.md) | ESP32 checks before a demo | 11 |
+| [`docs/conclusions.md`](docs/conclusions.md) | Results and conclusions, from [experiments](docs/results/experiments.md) made by `scripts/experiments.py` | 12 |
 | [`.specify/memory/constitution.md`](.specify/memory/constitution.md) | Project principles (Spec Kit) | |
 
 ---
@@ -88,8 +98,9 @@ classes in the low-level design.
 | Path | Contents |
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
-| [`docs/`](docs/) | Design documents and checklists |
-| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md), [006 analysis](specs/006-analysis/spec.md), [007 GUI replay](specs/007-gui/spec.md) |
+| [`docs/`](docs/) | Design documents, checklists, [conclusions](docs/conclusions.md) and [experiment results](docs/results/experiments.md) |
+| `scripts/` | `test_all.sh` (everything CI runs), `experiments.py` (the numbers behind the conclusions), `esp32_upload.sh` |
+| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md), [006 analysis](specs/006-analysis/spec.md), [007 GUI replay](specs/007-gui/spec.md), [008 ESP32](specs/008-esp32/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
 | `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
@@ -99,11 +110,10 @@ classes in the low-level design.
 | `src/gui/` | [pygame replay viewer](docs/design/low-level-design.md#7-gui-pc) |
 | `firmware/esp32/` | [MicroPython firmware for the ESP32](docs/design/low-level-design.md#5-algo_server-pc-and-firmwareesp32-micropython) |
 | `tests/` | Unit, golden, vectors, integration, invariants, hardware ([layout](docs/design/testing-strategy.md#4-test-layout)) |
-| `scenarios/` | Example configs and request files |
 
 ---
 
-## Usage (planned)
+## Usage
 
 ```bash
 # 1. Generate requests for a building
@@ -245,8 +255,9 @@ The same 10 minutes of `up_peak` (193 passengers, example building), smart vs ne
 | Waiting, avg | 153.7 s | 742.2 s | +383% |
 | Full arrivals | 83 | 506 | +510% |
 
-The building is overloaded at this rate (see the conclusions). The smart algorithm's capacity
-check avoids most full arrivals.
+The building is overloaded at this rate. The smart algorithm avoids most full arrivals because it
+chooses by marginal cost, not because of its capacity check
+([conclusions §2–3](docs/conclusions.md#2-the-buildings-capacity)).
 
 ### Replaying a run (GUI)
 
