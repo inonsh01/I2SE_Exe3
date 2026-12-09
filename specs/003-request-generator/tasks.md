@@ -83,7 +83,7 @@ contract-valid, reproducible list.
 **Independent Test**: generate from the example twice, compare the lists, and pass them through
 `contract_io` (write, then read).
 
-- [ ] T005 [US1] Write failing tests in `tests/unit/generator/test_generator.py`. Use the
+- [X] T005 [US1] Write failing tests in `tests/unit/generator/test_generator.py`. Use the
   `interfloor` pattern at 10/min unless a test says otherwise:
   - Write with `write_requests` to `tmp_path`, then read back with `read_requests(path, EXAMPLE)`.
     This must succeed (SC-001, acceptance 1).
@@ -96,7 +96,7 @@ contract-valid, reproducible list.
   - At 1,000/min for 600 s the list is still strictly increasing and passes the reader (edge case).
   - The generator does not touch the global `random` state: seeding `random` differently beforehand
     gives the same list (FR-003).
-- [ ] T006 [US1] Implement `RequestGenerator` in `src/generator/generator.py`, per research R2
+- [X] T006 [US1] Implement `RequestGenerator` in `src/generator/generator.py`, per research R2
   and R3 and data-model.md RequestGenerator.config, RequestGenerator.duration_s and
   RequestGenerator.rate_per_min:
   - Arrivals: exponential gaps from `-log(1-u)/λ`, stopping at the first `t > duration`.

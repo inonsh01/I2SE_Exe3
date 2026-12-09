@@ -41,3 +41,31 @@ class TripTable:
     def pairs(self, kind):
         """The list of pairs for a trip kind: from_lobby, to_lobby, between or any."""
         return getattr(self, kind)
+
+
+class TrafficPattern:
+    """A named mix of trip kinds. `shares` is a list of (kind, share) summing to 1."""
+
+    def __init__(self, name, shares):
+        self.name = name
+        self.shares = shares
+
+    def pick_trip(self, u_kind, u_pair, trips):
+        """Pick a (src, dst) from two uniform numbers in [0, 1) and a TripTable (research R4)."""
+        kinds = [(kind, share) for kind, share in self.shares if trips.pairs(kind)]
+        total = sum(share for _, share in kinds)
+        target = u_kind * total
+        chosen = kinds[-1][0]
+        cumulative = 0.0
+        for kind, share in kinds:
+            cumulative += share
+            if target < cumulative:
+                chosen = kind
+                break
+        pairs = trips.pairs(chosen)
+        return pairs[int(u_pair * len(pairs))]
+
+
+PATTERNS = {
+    "interfloor": TrafficPattern("interfloor", [("any", 1.0)]),
+}
