@@ -30,6 +30,8 @@ from elevator_core.allocation import NearestAllocator, SmartAllocator  # noqa: E
 from generator import PATTERNS, RequestGenerator  # noqa: E402
 from simulator.links import InProcessAlgorithmLink  # noqa: E402
 from simulator.simulation import Simulation  # noqa: E402
+from whatif.allocator import ReassigningSmart  # noqa: E402
+from whatif.simulation import WhatIfSimulation  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "contracts", "example.config.json")
@@ -42,6 +44,16 @@ ALGORITHMS = {
     "smart, no priority": lambda: SmartAllocator(use_priority=False),
     "smart, no capacity": lambda: SmartAllocator(use_capacity=False),
     "smart, neither": lambda: SmartAllocator(use_priority=False, use_capacity=False),
+    "prefer restricted 15 s": lambda: SmartAllocator(prefer_restricted_s=15),
+    "prefer restricted 30 s": lambda: SmartAllocator(prefer_restricted_s=30),
+    "prefer restricted 60 s": lambda: SmartAllocator(prefer_restricted_s=60),
+}
+
+# Beyond the contract (D24): in-process what-if runs with the smart algorithm
+WHAT_IF = {
+    "what-if: park": {"park": True},
+    "what-if: reassign": {"reassign": True},
+    "what-if: park + reassign": {"park": True, "reassign": True},
 }
 
 
@@ -61,8 +73,14 @@ def run_once(config, pattern, rate, algorithm, folder):
     with open(config_path, "w") as f:
         json.dump(config, f)
     out, errors = os.path.join(folder, "output.csv"), os.path.join(folder, "errors.log")
-    link = InProcessAlgorithmLink(ALGORITHMS[algorithm]())
-    result = Simulation(config, requests, link, out, errors).run()
+    if algorithm in WHAT_IF:
+        sim = WhatIfSimulation(config, requests, ReassigningSmart(), out, errors,
+                               **WHAT_IF[algorithm])
+        link = sim.link
+    else:
+        link = InProcessAlgorithmLink(ALGORITHMS[algorithm]())
+        sim = Simulation(config, requests, link, out, errors)
+    result = sim.run()
     m = Metrics.compute(RunData.load(config_path, out, errors))
     rows = list(csv.DictReader(open(out)))
     end = max(float(r["time_s"]) for r in rows) if rows else 0.0
@@ -71,15 +89,39 @@ def run_once(config, pattern, rate, algorithm, folder):
             "total_max": m.total.max, "wait_avg": m.waiting.avg, "wait_p95": m.waiting.p95,
             "travel_avg": m.travel.avg, "last_dropoff_s": end,
             "response_ms_avg": statistics.mean(link.latencies_ms),
-            "response_ms_max": max(link.latencies_ms), "aborted": bool(result.aborted)}
+            "response_ms_max": max(link.latencies_ms), "aborted": bool(result.aborted),
+            "moves": getattr(result, "moves", 0),
+            "parking_trips": getattr(result, "parking_trips", 0)}
 
 
 class Experiments:
     def __init__(self, seeds, folder):
         self.seeds, self.folder, self.rows = seeds, folder, []
+        self.cache = {}
+
+    def runs(self, experiment, building, pattern, rate, algorithm):
+        """The per-seed runs of one cell; a cell shared by several sections runs once."""
+        key = (building, pattern, rate, algorithm)
+        if key not in self.cache:
+            self.cache[key] = self._run_cell(experiment, building, pattern, rate, algorithm)
+        return self.cache[key]
 
     def cell(self, experiment, building, pattern, rate, algorithm):
-        """Mean of each value over the seeds (and the raw runs kept for the CSV)."""
+        """Mean of each value over the seeds."""
+        runs = self.runs(experiment, building, pattern, rate, algorithm)
+        keys = [k for k, v in runs[0].items() if isinstance(v, (int, float)) and k != "seed"]
+        mean = {k: statistics.mean(r[k] for r in runs) for k in keys}
+        mean["total_avg_sd"] = statistics.stdev(r["total_avg"] for r in runs) if len(runs) > 1 else 0
+        return mean
+
+    def better_in(self, pattern, rate, algorithm, reference="smart"):
+        """'k/n': in how many seeds `algorithm` had a lower average total time than `reference`."""
+        mine = self.runs("", "example", pattern, rate, algorithm)
+        ref = self.runs("", "example", pattern, rate, reference)
+        wins = sum(1 for a, b in zip(mine, ref) if a["total_avg"] < b["total_avg"] - 1e-9)
+        return "%d/%d" % (wins, len(mine))
+
+    def _run_cell(self, experiment, building, pattern, rate, algorithm):
         base = load_config(CONFIG)
         runs = []
         for seed in self.seeds:
@@ -93,10 +135,7 @@ class Experiments:
                           seed=seed)
             self.rows.append(values)
             runs.append(values)
-        keys = [k for k, v in runs[0].items() if isinstance(v, (int, float)) and k != "seed"]
-        mean = {k: statistics.mean(r[k] for r in runs) for k in keys}
-        mean["total_avg_sd"] = statistics.stdev(r["total_avg"] for r in runs) if len(runs) > 1 else 0
-        return mean
+        return runs
 
 
 def default_rate(pattern):
@@ -250,6 +289,42 @@ def main(argv=None):
                     fmt(r["total_avg"]), fmt(r["wait_avg"]), fmt(r["full_arrivals"], 0),
                     fmt(r["last_dropoff_s"], 0)))
     md.append("")
+
+    # 5 and 6: can it be better? (D24)
+    loads = [("up_peak", 9), ("up_peak", None), ("down_peak", None), ("lunch", None),
+             ("interfloor", None)]
+
+    def section(title, intro, variants, extra=None):
+        out = [title, "", intro, "",
+               "| Pattern | Rate /min | Variant | Total avg | Waiting avg | Total max | Full arrivals "
+               "| vs smart | Better than smart in |" + (" %s |" % extra[0] if extra else ""),
+               "|---|---|---|---|---|---|---|---|---|" + ("---|" if extra else "")]
+        for p, rate in loads:
+            base = ex.cell("can it be better", "example", p, rate, "smart")
+            for algo in ["smart"] + variants:
+                r = ex.cell("can it be better", "example", p, rate, algo)
+                row = "| %s | %s | %s | %s ± %s | %s | %s | %s | %s | %s |" % (
+                    p, fmt(rate if rate else default_rate(p)), algo, fmt(r["total_avg"]),
+                    fmt(r["total_avg_sd"]), fmt(r["wait_avg"]), fmt(r["total_max"]),
+                    fmt(r["full_arrivals"], 0),
+                    "-" if algo == "smart" else change(r["total_avg"], base["total_avg"]),
+                    "-" if algo == "smart" else ex.better_in(p, rate, algo))
+                if extra:
+                    row += " %s |" % extra[1](r)
+                out.append(row)
+        return out + [""]
+
+    md += section("## 5. Prefer the restricted elevator (fits the contract)",
+                  "When the restricted E2 costs at most the margin more than the cheapest, it is "
+                  "chosen, which keeps E1 (all floors) free (`prefer_restricted_s`, D24).",
+                  ["prefer restricted 15 s", "prefer restricted 30 s", "prefer restricted 60 s"])
+    md += section("## 6. Beyond the contract: reassignment and parking (what-if)",
+                  "In-process only (D24). *Park*: an empty elevator goes to the lobby unless another "
+                  "is there. *Reassign*: at every request the 10 longest-waiting movable passengers "
+                  "are reconsidered and moved if that saves more than 5 s.",
+                  ["what-if: park", "what-if: reassign", "what-if: park + reassign"],
+                  extra=("Moves / parking trips per run",
+                         lambda r: "%s / %s" % (fmt(r["moves"]), fmt(r["parking_trips"]))))
 
     md.append("%d simulations in %.0f s." % (len(ex.rows), time.monotonic() - start))
     with open(os.path.join(args.out, "experiments.md"), "w") as f:

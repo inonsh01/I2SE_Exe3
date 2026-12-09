@@ -17,7 +17,7 @@ on an **ESP32** microcontroller connected over WiFi.
 ## Results in short
 
 Full analysis: [`docs/conclusions.md`](docs/conclusions.md). Numbers:
-[`docs/results/experiments.md`](docs/results/experiments.md) (540 simulations, 10 seeds each).
+[`docs/results/experiments.md`](docs/results/experiments.md) (700 simulations, 10 seeds each).
 
 - **The smart algorithm beats the nearest-elevator baseline everywhere.** With nearest,
   passengers spend 28% (light interfloor traffic) to 213% (morning peak) longer.

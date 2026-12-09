@@ -19,8 +19,8 @@
 - [X] T010 [US3] Run tests in `tests/unit/whatif/test_whatif_run.py`: options off = identical output; each option and both pass the checker on random runs; moves and parking counted
 
 ## Phase 5: US4 Measure and conclude (P4)
-- [ ] T011 [US4] Sections 5 and 6 in `scripts/experiments.py`; regenerate `docs/results/`
-- [ ] T012 [US4] New section in `docs/conclusions.md`; README summary line
+- [X] T011 [US4] Sections 5 and 6 in `scripts/experiments.py`; regenerate `docs/results/`
+- [X] T012 [US4] New section in `docs/conclusions.md`; README summary line
 
 ## Phase 6: Polish
 - [ ] T013 Run `scripts/test_all.sh`; mark the tasks done
