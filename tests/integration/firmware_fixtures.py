@@ -48,6 +48,9 @@ def running_firmware(interpreter, algo=None):
         if not ready.wait(10):
             raise RuntimeError("firmware did not start: %r" % lines)
         yield port, lines
+    except BaseException:
+        print("firmware log (%s):\n  %s" % (interpreter, "\n  ".join(lines)))  # shown on failure
+        raise
     finally:
         proc.terminate()
         try:
