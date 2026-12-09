@@ -157,3 +157,29 @@ def test_real_simulator_run_passes(tmp_path, allocator):
     Simulation(config, requests, InProcessAlgorithmLink(algorithm), out, log).run()
     report = check_run(config, requests, out, log)
     assert report.ok, [r.examples for r in report.results if r.status == "fail"]
+
+
+def test_one_hour_is_analyzed_and_checked_quickly(tmp_path):
+    import time
+
+    from analysis.metrics import Metrics
+    from analysis.run import RunData
+    from analysis_fixtures import CONFIG_PATH
+    from elevator_core.allocation import SmartAllocator
+    from generator import PATTERNS, RequestGenerator
+    from simulator.links import InProcessAlgorithmLink
+    from simulator.simulation import Simulation
+
+    config = example()
+    requests = RequestGenerator(config, pattern=PATTERNS["up_peak"], duration_s=3600).generate()
+    out, log = tmp_path / "o.csv", tmp_path / "e.log"
+    Simulation(config, requests, InProcessAlgorithmLink(SmartAllocator()), out, log).run()
+    start = time.perf_counter()
+    metrics = Metrics.compute(RunData.load(CONFIG_PATH, out, log))
+    analyzed = time.perf_counter() - start
+    start = time.perf_counter()
+    report = check_run(config, requests, out, log)
+    checked = time.perf_counter() - start
+    assert metrics.delivered == len(requests) and report.ok
+    print("one hour: analyze %.2f s, check %.2f s" % (analyzed, checked))
+    assert analyzed < 5.0 and checked < 5.0  # SC-004

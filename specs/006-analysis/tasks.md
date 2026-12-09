@@ -52,9 +52,9 @@
 
 ## Phase 7: Polish
 
-- [ ] T015 Timing test for SC-004 (one hour of `up_peak`: analyze and check under 5 s each) in tests/unit/analysis/test_checker.py
-- [ ] T016 [P] README: status 006, `analyze` and `check-run` sections; tests/README or testing-strategy layout note for tests/invariants
-- [ ] T017 Run quickstart.md by hand and record the results; run `scripts/test_all.sh`
+- [X] T015 Timing test for SC-004 (one hour of `up_peak`: analyze and check under 5 s each) in tests/unit/analysis/test_checker.py
+- [X] T016 [P] README: status 006, `analyze` and `check-run` sections; tests/README or testing-strategy layout note for tests/invariants
+- [X] T017 Run quickstart.md by hand and record the results; run `scripts/test_all.sh`
 
 ## Dependencies
 

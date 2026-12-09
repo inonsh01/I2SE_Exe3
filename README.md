@@ -16,6 +16,7 @@ on an **ESP32** microcontroller connected over WiFi.
 > - Feature 003 (request generator: the `generate` command) is done.
 > - Feature 004 (algorithm server: the `algo-server` command) is done.
 > - Feature 005 (simulator: the `simulate` command) is done.
+> - Feature 006 (analysis and run checker: the `analyze` and `check-run` commands) is done.
 >
 > The other commands under "Usage (planned)" describe the interface of features still to come.
 
@@ -87,7 +88,7 @@ classes in the low-level design.
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents and checklists |
-| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md) |
+| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md), [006 analysis](specs/006-analysis/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
 | `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
@@ -208,6 +209,43 @@ simulate --config contracts/example.config.json --requests requests.csv --algo l
 
 Details: [CLI contract](specs/005-simulator/contracts/cli.md),
 [`errors.log` format](specs/005-simulator/contracts/errors-log.md).
+
+### Checking and analyzing a run
+
+`check-run` and `analyze` are available now (feature 006). Both read only the run's files, so they
+also work on another team's output.
+
+```bash
+check-run --config contracts/example.config.json --requests requests.csv --output smart.csv --errors smart.log
+# PASS  1 no lost passenger ... --  8 reproducible (not checked: needs two runs) ... all checked rules pass
+analyze --config contracts/example.config.json --output smart.csv --errors smart.log \
+        --compare nearest.csv --compare-errors nearest.log --charts charts
+```
+
+- **`check-run`** checks the [nine invariants](docs/design/testing-strategy.md#25-invariants-t2)
+  and prints PASS / FAIL per rule with up to 5 examples.
+  - Exit codes: 0 when every rule passes, 1 when a rule fails, 2 when the config or request file
+    is invalid.
+  - Rule 8 (reproducible) needs two runs, so the test suite checks it instead.
+  - IDs it cannot link are warnings, not failures
+    ([D21](docs/design/decisions.md#d21--analysis-and-run-checker-gap-rules)).
+- **`analyze`** gives the [metrics](docs/design/decisions.md#metrics) as average, p95 and max.
+  - Retries (`R5`, `R5-2`, …) count as one passenger. Passengers never delivered are counted
+    separately (D21).
+  - `--compare` adds a second run and the change in %.
+  - `--charts` saves a waiting-time histogram per run and a comparison bar chart (PNG).
+
+The same 10 minutes of `up_peak` (193 passengers, example building), smart vs nearest:
+
+| Metric | Smart | Nearest | Change |
+|---|---|---|---|
+| Total time, avg | 210.6 s | 819.2 s | +289% |
+| Total time, p95 | 516.9 s | 1,874.0 s | +263% |
+| Waiting, avg | 153.7 s | 742.2 s | +383% |
+| Full arrivals | 83 | 506 | +510% |
+
+The building is overloaded at this rate (see the conclusions). The smart algorithm's capacity
+check avoids most full arrivals.
 
 ### ESP32 demo
 

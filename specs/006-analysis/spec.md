@@ -132,7 +132,7 @@ turning-point bug this way).
 - Rows at the same time in any order (another team's file): the capacity replay applies drop-offs
   before pickups.
 - An unknown elevator in `output.csv`: rule 3 fails.
-- A malformed `output.csv`: rule 9 fails, and the other rules are not checked.
+- An unreadable `output.csv` (wrong header, wrong field count, non-numbers): rule 9 fails, and the other rules are not checked. A readable file with a format slip (for example 2 decimals) fails only rule 9.
 
 ## Requirements *(mandatory)*
 

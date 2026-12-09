@@ -172,7 +172,7 @@ tests/
   golden/            contract example test
   vectors/           shared JSON vectors + run_vectors.py (CPython and MicroPython)
   integration/       multi-component and TCP tests
-  invariants/        checker + randomized runs
+  invariants/        randomized runs (the checker itself is src/analysis/checker.py, `check-run`)
   hardware/          run_checks.py (needs the ESP32)
   fixtures/          small configs, requests and outputs used by tests
 ```
