@@ -280,12 +280,64 @@ replay --config contracts/example.config.json --output smart.csv --compare neare
 
 ### ESP32 demo
 
-1. Power the ESP32. Its LED blinks when ready.
-2. Connect the PC to the WiFi network `Elevator-ESP32`.
-3. Run the simulator with `--algo 192.168.4.1:5000`.
+The smart algorithm runs on an ESP32 (MicroPython) and talks to the simulator over WiFi, exactly
+like the PC algorithm server: only the address changes
+([D11](docs/design/decisions.md#d11--language-python-everywhere),
+[D12](docs/design/decisions.md#d12--esp32-link-wifi-esp32-as-access-point),
+[D23](docs/design/decisions.md#d23--firmware-gap-rules)).
 
-Why it works this way: [D12](docs/design/decisions.md#d12--esp32-link-wifi-esp32-as-access-point).
-Before a demo, run the [hardware checklist](docs/testing/hardware-checklist.md).
+**Demo (about 2 minutes):**
+
+1. Power the ESP32 (USB or a power bank). The LED blinks when it is ready.
+2. Connect the PC to the WiFi network `Elevator-ESP32` (password `elevator123`).
+3. Run the simulator against the board. The LED stays on during the run.
+
+```bash
+simulate --config contracts/example.config.json --requests requests.csv --algo 192.168.4.1:5000 --out esp32.csv
+```
+
+The result is the same `output.csv` the PC algorithm gives for the same inputs (hardware check 4).
+
+**One-time setup of a board:**
+
+1. Install the tools: `pip install -e ".[esp32]"` (`esptool` and `mpremote`).
+2. Download the official MicroPython **1.29** image for `ESP32_GENERIC` from micropython.org.
+   The firmware is tested on MicroPython 1.26 (CI) to 1.29 (development machine). Flash 1.29, the
+   version it was developed on. The board prints its version as the first log line.
+3. Flash it once, with the board on USB:
+
+   ```bash
+   esptool --chip esp32 erase_flash
+   ```
+
+   ```bash
+   esptool --chip esp32 write_flash -z 0x1000 ESP32_GENERIC-<date>-v1.29.0.bin
+   ```
+
+4. Upload the shared core and the firmware. Repeat this after every code change.
+   `--dry-run` lists the files without a board.
+
+   ```bash
+   scripts/esp32_upload.sh
+   ```
+
+5. Watch the board's log (start-up line, connections, free memory) with `mpremote repl`.
+
+**Checks before a demo:** follow the [hardware checklist](docs/testing/hardware-checklist.md). Its
+automated part is one command (with the PC on `Elevator-ESP32`):
+
+```bash
+python tests/hardware/run_checks.py --host 192.168.4.1
+```
+
+**Without a board:** the same firmware server runs on the PC, and CI tests it like this:
+
+```bash
+micropython firmware/esp32/local.py --port 5055
+```
+
+Then use `--algo 127.0.0.1:5055` in `simulate`, or `--host 127.0.0.1 --port 5055` in
+`run_checks.py`.
 
 ---
 
@@ -317,10 +369,11 @@ micropython tests/vectors/run_vectors.py    # shared allocation vectors on Micro
 The [shared vectors](tests/vectors/README.md) are fixed scenarios (contract messages in, expected
 responses out) that prove the PC and the ESP32 make identical decisions.
 
-Planned for a later feature:
+The firmware's server loop is tested on the PC, under MicroPython and CPython: a full simulation
+against it must give the same `output.csv` as the PC algorithm. The real board is checked with:
 
 ```bash
-python tests/hardware/run_checks.py --host 192.168.4.1    # ESP32 checks
+python tests/hardware/run_checks.py --host 192.168.4.1    # ESP32 checks 3, 4, 5, 8
 ```
 
 ---

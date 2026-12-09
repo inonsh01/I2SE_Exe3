@@ -19,6 +19,7 @@ replay = "gui.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+esp32 = ["mpremote>=1.22", "esptool>=4.7"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
