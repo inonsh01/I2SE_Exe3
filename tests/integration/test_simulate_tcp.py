@@ -136,3 +136,17 @@ def test_parse_address():
     for bad in ("nope", "host:", ":5000", "host:abc", "host:70000"):
         with pytest.raises(ValueError):
             parse_address(bad)
+
+
+def test_one_hour_of_up_peak_over_tcp_is_fast_and_complete(tmp_path):
+    reqs = requests(duration=3600)
+    with running_server(SmartAllocator) as server:
+        start = time.perf_counter()
+        result, out, _ = run(tmp_path, TcpAlgorithmLink(*server.address), reqs, "hour")
+        elapsed = time.perf_counter() - start
+    assert result.failed == 0 and result.aborted is None
+    completed = {line.split(",")[0].split("-")[0]
+                 for line in out.read_text().splitlines() if ",DROPOFF," in line}
+    assert completed == {r["request_id"] for r in reqs}
+    print("one hour: %d requests, %d retries, %.1f s" % (len(reqs), result.retries, elapsed))
+    assert elapsed < 15.0, elapsed  # SC-004

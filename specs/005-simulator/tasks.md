@@ -199,12 +199,12 @@ implementation task.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T017 Add the SC-004 timing test to `tests/integration/test_simulate_tcp.py`: one hour of
+- [X] T017 Add the SC-004 timing test to `tests/integration/test_simulate_tcp.py`: one hour of
   `up_peak` on the example (generated) over TCP with smart, in under 15 s. Also check that it has
   no failures and is complete.
-- [ ] T018 [P] Update `README.md`: the status (005 done), the simulator usage section, and the
+- [X] T018 [P] Update `README.md`: the status (005 done), the simulator usage section, and the
   `generate → algo-server → simulate` pipeline. Update `tests/integration/README.md`.
-- [ ] T019 Run [quickstart.md](quickstart.md) by hand and `scripts/test_all.sh`. Record the real
+- [X] T019 Run [quickstart.md](quickstart.md) by hand and `scripts/test_all.sh`. Record the real
   numbers.
 
 ---

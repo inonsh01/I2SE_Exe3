@@ -15,6 +15,7 @@ on an **ESP32** microcontroller connected over WiFi.
 >   done.
 > - Feature 003 (request generator: the `generate` command) is done.
 > - Feature 004 (algorithm server: the `algo-server` command) is done.
+> - Feature 005 (simulator: the `simulate` command) is done.
 >
 > The other commands under "Usage (planned)" describe the interface of features still to come.
 
@@ -86,7 +87,7 @@ classes in the low-level design.
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents and checklists |
-| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md) |
+| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
 | `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
@@ -174,6 +175,39 @@ algo-server --no-priority                  # smart without the long-wait priorit
   with the ESP32 firmware.
 
 Details: [CLI contract](specs/004-algo-server/contracts/cli.md).
+
+### Running a simulation
+
+`simulate` is available now (feature 005). It runs a request file against any contract-compliant
+algorithm server, writes `output.csv` (contract §12) and `errors.log`, and prints a summary.
+
+```bash
+generate --config contracts/example.config.json --duration 600 --out requests.csv
+algo-server --port 5000 &          # or any team's algorithm, or the ESP32 at 192.168.4.1:5000
+simulate --config contracts/example.config.json --requests requests.csv --algo localhost:5000
+# simulated 276 requests (83 retries), 0 failed, in 0.1 s    <- 193 passengers + 83 retries
+# algorithm response time: min 0.1 ms, avg 0.1 ms, max 0.3 ms
+# wrote output.csv and errors.log
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--config`, `--requests` | (required) | Contract input files, validated before connecting |
+| `--algo` | (required) | `HOST:PORT` of the algorithm server |
+| `--out` | `output.csv` | One row per passenger per event (`ASSIGN`, `PICKUP`, `DROPOFF`) |
+| `--errors` | `errors.log` | Failed requests: `request_id,time_s,reason` |
+
+- **How it runs:** the simulator is discrete-event (D17). It makes no decisions: elevators follow
+  the fixed rules (motion D8, doors and stops D6/D7, LOOK D1, capacity and retries D4/D5, and the
+  gap rules in [D20](docs/design/decisions.md#d20--simulator-gap-rules)).
+- **Clock:** the simulation clock pauses while waiting for the algorithm, so the same inputs give
+  the same `output.csv`.
+- **Failures:** a request with no valid answer within 5 s goes to `errors.log`. The run stops after
+  10 failures in a row, or more than 50% failures after 20 requests (D10).
+- **Exit codes:** 0 completed, 1 cannot connect or aborted, 2 invalid input.
+
+Details: [CLI contract](specs/005-simulator/contracts/cli.md),
+[`errors.log` format](specs/005-simulator/contracts/errors-log.md).
 
 ### ESP32 demo
 
