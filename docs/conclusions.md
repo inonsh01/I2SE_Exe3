@@ -178,12 +178,26 @@ was better:
 | `lunch`, 10.8 /min | −3% (5/10) | −2% (7/10) | −1% (6/10) | +2% (2/10) |
 | `interfloor`, 5.4 /min | −1% (1/10) | −1% (1/10) | 0% | +1% (3/10) |
 
-- **Prefer restricted helps in `up_peak` and `lunch` but hurts in `down_peak`.** Most of the
-  `up_peak` gain comes from trips from the lobby to floors 10–20, which E2 can take while E1 stays
-  free for floors 1–9. In `down_peak` it is likely the other way round: most trips go from floors
-  10–20 to the lobby, so preferring E2 piles them onto one elevator while E1 is under-used. The
-  differences are smaller than the spread between seeds (±9 to ±49 s), so the option stays off by
-  default.
+- **Prefer restricted helps in `up_peak` and `lunch` but hurts in `down_peak`.** Splitting the
+  waiting time by who can serve the trip shows why (`up_peak` and `down_peak` at 21.6 /min):
+
+  | Pattern | Variant | Wait, trips only E1 serves (floors −2 to 9) | Wait, trips both serve |
+  |---|---|---|---|
+  | `up_peak` | smart | 285 s | 71 s |
+  | `up_peak` | prefer restricted, 60 s | 265 s (−7%) | 75 s (+5%) |
+  | `down_peak` | smart | 327 s | 78 s |
+  | `down_peak` | prefer restricted, 60 s | 328 s (0%) | 86 s (+10%) |
+
+  - In `up_peak` everyone starts at the lobby. When E1 takes a passenger to floor 15, it leaves the
+    lobby, and the passenger to floor 5, whom only E1 serves, waits for it to come back. Sending E2
+    up instead keeps E1 at the lobby, so the "only E1" passengers wait 7% less. The others pay a
+    little for the slightly worse choice.
+  - In `down_peak` everyone goes to the lobby. E1, coming down from floor 15, passes floors 1–9
+    in the same direction and picks those passengers up on the way. So keeping E1 free gains
+    nothing for them, and only the price is left: up to the margin more for the passengers both
+    elevators serve.
+  - The differences are smaller than the spread between seeds (±9 to ±49 s for the average total
+    time), and the gain depends on the pattern. So the option stays off by default.
 - **Reassignment helps a little, and only under load.** It moves about 7 of the roughly 210
   passengers per run at the `up_peak` peak, and 17 at the `down_peak` peak. The longest trip drops by
   13–20 s. At normal loads almost nobody is worth moving: the first decision was already right.

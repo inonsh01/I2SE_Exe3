@@ -27,6 +27,7 @@ from analysis.metrics import Metrics  # noqa: E402
 from analysis.run import RunData  # noqa: E402
 from contract_io import load_config  # noqa: E402
 from elevator_core.allocation import NearestAllocator, SmartAllocator  # noqa: E402
+from elevator_core.rules import floors_from_contract  # noqa: E402
 from generator import PATTERNS, RequestGenerator  # noqa: E402
 from simulator.links import InProcessAlgorithmLink  # noqa: E402
 from simulator.simulation import Simulation  # noqa: E402
@@ -83,6 +84,7 @@ def run_once(config, pattern, rate, algorithm, folder):
     result = sim.run()
     m = Metrics.compute(RunData.load(config_path, out, errors))
     rows = list(csv.DictReader(open(out)))
+    single, shared = split_wait(config, requests, rows)
     end = max(float(r["time_s"]) for r in rows) if rows else 0.0
     return {"passengers": m.passengers, "delivered": m.delivered, "full_arrivals": m.full_arrivals,
             "failed": m.failed or 0, "total_avg": m.total.avg, "total_p95": m.total.p95,
@@ -90,8 +92,27 @@ def run_once(config, pattern, rate, algorithm, folder):
             "travel_avg": m.travel.avg, "last_dropoff_s": end,
             "response_ms_avg": statistics.mean(link.latencies_ms),
             "response_ms_max": max(link.latencies_ms), "aborted": bool(result.aborted),
+            "wait_avg_single": single, "wait_avg_shared": shared,
             "moves": getattr(result, "moves", 0),
             "parking_trips": getattr(result, "parking_trips", 0)}
+
+
+def split_wait(config, requests, rows):
+    """Average wait (request to first pickup, retries included) of passengers whose trip only one
+    elevator serves, and of those several elevators serve."""
+    serving = [floors_from_contract(e["floors"]) for e in config["building"]["elevators"]]
+    pickup = {}
+    for r in rows:
+        original = r["request_id"].split("-")[0]
+        if r["event"] == "PICKUP" and original not in pickup:
+            pickup[original] = float(r["time_s"])
+    single, shared = [], []
+    for q in requests:
+        if q["request_id"] not in pickup:
+            continue
+        n = sum(1 for f in serving if q["src"] in f and q["dst"] in f)
+        (single if n == 1 else shared).append(pickup[q["request_id"]] - q["time_s"])
+    return (statistics.mean(single) if single else 0.0, statistics.mean(shared) if shared else 0.0)
 
 
 class Experiments:
@@ -318,6 +339,15 @@ def main(argv=None):
                   "When the restricted E2 costs at most the margin more than the cheapest, it is "
                   "chosen, which keeps E1 (all floors) free (`prefer_restricted_s`, D24).",
                   ["prefer restricted 15 s", "prefer restricted 30 s", "prefer restricted 60 s"])
+    md += ["Waiting time split by who can serve the trip: *only E1* (floors -2 to 9, E1 alone "
+           "serves them) and *both* (floors 0 and 10-20).", "",
+           "| Pattern | Rate /min | Variant | Wait, only E1 | Wait, both |", "|---|---|---|---|---|"]
+    for p, rate in loads[1:3]:
+        for algo in ("smart", "prefer restricted 30 s", "prefer restricted 60 s"):
+            r = ex.cell("can it be better", "example", p, rate, algo)
+            md.append("| %s | %s | %s | %s | %s |" % (p, fmt(rate if rate else default_rate(p)), algo,
+                                                    fmt(r["wait_avg_single"]), fmt(r["wait_avg_shared"])))
+    md.append("")
     md += section("## 6. Beyond the contract: reassignment and parking (what-if)",
                   "In-process only (D24). *Park*: an empty elevator goes to the lobby unless another "
                   "is there. *Reassign*: at every request the 10 longest-waiting movable passengers "
