@@ -183,7 +183,7 @@ implementation task.
 
 ## Phase 6: User Story 4 - Command-line use (Priority: P4)
 
-- [ ] T015 [P] [US4] Write failing tests in `tests/unit/simulator/test_simulate_cli.py`:
+- [X] T015 [P] [US4] Write failing tests in `tests/unit/simulator/test_simulate_cli.py`:
   - A full run through `main` against `running_server` (import `server_fixtures` via
     `sys.path`). Exit code 0, the files are written, and three summary lines are printed.
   - The default `--out`/`--errors` names land in the current folder (`monkeypatch.chdir`).
@@ -192,7 +192,7 @@ implementation task.
   - A closed port → exit code 1 with `cannot connect`.
   - An aborting server → exit code 1 with `run aborted`.
   - `python -m simulator --help` exits with code 0.
-- [ ] T016 [US4] Implement `src/simulator/cli.py` and `__main__.py` per research R9. `T015` must
+- [X] T016 [US4] Implement `src/simulator/cli.py` and `__main__.py` per research R9. `T015` must
   pass.
 
 ---
