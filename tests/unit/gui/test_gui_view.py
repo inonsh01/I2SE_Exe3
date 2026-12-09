@@ -66,3 +66,34 @@ def test_comparison_frame_shares_the_clock():
     assert color == CAR_COLORS[0]               # the shorter run stays at its final state
     color, _ = car_pixel(surface, BuildingView("nearest", longer, CAR_COLORS[1]), right, "E2", 50.0)
     assert color == CAR_COLORS[1]
+
+
+def test_one_hour_is_fast_enough(tmp_path):
+    import time
+
+    from elevator_core.allocation import SmartAllocator
+    from generator import PATTERNS, RequestGenerator
+    from gui.source import FileEventSource
+    from gui_fixtures import CONFIG_PATH
+    from simulator.links import InProcessAlgorithmLink
+    from simulator.simulation import Simulation
+
+    config = example()
+    requests = RequestGenerator(config, pattern=PATTERNS["up_peak"], duration_s=3600).generate()
+    out = tmp_path / "o.csv"
+    Simulation(config, requests, InProcessAlgorithmLink(SmartAllocator()), out,
+               tmp_path / "e.log").run()
+    source = FileEventSource(CONFIG_PATH, out)
+    tl = ReplayTimeline(source.config(), source.rows())
+    start = time.perf_counter()
+    for i in range(1000):
+        t = i * tl.duration / 1000
+        tl.elevator_position("E1", t), tl.door_state("E2", t), tl.waiting_at(0, t), tl.onboard("E1", t)
+    per_query = (time.perf_counter() - start) / 4000
+    start = time.perf_counter()
+    frames = 60
+    for i in range(frames):
+        render_frame([("smart", tl), ("again", tl)], i * 30.0, SIZE)
+    fps = frames / (time.perf_counter() - start)
+    print("one hour: %.3f ms per query, %.0f fps (two runs)" % (per_query * 1000, fps))
+    assert per_query < 0.001 and fps >= 30  # SC-002

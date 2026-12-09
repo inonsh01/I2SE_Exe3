@@ -17,6 +17,7 @@ on an **ESP32** microcontroller connected over WiFi.
 > - Feature 004 (algorithm server: the `algo-server` command) is done.
 > - Feature 005 (simulator: the `simulate` command) is done.
 > - Feature 006 (analysis and run checker: the `analyze` and `check-run` commands) is done.
+> - Feature 007 (GUI replay: the `replay` command) is done.
 >
 > The other commands under "Usage (planned)" describe the interface of features still to come.
 
@@ -88,7 +89,7 @@ classes in the low-level design.
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents and checklists |
-| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md), [006 analysis](specs/006-analysis/spec.md) |
+| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md), [006 analysis](specs/006-analysis/spec.md), [007 GUI replay](specs/007-gui/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
 | `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
@@ -246,6 +247,31 @@ The same 10 minutes of `up_peak` (193 passengers, example building), smart vs ne
 
 The building is overloaded at this rate (see the conclusions). The smart algorithm's capacity
 check avoids most full arrivals.
+
+### Replaying a run (GUI)
+
+`replay` is available now (feature 007). It plays a finished run from its files like a video, so
+it also works on another team's `output.csv`
+([D15](docs/design/decisions.md#d15--gui-replay-from-files)).
+
+```bash
+replay --config contracts/example.config.json --output smart.csv                       # one run
+replay --config contracts/example.config.json --output smart.csv --compare nearest.csv # side by side
+replay --config contracts/example.config.json --output smart.csv --compare nearest.csv --screenshot frame.png --at 300
+```
+
+![Smart vs nearest at t = 300 s](docs/media/replay-compare.png)
+
+- **Each car** is drawn at its exact position, rebuilt from the motion model between the stops in
+  `output.csv`. It shows the passengers on board, and its doors open as a gap in the middle.
+  Shaded cells are floors the elevator does not serve.
+- **Grey badges** are passengers waiting at each floor. A passenger who met a full car keeps
+  waiting until the retry picks them up
+  ([D22](docs/design/decisions.md#d22--replay-gap-rules)).
+- **The panel** shows delivered / total, waiting now, and the average waiting time so far.
+- **Keys:** Space play/pause · ←/→ ±10 s (Shift ±60 s) · ↑/↓ speed (0.5×–100×) · Home restart ·
+  click the bar to seek · Esc quit.
+- `--screenshot` saves one frame without a window. The images here were made with it.
 
 ### ESP32 demo
 

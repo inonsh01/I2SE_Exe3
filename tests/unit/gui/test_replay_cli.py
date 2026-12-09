@@ -47,3 +47,24 @@ def test_invalid_input_exits_2(tmp_path, capsys):
 def test_python_dash_m_help():
     result = subprocess.run([sys.executable, "-m", "gui", "--help"], capture_output=True, text=True)
     assert result.returncode == 0 and "--screenshot" in result.stdout
+
+
+def test_window_loop_runs_and_quits(monkeypatch):
+    """The real loop, headless: a few frames with keys and a click, then the window is closed."""
+    import pygame
+
+    from gui import app
+    from gui.timeline import ReplayTimeline
+    from gui_fixtures import example
+
+    script = [[pygame.event.Event(pygame.KEYDOWN, key=pygame.K_SPACE, mod=0)], [],
+              [pygame.event.Event(pygame.KEYDOWN, key=pygame.K_UP, mod=0)],
+              [pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(640, 735))], [],
+              [pygame.event.Event(pygame.QUIT)]]
+    frames = []
+    monkeypatch.setattr(pygame.event, "get", lambda: script.pop(0) if script else
+                        [pygame.event.Event(pygame.QUIT)])
+    real_flip = pygame.display.flip
+    monkeypatch.setattr(pygame.display, "flip", lambda: (frames.append(1), real_flip()))
+    app.run([("smart", ReplayTimeline(example(), GOLDEN))], speed=10)
+    assert len(frames) == 6       # one per loop pass, the last one included

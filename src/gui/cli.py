@@ -2,6 +2,8 @@
 import argparse
 import os
 
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+
 from contract_io import ContractError
 from gui.controller import SPEEDS
 from gui.source import FileEventSource

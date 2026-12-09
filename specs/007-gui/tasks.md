@@ -34,9 +34,9 @@
 
 ## Phase 7: Polish
 
-- [ ] T011 Performance test: timeline queries for one hour of `up_peak` under 1 ms, and frame rendering at 30+ fps headless, in tests/unit/gui/test_gui_view.py
-- [ ] T012 [P] README: status 007, a replay section with screenshots made by `--screenshot` (docs/media/), keys
-- [ ] T013 Run quickstart.md (headless parts by command, the window by hand where possible), record the results, run `scripts/test_all.sh`
+- [X] T011 Performance test: timeline queries for one hour of `up_peak` under 1 ms, and frame rendering at 30+ fps headless, in tests/unit/gui/test_gui_view.py
+- [X] T012 [P] README: status 007, a replay section with screenshots made by `--screenshot` (docs/media/), keys
+- [X] T013 Run quickstart.md (headless parts by command, the window by hand where possible), record the results, run `scripts/test_all.sh`
 
 ## Dependencies
 
