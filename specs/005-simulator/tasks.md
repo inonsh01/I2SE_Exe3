@@ -115,7 +115,7 @@ implementation task.
 
 **Goal**: every rule in D1, D4, D7, D8, D19 and D20 is pinned by a test.
 
-- [ ] T009 [US2] Write failing tests in `tests/unit/simulator/test_sim_elevator.py`, rules
+- [X] T009 [US2] Write failing tests in `tests/unit/simulator/test_sim_elevator.py`, rules
   section:
   - **Direction-aware (D1):** E1 going up from 4 with queue `[7, 10]`; assign 8→2. The queue becomes
     `[7, 10, 8, 2]`, the passenger does not board at 8 on the way up, and `PICKUP` happens on the
@@ -138,7 +138,7 @@ implementation task.
     - Stale motion events are ignored.
   - **Boarding draw (D2):** with std 0.3 and seed 42, the drawn times are ≥ `min`, the same seed
     gives the same times, and a passenger's exit takes their own boarding time.
-- [ ] T010 [US2] Complete `SimElevator` so that `T009` passes: the open/opening/closing cases of
+- [X] T010 [US2] Complete `SimElevator` so that `T009` passes: the open/opening/closing cases of
   `assign`, the full-at-own-floor rule, re-targeting with tokens, and the blocked/retry handling.
 
 **Checkpoint**: every rule is covered.
