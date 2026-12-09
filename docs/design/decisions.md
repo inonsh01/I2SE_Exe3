@@ -270,6 +270,31 @@ still makes no decisions (D1).
   serve.
 - **`errors.log`:** CSV with header `request_id,time_s,reason`, one row per failed request (D10).
 
+### D21 – Analysis and run-checker gap rules
+Decided while specifying feature 006. The metrics (see [Metrics](#metrics)) and the nine
+invariants (T2) leave these points open:
+- **One passenger = one journey:** the attempts `R5`, `R5-2`, `R5-3`, … are linked by their IDs
+  (D4). Total time = last `DROPOFF` − first `ASSIGN`. Waiting time = last `PICKUP` − first
+  `ASSIGN`, so time lost to a full elevator counts as waiting. Travel time = last `DROPOFF` − last
+  `PICKUP`.
+- **Undelivered passengers:** a journey with no `DROPOFF` (the last attempt failed, or the run
+  was aborted) is counted separately. It is left out of the time statistics, never counted as 0.
+- **Statistics:** average, 95th percentile (nearest rank) and maximum. The maximum alone depends on
+  one passenger, and the average hides the unlucky ones.
+- **Algorithm response time** is not in the files, so `simulate` reports it (feature 005) and
+  `analyze` does not.
+- **Run checker (`check-run`):**
+  - Rule 8 (reproducible) needs two runs, so it cannot be checked from one set of files. The
+    randomized test suite checks it, and `check-run` reports it as not checked.
+  - Rows whose ID is neither a request nor a retry named by D4 (`<id>-<n>`) are reported as
+    **warnings**, not violations, because another team may name retries differently (the contract
+    only requires a new ID).
+  - Times in the files have 3 decimals, so time comparisons allow 0.002 s of rounding.
+  - Capacity is replayed per stop: at one elevator and one time, drop-offs are applied before
+    pickups, whatever the row order.
+  - `ASSIGN` rows say which elevator was chosen, not where it is, so rules 6 and 7 use only
+    `PICKUP` and `DROPOFF` rows.
+
 ---
 
 ## Phase 4 Decisions (Testing Strategy)
