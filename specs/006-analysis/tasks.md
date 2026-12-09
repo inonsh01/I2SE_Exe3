@@ -23,9 +23,9 @@
 
 **Independent Test**: the contract example gives 19.117 / 2.000 / 17.117; a retry chain and a failed request are counted as in D21.
 
-- [ ] T004 [US1] Write tests: golden example, retry chain, undelivered left out, failed unknown without log, empty run, nearest-rank p95 (data-model.md `Stat`, `Metrics`) in tests/unit/analysis/test_analysis_metrics.py
-- [ ] T005 [US1] Implement `Stat`, `Metrics.compute`, `format_metrics` in src/analysis/metrics.py
-- [ ] T006 [US1] Write CLI tests for one run (table, exit 2 on bad files) in tests/unit/analysis/test_analyze_cli.py, then implement `analyze` for one run in src/analysis/cli.py
+- [X] T004 [US1] Write tests: golden example, retry chain, undelivered left out, failed unknown without log, empty run, nearest-rank p95 (data-model.md `Stat`, `Metrics`) in tests/unit/analysis/test_analysis_metrics.py
+- [X] T005 [US1] Implement `Stat`, `Metrics.compute`, `format_metrics` in src/analysis/metrics.py
+- [X] T006 [US1] Write CLI tests for one run (table, exit 2 on bad files) in tests/unit/analysis/test_analyze_cli.py, then implement `analyze` for one run in src/analysis/cli.py
 
 ## Phase 4: User Story 2 - Compare runs and charts (P2)
 
