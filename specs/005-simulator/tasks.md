@@ -164,7 +164,7 @@ implementation task.
   - `errors.log` follows [contracts/errors-log.md](contracts/errors-log.md).
 - [X] T012 [US3] Implement the failure handling in `simulation.py` and `records.py` (validation
   with `validate_response`, ErrorLog counters, the abort rule). `T011` must pass.
-- [ ] T013 [US3] Write failing tests in `tests/integration/test_simulate_tcp.py`, links section:
+- [X] T013 [US3] Write failing tests in `tests/integration/test_simulate_tcp.py`, links section:
   - **TCP equals in-process:** a 600 s `up_peak` run through `TcpAlgorithmLink` to
     `running_server(SmartAllocator)` gives byte-identical `output.csv` to the in-process run
     (SC-003). The same holds for `NearestAllocator`.
@@ -176,7 +176,7 @@ implementation task.
   - **Disconnecting server:** a server that closes after 5 requests. The rest fail at once, and
     the run aborts.
   - `TcpAlgorithmLink` to a closed port raises `OSError`.
-- [ ] T014 [US3] Implement `TcpAlgorithmLink` and `parse_address` in `src/simulator/links.py` per
+- [X] T014 [US3] Implement `TcpAlgorithmLink` and `parse_address` in `src/simulator/links.py` per
   research R7. `T013` must pass.
 
 ---
