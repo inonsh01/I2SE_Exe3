@@ -152,3 +152,51 @@ def test_defaults_and_registration():
     assert smart.tie_tolerance == 0.01
     assert smart.use_priority and smart.use_capacity
     assert ALGORITHMS["smart"] is SmartAllocator
+
+
+# --- prefer restricted (011 research R1, D24) ----------------------------------------------
+
+ZONED = config([elevator("E1"), elevator("E2", floors=[0, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20])])
+ZONED_START = [ZONED, state("E1", 0.0, 0, []), state("E2", 0.0, 10, [])]
+
+
+def zoned_gap():
+    """How much more the restricted E2 costs than E1 for 0 -> 15 from the start positions."""
+    smart = SmartAllocator()
+    replies, _ = run(ZONED_START + [request("R1", 0.0, 0, 15)], smart)
+    assert replies == ["E1"]
+    return marginal(smart, "E2") - marginal(smart, "E1")
+
+
+def test_prefer_restricted_is_off_by_default():
+    assert SmartAllocator().prefer_restricted_s == 0
+
+
+def test_restricted_elevator_chosen_within_the_margin():
+    gap = zoned_gap()
+    assert gap > 5
+    replies, _ = run(ZONED_START + [request("R1", 0.0, 0, 15)],
+                     SmartAllocator(prefer_restricted_s=gap + 1))
+    assert replies == ["E2"]
+
+
+def test_cheapest_chosen_beyond_the_margin():
+    gap = zoned_gap()
+    replies, _ = run(ZONED_START + [request("R1", 0.0, 0, 15)],
+                     SmartAllocator(prefer_restricted_s=gap - 1))
+    assert replies == ["E1"]
+
+
+def test_restricted_elevator_predicted_full_is_not_preferred():
+    msgs = [ZONED, state("E1", 0.0, 0, []), state("E2", 0.0, 10, [20], persons=13),
+            request("R1", 0.0, 15, 18)]
+    smart = SmartAllocator(prefer_restricted_s=1000)
+    replies, _ = run(msgs, smart)
+    assert ("E2", True) in [(e, f) for e, _c, f in smart.last_decision]
+    assert replies == ["E1"]
+
+
+def test_prefer_restricted_ties_go_to_config_order():
+    replies, _ = run([TWO, state("E1", 0.0, 2, []), state("E2", 0.0, 4, []),
+                      request("R1", 0.0, 3, 8)], SmartAllocator(prefer_restricted_s=30))
+    assert replies == ["E1"]  # same number of floors: the first listed

@@ -4,8 +4,8 @@
 - [X] T001 Record D24 in `docs/design/decisions.md`; update allocation-method §7 to point to the what-if results
 
 ## Phase 2: US1 Prefer restricted (P1)
-- [ ] T002 [US1] Tests in `tests/unit/core/test_smart.py` (MicroPython style): off = unchanged, within margin → restricted, beyond margin → cheapest, full restricted skipped
-- [ ] T003 [US1] Implement `prefer_restricted_s` in `src/elevator_core/allocation.py` (research R1)
+- [X] T002 [US1] Tests in `tests/unit/core/test_smart.py` (MicroPython style): off = unchanged, within margin → restricted, beyond margin → cheapest, full restricted skipped
+- [X] T003 [US1] Implement `prefer_restricted_s` in `src/elevator_core/allocation.py` (research R1)
 
 ## Phase 3: US2 Parking (P2)
 - [ ] T004 [US2] Tests for `without_trip` in `tests/unit/whatif/test_whatif_queue.py`
