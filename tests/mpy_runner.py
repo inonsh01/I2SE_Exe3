@@ -7,6 +7,8 @@ import sys
 
 sys.path.insert(0, "src")
 sys.path.insert(0, "tests/unit/core")
+sys.path.insert(0, "tests/unit/firmware")
+sys.path.insert(0, "firmware/esp32")
 
 MODULES = [
     "test_floors",
@@ -19,6 +21,7 @@ MODULES = [
     "test_timeline",
     "test_cost",
     "test_smart",
+    "test_fw_server",
 ]
 
 

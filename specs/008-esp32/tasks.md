@@ -10,7 +10,7 @@
 
 - [X] T001 Record D23 (firmware gap rules) and close D11's open point in `docs/design/decisions.md`; update `docs/design/low-level-design.md` §5
 - [X] T002 [P] Add the `esp32` extra (`mpremote`, `esptool`) to `pyproject.toml` and ignore `tests/hardware/reports/` in `.gitignore`
-- [ ] T003 [P] Create `firmware/esp32/settings.py` with the fields in `data-model.md` (Settings)
+- [X] T003 [P] Create `firmware/esp32/settings.py` with the fields in `data-model.md` (Settings)
 
 ## Phase 2: User Story 1 - Run the simulation against the ESP32 (P1) 🎯 MVP
 
@@ -18,12 +18,12 @@
 
 **Independent Test**: simulate against `local.py` and compare with the in-process PC run.
 
-- [ ] T004 [US1] Write fake-socket tests in MicroPython style in `tests/unit/firmware/test_fw_server.py`: replies in order, split lines, bad line skipped and logged, counts, fresh allocator per connection, LED on and off, an `OSError` ends only that connection, memory line every `MEM_EVERY` requests
-- [ ] T005 [US1] Implement `open_listener`, `serve_connection` and `serve_forever` in `firmware/esp32/server.py` (research R1) until T004 passes; add the module to `tests/mpy_runner.py`
-- [ ] T006 [US1] Implement `firmware/esp32/local.py` (R4)
-- [ ] T007 [US1] Write `tests/integration/test_firmware_local.py`: under MicroPython (if installed) and CPython, a full simulation equals the in-process run, two runs in a row are both correct, and a bad option exits with 2
-- [ ] T008 [US1] Implement `firmware/esp32/board.py` (R2) and `firmware/esp32/main.py`
-- [ ] T009 [US1] Install MicroPython in the CPython CI job in `.github/workflows/tests.yml`
+- [X] T004 [US1] Write fake-socket tests in MicroPython style in `tests/unit/firmware/test_fw_server.py`: replies in order, split lines, bad line skipped and logged, counts, fresh allocator per connection, LED on and off, an `OSError` ends only that connection, memory line every `MEM_EVERY` requests
+- [X] T005 [US1] Implement `open_listener`, `serve_connection` and `serve_forever` in `firmware/esp32/server.py` (research R1) until T004 passes; add the module to `tests/mpy_runner.py`
+- [X] T006 [US1] Implement `firmware/esp32/local.py` (R4)
+- [X] T007 [US1] Write `tests/integration/test_firmware_local.py`: under MicroPython (if installed) and CPython, a full simulation equals the in-process run, two runs in a row are both correct, and a bad option exits with 2
+- [X] T008 [US1] Implement `firmware/esp32/board.py` (R2) and `firmware/esp32/main.py`
+- [X] T009 [US1] Install MicroPython in the CPython CI job in `.github/workflows/tests.yml`
 
 ## Phase 3: User Story 2 - Check the board automatically (P2)
 
