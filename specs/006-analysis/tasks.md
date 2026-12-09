@@ -8,12 +8,12 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add matplotlib to `dependencies` and the console scripts `analyze = "analysis.cli:main"` and `check-run = "analysis.check_cli:main"` in pyproject.toml; create `src/analysis/__init__.py` and empty modules; reinstall in `.venv`
+- [X] T001 Add matplotlib to `dependencies` and the console scripts `analyze = "analysis.cli:main"` and `check-run = "analysis.check_cli:main"` in pyproject.toml; create `src/analysis/__init__.py` and empty modules; reinstall in `.venv`
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests for attempt linking and `errors.log` reading (research R1; data-model.md `Attempt.number`, `Journey.attempts`, `RunData.errors`) in tests/unit/analysis/test_analysis_run.py with fixtures in tests/unit/analysis/analysis_fixtures.py
-- [ ] T003 Implement `passenger_of`, `read_errors`, `Attempt`, `Journey`, `RunData.load` in src/analysis/run.py
+- [X] T002 Write tests for attempt linking and `errors.log` reading (research R1; data-model.md `Attempt.number`, `Journey.attempts`, `RunData.errors`) in tests/unit/analysis/test_analysis_run.py with fixtures in tests/unit/analysis/analysis_fixtures.py
+- [X] T003 Implement `passenger_of`, `read_errors`, `Attempt`, `Journey`, `RunData.load` in src/analysis/run.py
 
 **Checkpoint**: runs load and journeys link.
 
