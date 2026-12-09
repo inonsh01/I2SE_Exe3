@@ -31,8 +31,8 @@
 
 **Independent Test**: run it against `local.py`, then against a closed port.
 
-- [ ] T010 [US2] Write `tests/integration/test_run_checks.py`: all checks pass against `local.py` (short durations), a report is written, an unreachable address gives exit 1 and one line, and check 4 fails when the board runs another algorithm
-- [ ] T011 [US2] Implement `tests/hardware/run_checks.py` (R5); rewrite `tests/hardware/README.md`
+- [X] T010 [US2] Write `tests/integration/test_run_checks.py`: all checks pass against `local.py` (short durations), a report is written, an unreachable address gives exit 1 and one line, and check 4 fails when the board runs another algorithm
+- [X] T011 [US2] Implement `tests/hardware/run_checks.py` (R5); rewrite `tests/hardware/README.md`
 
 ## Phase 4: User Story 3 - Prepare the board (P3)
 
