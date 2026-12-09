@@ -69,3 +69,7 @@ def test_global_random_state_does_not_matter():
     random.seed(999)
     random.random()
     assert make() == a
+
+
+def test_default_pattern_follows_building_type():
+    assert RequestGenerator(EXAMPLE).pattern.name == "up_peak"  # office

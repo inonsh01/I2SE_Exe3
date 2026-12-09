@@ -118,7 +118,7 @@ contract-valid, reproducible list.
 
 **Independent Test**: count trip kinds over at least 2,000 requests per pattern.
 
-- [ ] T007 [P] [US2] Write failing tests in `tests/unit/generator/test_patterns.py`, patterns
+- [X] T007 [P] [US2] Write failing tests in `tests/unit/generator/test_patterns.py`, patterns
   section. Each pattern runs on `EXAMPLE` at 100/min over 3,600 s (about 6,000 requests):
   - `up_peak`: 85/10/5 within ±3 pp (SC-003, acceptance 1).
   - `down_peak`: 5/10/85 (acceptance 2).
@@ -132,9 +132,9 @@ contract-valid, reproducible list.
     yields only `between` trips without error (research R4).
   - `pick_trip` with fixed `u` values returns the expected pair (unit-level check of the cumulative
     walk).
-- [ ] T008 [US2] Write failing tests in `tests/unit/generator/test_generator.py`: with no `pattern`
+- [X] T008 [US2] Write failing tests in `tests/unit/generator/test_generator.py`: with no `pattern`
   argument, `RequestGenerator(EXAMPLE).pattern.name == "up_peak"` (office).
-- [ ] T009 [US2] Implement `TrafficPattern`, `PATTERNS` and `pattern_for` in
+- [X] T009 [US2] Implement `TrafficPattern`, `PATTERNS` and `pattern_for` in
   `src/generator/patterns.py`, per research R4 and data-model.md TrafficPattern.name and
   TrafficPattern.shares. Use the default pattern in `RequestGenerator`. `T007` and `T008` must pass.
 

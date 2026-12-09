@@ -1,8 +1,9 @@
 """Lobby rule, valid floor pairs (FR-005, FR-009, research R4) and traffic patterns (US2)."""
 import pytest
 
-from gen_fixtures import EXAMPLE, config, lift
-from generator.patterns import TripTable, lobby_floor
+from gen_fixtures import EXAMPLE, config, count_kinds, lift
+from generator import RequestGenerator
+from generator.patterns import PATTERNS, TripTable, lobby_floor, pattern_for
 
 # --- Foundation: lobby rule ---------------------------------------------------------------
 
@@ -81,3 +82,66 @@ def test_lists_are_sorted_and_repeatable():
     for name in ("from_lobby", "to_lobby", "between", "any"):
         assert getattr(a, name) == sorted(getattr(a, name))
         assert getattr(a, name) == getattr(b, name)
+
+
+# --- Patterns (US2) -----------------------------------------------------------------------
+
+def big(pattern_name, cfg=EXAMPLE):
+    return RequestGenerator(cfg, pattern=PATTERNS[pattern_name], duration_s=3600,
+                            rate_per_min=100).generate()
+
+
+def assert_mix(requests, lobby, expected):
+    assert len(requests) >= 2000
+    for got, want in zip(count_kinds(requests, lobby), expected):
+        assert abs(got - want) <= 0.03, (count_kinds(requests, lobby), expected)
+
+
+def test_up_peak_mix():
+    assert_mix(big("up_peak"), 0, (0.85, 0.10, 0.05))
+
+
+def test_down_peak_mix():
+    assert_mix(big("down_peak"), 0, (0.05, 0.10, 0.85))
+
+
+def test_lunch_mix():
+    assert_mix(big("lunch"), 0, (0.40, 0.20, 0.40))
+
+
+def test_interfloor_has_no_lobby_preference():
+    table = TripTable(EXAMPLE)
+    uniform = len(table.from_lobby) / len(table.any)
+    requests = big("interfloor")
+    from_lobby, _, _ = count_kinds(requests, 0)
+    assert abs(from_lobby - uniform) <= 0.03
+    assert {r["src"] for r in requests} == set(range(-2, 21))
+
+
+def test_default_pattern_by_building_type():
+    assert pattern_for("office") is PATTERNS["up_peak"]
+    assert pattern_for("residential") is PATTERNS["down_peak"]
+    assert pattern_for("hotel") is PATTERNS["interfloor"]
+    assert pattern_for(None) is PATTERNS["interfloor"]
+
+
+def test_up_peak_starts_at_custom_lobby():
+    cfg = config({"min": 0, "max": 12}, [lift("E1", {"min": 0, "max": 12})], {"lobby_floor": 3})
+    requests = big("up_peak", cfg)
+    assert count_kinds(requests, 3)[0] > 0.8
+
+
+def test_missing_trip_kind_is_renormalized():
+    # The lobby (0) is served by E1 alone, so no trip can start or end there.
+    cfg = config({"min": 0, "max": 5}, [lift("E1", [0]), lift("E2", {"min": 1, "max": 5})])
+    requests = big("up_peak", cfg)
+    assert requests
+    assert all(0 not in (r["src"], r["dst"]) for r in requests)
+
+
+def test_pick_trip_walks_cumulative_shares():
+    table = TripTable(EXAMPLE)
+    up = PATTERNS["up_peak"]
+    assert up.pick_trip(0.0, 0.0, table) == table.from_lobby[0]
+    assert up.pick_trip(0.9, 0.0, table) == table.between[0]
+    assert up.pick_trip(0.97, 0.999, table) == table.to_lobby[-1]

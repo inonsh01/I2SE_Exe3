@@ -66,6 +66,17 @@ class TrafficPattern:
         return pairs[int(u_pair * len(pairs))]
 
 
+# Trip mixes from decision D3.
 PATTERNS = {
+    "up_peak": TrafficPattern("up_peak", [("from_lobby", 0.85), ("between", 0.10), ("to_lobby", 0.05)]),
+    "down_peak": TrafficPattern("down_peak", [("from_lobby", 0.05), ("between", 0.10), ("to_lobby", 0.85)]),
+    "lunch": TrafficPattern("lunch", [("from_lobby", 0.40), ("between", 0.20), ("to_lobby", 0.40)]),
     "interfloor": TrafficPattern("interfloor", [("any", 1.0)]),
 }
+
+_BY_BUILDING_TYPE = {"office": "up_peak", "residential": "down_peak"}
+
+
+def pattern_for(building_type):
+    """Default pattern for a building type (FR-008): office, residential, else interfloor."""
+    return PATTERNS[_BY_BUILDING_TYPE.get(building_type, "interfloor")]

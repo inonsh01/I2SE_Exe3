@@ -5,7 +5,7 @@ Only `Random.random()` is used, so the output is the same on every Python versio
 import math
 import random
 
-from generator.patterns import PATTERNS, TripTable
+from generator.patterns import TripTable, pattern_for
 
 
 class RequestGenerator:
@@ -13,7 +13,8 @@ class RequestGenerator:
 
     def __init__(self, config, pattern=None, duration_s=3600, rate_per_min=None):
         self.config = config
-        self.pattern = pattern if pattern is not None else PATTERNS["interfloor"]
+        metadata = config["building"].get("metadata") or {}
+        self.pattern = pattern if pattern is not None else pattern_for(metadata.get("building_type"))
         self.duration_s = duration_s
         self.rate_per_min = rate_per_min if rate_per_min is not None else 10.0
 
