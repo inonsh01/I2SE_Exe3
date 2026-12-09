@@ -23,4 +23,4 @@
 - [X] T012 [US4] New section in `docs/conclusions.md`; README summary line
 
 ## Phase 6: Polish
-- [ ] T013 Run `scripts/test_all.sh`; mark the tasks done
+- [X] T013 Run `scripts/test_all.sh`; mark the tasks done
