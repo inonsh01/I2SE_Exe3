@@ -215,6 +215,7 @@ scenarios/            example configs and request files
 ### D16 – GUI technology
 - **Decision:** **pygame** for the replay animation, **matplotlib** for metric charts (produced by the analysis component, also used in the final report).
 - **Why:** pygame is built for smooth 2D animation and keyboard and mouse control, and stays in Python. tkinter animates poorly, matplotlib is weak at interactive animation, and a web UI would add a second language.
+- **Package:** the code uses `import pygame`, installed from **pygame-ce**, the community edition with the same API. The original pygame has no ready-made build for the Python version used for development (3.15), and pygame-ce does. (Decided with the user while specifying feature 007.)
 
 ### D17 – Simulation engine: discrete-event
 - **Decision:** the simulator is **discrete-event**. It keeps a time-ordered queue of future events and jumps directly from one event to the next. Handling an event computes when the next ones happen and schedules them (e.g. "doors fully open at 5.10 → boarding done at 6.30").
@@ -294,6 +295,23 @@ invariants (T2) leave these points open:
     pickups, whatever the row order.
   - `ASSIGN` rows say which elevator was chosen, not where it is, so rules 6 and 7 use only
     `PICKUP` and `DROPOFF` rows.
+
+### D22 – Replay gap rules
+Decided while specifying feature 007. D15 says how positions between stops are rebuilt. These
+points were open:
+- **A stop** is one or more `PICKUP` / `DROPOFF` time groups of one elevator in a row at the same
+  floor (a passenger joining open doors adds a later group, D20). The doors are fully open at the
+  first group's time. The elevator arrived `door_open_s` earlier and leaves for the next stop at
+  "next arrival − trip time" (D15).
+- **Before its first stop** an elevator starts from its `initial_floor`.
+- **Stops without rows** (an orphan destination, D20) are not in the file, so the replay draws the
+  car going straight to the next visible stop. The times of the visible stops are still exact.
+- **Waiting passengers:** a passenger waits at `src` from the first `ASSIGN` to the last `PICKUP`,
+  retries included (D4, D21). One who was never picked up waits until the end.
+- **Duration:** the last event time + 5 s. In a comparison both runs share one clock, and the
+  duration is the longer one.
+- **Safety:** if a file is not physically possible (a trip shorter than the motion model allows),
+  the trip is drawn starting at the previous stop's departure instead of moving backwards in time.
 
 ---
 
