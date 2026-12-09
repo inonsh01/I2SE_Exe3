@@ -1,8 +1,9 @@
 """The `analyze` command (contracts/cli.md): metrics of a run, comparison, charts."""
 import argparse
+from pathlib import Path
 
+from analysis.metrics import Metrics, format_comparison, format_metrics, same_passengers
 from analysis.run import RunData
-from analysis.metrics import Metrics, format_metrics
 from contract_io import ContractError
 
 
@@ -21,9 +22,32 @@ def _parser():
 def main(argv=None):
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.compare_errors and not args.compare:
+        parser.error("--compare-errors needs --compare")
     try:
-        run = RunData.load(args.config, args.output, args.errors)
+        runs = [RunData.load(args.config, args.output, args.errors)]
+        if args.compare:
+            runs.append(RunData.load(args.config, args.compare, args.compare_errors))
     except (ContractError, OSError) as e:
         parser.error(str(e))
-    print(format_metrics(Metrics.compute(run), run.name))
+    labelled = {}
+    for run in runs:  # the same file name twice gets a suffix, so both columns show
+        label = run.name if run.name not in labelled else run.name + "-2"
+        labelled[label] = run
+
+    if len(runs) == 1:
+        print(format_metrics(Metrics.compute(runs[0]), runs[0].name))
+    else:
+        if not same_passengers(runs):
+            print("warning: the runs do not contain the same passengers")
+        print(format_comparison(labelled))
+
+    if args.charts:
+        from analysis.charts import SERIES, compare_bars, wait_histogram  # matplotlib only here
+        folder = Path(args.charts)
+        for k, (label, run) in enumerate(labelled.items()):
+            path = wait_histogram(run, folder / ("%s-wait.png" % label), SERIES[k % len(SERIES)])
+            print("wrote %s" % path)
+        if len(runs) > 1:
+            print("wrote %s" % compare_bars(labelled, folder / "compare.png"))
     return 0

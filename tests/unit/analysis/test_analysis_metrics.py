@@ -66,3 +66,44 @@ def test_format_metrics(tmp_path):
     assert lines[3].split() == ["total", "time", "19.117", "19.117", "19.117"]
     assert lines[4].split() == ["waiting", "2.000", "2.000", "2.000"]
     assert lines[5].split() == ["travel", "17.117", "17.117", "17.117"]
+
+
+# --- Comparison (US2) ---------------------------------------------------------------------
+
+from analysis.metrics import compare, format_comparison, same_passengers  # noqa: E402
+
+
+def two_runs(tmp_path):
+    a = load(tmp_path, trip("R1", 0, 5, 0.0, 2.0, 12.0) + trip("R2", 0, 6, 1.0, 3.0, 15.0), [], "smart")
+    b = load(tmp_path, trip("R1", 0, 5, 0.0, 4.0, 14.0) + trip("R2", 0, 6, 1.0)
+             + trip("R2-2", 0, 6, 5.0, 9.0, 21.0), [], "nearest")
+    return a, b
+
+
+def test_compare_values_and_change(tmp_path):
+    a, b = two_runs(tmp_path)
+    rows = {name: (values, changes) for name, values, changes in compare({"smart": a, "nearest": b})}
+    assert rows["full arrivals"] == ([0, 1], [None])            # change from 0 is undefined
+    assert rows["total time avg"][0] == [pytest.approx(13.0), pytest.approx(17.0)]
+    assert rows["total time avg"][1][0] == pytest.approx(100.0 * 4 / 13)
+    assert rows["waiting p95"][0] == [pytest.approx(2.0), pytest.approx(8.0)]
+    assert rows["waiting p95"][1][0] == pytest.approx(300.0)
+
+
+def test_same_passengers(tmp_path):
+    a, b = two_runs(tmp_path)
+    assert same_passengers([a, b])
+    c = load(tmp_path, trip("R1", 0, 5, 0.0, 2.0, 12.0), [], "other")
+    assert not same_passengers([a, c])
+    d = load(tmp_path, trip("R1", 0, 7, 0.0, 2.0, 12.0) + trip("R2", 0, 6, 1.0, 3.0, 15.0), [], "d")
+    assert not same_passengers([a, d])                           # same IDs, different trip
+
+
+def test_format_comparison(tmp_path):
+    a, b = two_runs(tmp_path)
+    lines = format_comparison({"smart": a, "nearest": b}).splitlines()
+    assert lines[0].split() == ["metric", "smart", "nearest", "change"]
+    by_name = {line[:20].strip(): line[20:].split() for line in lines[1:]}
+    assert by_name["passengers"] == ["2", "2", "+0.0%"]
+    assert by_name["full arrivals"] == ["0", "1", "-"]
+    assert by_name["total time avg"] == ["13.000", "17.000", "+30.8%"]

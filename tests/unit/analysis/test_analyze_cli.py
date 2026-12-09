@@ -38,3 +38,35 @@ def test_python_dash_m_help():
     result = subprocess.run([sys.executable, "-m", "analysis", "--help"],
                             capture_output=True, text=True)
     assert result.returncode == 0 and "--compare" in result.stdout
+
+
+def test_compare_and_charts(tmp_path, capsys):
+    a = write_output(tmp_path / "smart.csv", trip("R1", 0, 5, 0.0, 2.0, 12.0))
+    b = write_output(tmp_path / "nearest.csv", trip("R1", 0, 5, 0.0, 4.0, 14.0))
+    la, lb = write_errors(tmp_path / "a.log", []), write_errors(tmp_path / "b.log", [])
+    charts = tmp_path / "charts"
+    assert run(["--config", str(CONFIG_PATH), "--output", str(a), "--errors", str(la),
+                "--compare", str(b), "--compare-errors", str(lb), "--charts", str(charts)]) == 0
+    text = capsys.readouterr().out
+    assert text.splitlines()[0].split() == ["metric", "smart", "nearest", "change"]
+    assert "warning" not in text
+    for name in ("smart-wait.png", "nearest-wait.png", "compare.png"):
+        assert (charts / name).exists() and ("wrote %s" % (charts / name)) in text
+
+
+def test_compare_warns_on_different_passengers(tmp_path, capsys):
+    a = write_output(tmp_path / "a.csv", GOLDEN)
+    b = write_output(tmp_path / "b.csv", trip("R9", 0, 5, 0.0, 4.0, 14.0))
+    assert run(["--config", str(CONFIG_PATH), "--output", str(a), "--compare", str(b)]) == 0
+    assert capsys.readouterr().out.startswith("warning: the runs do not contain the same passengers")
+
+
+def test_compare_errors_needs_compare(tmp_path):
+    a = write_output(tmp_path / "a.csv", GOLDEN)
+    assert run(["--config", str(CONFIG_PATH), "--output", str(a), "--compare-errors", str(a)]) == 2
+
+
+def test_charts_for_one_run(tmp_path, capsys):
+    a = write_output(tmp_path / "a.csv", GOLDEN)
+    assert run(["--config", str(CONFIG_PATH), "--output", str(a), "--charts", str(tmp_path)]) == 0
+    assert (tmp_path / "a-wait.png").exists() and not (tmp_path / "compare.png").exists()

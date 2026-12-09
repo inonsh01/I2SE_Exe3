@@ -31,8 +31,8 @@
 
 **Goal**: comparison and charts (FR-007–FR-010).
 
-- [ ] T007 [US2] Write tests for `compare`, `same_passengers`, the comparison table, the chart files and the CLI flags `--compare`, `--compare-errors` and `--charts` in tests/unit/analysis/test_analysis_metrics.py, tests/unit/analysis/test_analysis_charts.py and tests/unit/analysis/test_analyze_cli.py
-- [ ] T008 [US2] Implement `compare`, `same_passengers`, `format_comparison` in src/analysis/metrics.py, the charts in src/analysis/charts.py (research R3), and the flags in src/analysis/cli.py
+- [X] T007 [US2] Write tests for `compare`, `same_passengers`, the comparison table, the chart files and the CLI flags `--compare`, `--compare-errors` and `--charts` in tests/unit/analysis/test_analysis_metrics.py, tests/unit/analysis/test_analysis_charts.py and tests/unit/analysis/test_analyze_cli.py
+- [X] T008 [US2] Implement `compare`, `same_passengers`, `format_comparison` in src/analysis/metrics.py, the charts in src/analysis/charts.py (research R3), and the flags in src/analysis/cli.py
 
 ## Phase 5: User Story 3 - Run checker (P3)
 
