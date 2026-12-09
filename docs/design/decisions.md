@@ -242,6 +242,33 @@ See [`allocation-method.md`](allocation-method.md) and [`low-level-design.md`](l
 - **A passenger arriving while their assigned elevator stands at the floor with doors open** boards immediately.
 - The number of elevators is the length of `building.elevators` in the config. One `SimElevator` (and one algorithm `ElevatorModel`) is built per entry.
 
+### D20 – Simulator gap rules
+Decided while specifying feature 005. Each rule fills a gap the earlier decisions left open. Each
+one also matches what the algorithm's own prediction (feature 002) already assumes, so the simulator
+still makes no decisions (D1).
+- **When a stop leaves the queue:** the floor the elevator is serving stays first in the reported
+  `queue` while the doors open and passengers move. It is removed when the doors **start closing**,
+  and that state report already carries the final `persons`. The algorithm reads "stop left the
+  queue" as "its exits and boardings are done" (002 research R3).
+- **Retry time:** a passenger who could not board (D4) sends the retry when the doors start
+  closing.
+- **Joining open doors:** a passenger assigned while their elevator stands at their floor with the
+  doors open (or opening), and who will leave in their direction, boards in this stop (D19). Their
+  `PICKUP` time is the assignment time if the doors were already open, so `PICKUP` is never
+  before `ASSIGN`.
+- **Doors closing:** a pickup assigned at the floor while the doors are closing makes the doors
+  reopen after they close, with a full door cycle (travel distance 0).
+- **Full elevator at its own floor:** if the elevator is full while its doors are closing, a new
+  pickup at that floor is not served in this stop. It goes on a later pass. Otherwise an algorithm
+  that ignores capacity (the baseline, A5) could keep the elevator reopening at the same floor
+  forever.
+- **Orphan destination:** when a passenger cannot board, their destination stays in that
+  elevator's queue, and the elevator still stops there. Stops are registered when the request is
+  assigned (destination dispatch), and every algorithm predicts the visit.
+- **Floor passes:** a moving elevator reports every floor it passes, including floors it does not
+  serve.
+- **`errors.log`:** CSV with header `request_id,time_s,reason`, one row per failed request (D10).
+
 ---
 
 ## Phase 4 Decisions (Testing Strategy)
