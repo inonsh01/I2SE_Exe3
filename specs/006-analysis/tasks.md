@@ -38,9 +38,9 @@
 
 **Goal**: the nine invariants from files (FR-011–FR-015).
 
-- [ ] T009 [US3] Write checker tests: a real simulator run passes; one broken file per rule 1, 2, 3, 4, 5, 6, 7, 9 fails exactly that rule; unknown IDs are warnings; rule 8 not checked; same-time rows in any order (research R5; data-model.md `RuleResult`, `CheckReport`) in tests/unit/analysis/test_checker.py
-- [ ] T010 [US3] Implement `check_run` and the rule functions in src/analysis/checker.py
-- [ ] T011 [US3] Write CLI tests (exit 0/1/2, output lines) in tests/unit/analysis/test_check_run_cli.py, then implement src/analysis/check_cli.py
+- [X] T009 [US3] Write checker tests: a real simulator run passes; one broken file per rule 1, 2, 3, 4, 5, 6, 7, 9 fails exactly that rule; unknown IDs are warnings; rule 8 not checked; same-time rows in any order (research R5; data-model.md `RuleResult`, `CheckReport`) in tests/unit/analysis/test_checker.py
+- [X] T010 [US3] Implement `check_run` and the rule functions in src/analysis/checker.py
+- [X] T011 [US3] Write CLI tests (exit 0/1/2, output lines) in tests/unit/analysis/test_check_run_cli.py, then implement src/analysis/check_cli.py
 
 ## Phase 6: User Story 4 - Randomized runs and pipeline (P4)
 
