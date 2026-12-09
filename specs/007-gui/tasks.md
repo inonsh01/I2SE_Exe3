@@ -6,17 +6,17 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add pygame-ce to `dependencies` and the console script `replay = "gui.cli:main"` in pyproject.toml; create `src/gui/` modules; reinstall; check that `import pygame` works headless
+- [X] T001 Add pygame-ce to `dependencies` and the console script `replay = "gui.cli:main"` in pyproject.toml; create `src/gui/` modules; reinstall; check that `import pygame` works headless
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests for `FileEventSource` (rows and config through contract_io, invalid files raise) in tests/unit/gui/test_gui_timeline.py with fixtures in tests/unit/gui/gui_fixtures.py
-- [ ] T003 Implement `EventSource`, `FileEventSource` in src/gui/source.py
+- [X] T002 Write tests for `FileEventSource` (rows and config through contract_io, invalid files raise) in tests/unit/gui/test_gui_timeline.py with fixtures in tests/unit/gui/gui_fixtures.py
+- [X] T003 Implement `EventSource`, `FileEventSource` in src/gui/source.py
 
 ## Phase 3: User Story 1 - Watch a run (P1) 🎯 MVP
 
-- [ ] T004 [US1] Write timeline tests: golden positions and door states (data-model.md `Stop`, `Trip`, `ElevatorTrack`), initial floor, same-floor groups merged, clamp (D22), waiting with a retry chain, onboard, delivered and average wait, empty run, duration, and every stop of a real simulator run reached at its arrival time, in tests/unit/gui/test_gui_timeline.py
-- [ ] T005 [US1] Implement `ReplayTimeline` in src/gui/timeline.py (research R1, R2)
+- [X] T004 [US1] Write timeline tests: golden positions and door states (data-model.md `Stop`, `Trip`, `ElevatorTrack`), initial floor, same-floor groups merged, clamp (D22), waiting with a retry chain, onboard, delivered and average wait, empty run, duration, and every stop of a real simulator run reached at its arrival time, in tests/unit/gui/test_gui_timeline.py
+- [X] T005 [US1] Implement `ReplayTimeline` in src/gui/timeline.py (research R1, R2)
 - [ ] T006 [US1] Write headless frame tests (one run: size, not blank, car color at the expected height) in tests/unit/gui/test_gui_view.py, then implement `BuildingView` and `render_frame` in src/gui/view.py (research R4)
 
 ## Phase 4: User Story 2 - Control playback (P2)
