@@ -20,8 +20,9 @@ _fonts = {}
 
 
 def font(size, bold=False):
-    if not pygame.font.get_init():
+    if not pygame.font.get_init():  # first use, or after pygame.quit(): old fonts are dead
         pygame.font.init()
+        _fonts.clear()
     key = (size, bold)
     if key not in _fonts:
         _fonts[key] = pygame.font.Font(None, size)
@@ -30,7 +31,11 @@ def font(size, bold=False):
 
 
 def text(surface, s, pos, size=20, color=INK, bold=False, anchor="topleft"):
-    image = font(size, bold).render(s, True, color)
+    try:
+        image = font(size, bold).render(s, True, color)
+    except pygame.error:  # pygame was quit and started again since the font was made
+        _fonts.clear()
+        image = font(size, bold).render(s, True, color)
     rect = image.get_rect(**{anchor: pos})
     surface.blit(image, rect)
     return rect

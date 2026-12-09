@@ -30,7 +30,7 @@
 
 ## Phase 6: User Story 4 - Command line (P4)
 
-- [ ] T010 [US4] Write CLI tests (`--screenshot` writes a PNG, `--at`, `--compare`, bad files and bad speed exit 2, `python -m gui --help`) in tests/unit/gui/test_replay_cli.py, then implement src/gui/cli.py and src/gui/__main__.py
+- [X] T010 [US4] Write CLI tests (`--screenshot` writes a PNG, `--at`, `--compare`, bad files and bad speed exit 2, `python -m gui --help`) in tests/unit/gui/test_replay_cli.py, then implement src/gui/cli.py and src/gui/__main__.py
 
 ## Phase 7: Polish
 
