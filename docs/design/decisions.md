@@ -334,6 +334,19 @@ These points were open:
   replies fall back to a `send` loop. The board prints its version as the first log line, and the
   Results Log has a column for it.
 
+### D24 – What-if experiments beyond the contract
+Decided with the user while asking whether the algorithm could do better (feature 011).
+- **Prefer restricted** is an option of the smart algorithm (`prefer_restricted_s`, off by
+  default). Among the elevators within that many seconds of the cheapest, the one serving the
+  fewest floors is chosen, which keeps the flexible elevator free. It fits the contract, so it also
+  runs on `algo-server` and the ESP32.
+- **Reassignment before pickup** and **moving empty elevators** need messages the contract does
+  not have, and the contract cannot change. They exist only in `src/whatif/`, an in-process
+  experiment used by `scripts/experiments.py`. They are never part of the simulator's normal
+  path, the algorithm server or the firmware.
+- **What-if output** is still a valid contract `output.csv`: each `ASSIGN` row names the elevator
+  that finally served the passenger, at the original time.
+
 ---
 
 ## Phase 4 Decisions (Testing Strategy)
