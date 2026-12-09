@@ -1,9 +1,9 @@
 """Protocol: classification, JSON-line framing, LineBuffer, AlgorithmSession, Allocator
-(FR-016..FR-020, D13, research R9). MicroPython-compatible style."""
+(FR-016..FR-020, D13, research R9), StreamSession (004 research R1). MicroPython-compatible style."""
 from elevator_core.allocation import Allocator
 from elevator_core.protocol import (
     CONFIG, REQUEST, RESPONSE, STATE, UNKNOWN,
-    AlgorithmSession, LineBuffer, classify, decode, encode,
+    AlgorithmSession, LineBuffer, StreamSession, classify, decode, encode,
 )
 
 CONFIG_MSG = {"seed": 42, "building": {"name": "B", "floors": {"min": 0, "max": 9}, "elevators": []}}
@@ -163,3 +163,84 @@ def test_allocator_exception_is_reported_not_raised():
     session = AlgorithmSession(Broken(), on_error=errors.append)
     assert session.handle(REQUEST_MSG) is None
     assert len(errors) == 1 and "boom" in errors[0]
+
+
+# --- StreamSession (004) ------------------------------------------------------------
+
+REPLY_R1 = encode({"request_id": "R1", "elevator_id": "E2"})
+REQUEST_R2 = {"request_id": "R2", "time_s": 4.0, "src": 1, "dst": 5}
+REPLY_R2 = encode({"request_id": "R2", "elevator_id": "E2"})
+
+
+def _stream():
+    errors = []
+    return errors, StreamSession(Recorder(), on_error=errors.append)
+
+
+def test_stream_replies_only_to_requests():
+    errors, stream = _stream()
+    assert stream.feed(encode(CONFIG_MSG)) == b""
+    assert stream.feed(encode(STATE_MSG)) == b""
+    assert stream.feed(encode(REQUEST_MSG)) == REPLY_R1
+    assert errors == []
+
+
+def test_stream_request_split_over_three_chunks():
+    errors, stream = _stream()
+    data = encode(REQUEST_MSG)
+    assert stream.feed(data[:5]) == b""
+    assert stream.feed(data[5:12]) == b""
+    assert stream.feed(data[12:]) == REPLY_R1
+
+
+def test_stream_two_requests_in_one_chunk():
+    errors, stream = _stream()
+    assert stream.feed(encode(REQUEST_MSG) + encode(REQUEST_R2)) == REPLY_R1 + REPLY_R2
+
+
+def test_stream_crlf_and_empty_lines():
+    errors, stream = _stream()
+    data = b"\r\n\n" + encode(REQUEST_MSG).rstrip(b"\n") + b"\r\n"
+    assert stream.feed(data) == REPLY_R1
+    assert errors == []
+
+
+def test_stream_malformed_line_between_requests():
+    errors, stream = _stream()
+    out = stream.feed(encode(REQUEST_MSG) + b"{broken\n" + encode(REQUEST_R2))
+    assert out == REPLY_R1 + REPLY_R2
+    assert len(errors) == 1
+
+
+def test_stream_counters():
+    errors, stream = _stream()
+    stream.feed(encode(CONFIG_MSG) + encode(REQUEST_MSG) + encode(REQUEST_R2))
+    assert stream.requests == 2 and stream.answered == 2
+
+
+def test_stream_counters_when_allocator_fails():
+    class Broken(Allocator):
+        def on_request(self, request):
+            raise RuntimeError("boom")
+
+    errors = []
+    stream = StreamSession(Broken(), on_error=errors.append)
+    assert stream.feed(encode(REQUEST_MSG)) == b""
+    assert stream.requests == 1 and stream.answered == 0
+    assert len(errors) == 1
+
+
+def test_stream_close_reports_leftover_once():
+    errors, stream = _stream()
+    stream.feed(b'{"request_id": "R1"')
+    stream.close()
+    assert len(errors) == 1
+    stream.close()
+    assert len(errors) == 1
+
+
+def test_stream_close_without_leftover_is_silent():
+    errors, stream = _stream()
+    stream.feed(encode(REQUEST_MSG))
+    stream.close()
+    assert errors == []

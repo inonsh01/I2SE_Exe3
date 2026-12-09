@@ -32,10 +32,10 @@ written first and MUST fail before its implementation task starts.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the `src/algo_server/` skeleton (`__init__.py`, `server.py`, `cli.py`,
+- [X] T001 Create the `src/algo_server/` skeleton (`__init__.py`, `server.py`, `cli.py`,
   `__main__.py`, docstrings only). Add `algo-server = "algo_server.cli:main"` to
   `[project.scripts]` in `pyproject.toml`, then reinstall the editable package.
-- [ ] T002 [P] Create `tests/integration/server_fixtures.py`:
+- [X] T002 [P] Create `tests/integration/server_fixtures.py`:
   - `running_server(factory, log=None)`: a context manager. It binds `TcpAlgorithmServer` on
     `127.0.0.1:0`, runs `serve_forever` in a daemon thread, yields the server, then calls `stop()`,
     joins the thread and calls `close()`.
@@ -51,7 +51,7 @@ written first and MUST fail before its implementation task starts.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 Write failing tests in `tests/unit/core/test_protocol.py`, StreamSession section,
+- [X] T003 Write failing tests in `tests/unit/core/test_protocol.py`, StreamSession section,
   using a stub allocator that always answers `E1`:
   - A config and a state report give `b""`. A request gives exactly
     `encode({"request_id": "R1", "elevator_id": "E1"})`.
@@ -66,7 +66,7 @@ written first and MUST fail before its implementation task starts.
     left calls nothing.
 
   Fields follow data-model.md StreamSession.requests and StreamSession.answered.
-- [ ] T004 Implement `StreamSession` in `src/elevator_core/protocol.py`, per research R1 and
+- [X] T004 Implement `StreamSession` in `src/elevator_core/protocol.py`, per research R1 and
   data-model.md StreamSession (MicroPython subset). `T003` must pass on CPython
   (`pytest tests/unit/core/test_protocol.py`) and on MicroPython (`micropython
   tests/mpy_runner.py`).
