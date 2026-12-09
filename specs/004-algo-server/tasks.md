@@ -81,7 +81,7 @@ written first and MUST fail before its implementation task starts.
 
 **Independent Test**: replay every shared vector over a real socket.
 
-- [ ] T005 [US1] Write failing tests in `tests/integration/test_algo_server.py`, protocol section:
+- [X] T005 [US1] Write failing tests in `tests/integration/test_algo_server.py`, protocol section:
   - With a smart server: the contract example config, two state reports, then request `R1`
     give exactly one reply with `request_id` `R1` and an `elevator_id` of `E1` or `E2`. Nothing
     comes back for the config or the state reports (`expect_silence`).
@@ -91,7 +91,7 @@ written first and MUST fail before its implementation task starts.
   - The example config sent one byte at a time, then a request, gives one correct reply
     (FR-004).
   - The config, the states and the request sent in a single `send_raw` give one reply.
-- [ ] T006 [US1] Implement `TcpAlgorithmServer` in `src/algo_server/server.py`, per research R2
+- [X] T006 [US1] Implement `TcpAlgorithmServer` in `src/algo_server/server.py`, per research R2
   and R4 and data-model.md TcpAlgorithmServer.allocator_factory, TcpAlgorithmServer.address and
   TcpAlgorithmServer.log:
   - `bind`: `SO_REUSEADDR`, `listen(5)`, accept timeout 0.2 s.
