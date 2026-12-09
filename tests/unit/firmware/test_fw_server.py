@@ -234,3 +234,24 @@ def test_peer_text_handles_tuples_and_raw_addresses():
     assert server.peer_text(("192.168.4.2", 5000)) == "192.168.4.2:5000"
     assert server.peer_text(b"\x10\x02\x13\x88\x7f\x00\x00\x01" + bytes(8)) == "127.0.0.1:5000"
     assert server.peer_text(None) == "?"
+
+
+class OldConn(FakeConn):
+    """A socket without sendall (MicroPython before 1.27) that sends at most 10 bytes a call."""
+
+    def __getattribute__(self, name):
+        if name == "sendall":
+            raise AttributeError(name)
+        return object.__getattribute__(self, name)
+
+    def send(self, data):
+        piece = bytes(data[:10])
+        self.sent.append(piece)
+        return len(piece)
+
+
+def test_works_without_sendall_and_with_partial_sends():
+    conn = OldConn([lines(CONFIG, request(1), request(2))])
+    assert server.serve_connection(conn, Always(), [].append) == (2, 2)
+    assert conn.replies() == [{"request_id": "R1", "elevator_id": "E1"},
+                              {"request_id": "R2", "elevator_id": "E1"}]

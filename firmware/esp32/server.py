@@ -50,6 +50,21 @@ def _no_delay(conn):
             pass
 
 
+def send_all(conn, data):
+    """Send every byte. Older MicroPython sockets (before 1.27) have no sendall, and send may
+    take only part of the data."""
+    sendall = getattr(conn, "sendall", None)
+    if sendall is not None:
+        sendall(data)
+        return
+    view = memoryview(data)
+    while len(view):
+        sent = conn.send(view)
+        if sent is None:  # non-blocking socket with a full buffer; ours are blocking
+            sent = 0
+        view = view[sent:]
+
+
 def serve_connection(conn, allocator, log, mem_free=free_memory, gc_every=settings.GC_EVERY,
                      mem_every=settings.MEM_EVERY):
     """Serve one simulator until it closes the connection or the link fails.
@@ -70,7 +85,7 @@ def serve_connection(conn, allocator, log, mem_free=free_memory, gc_every=settin
                 before = stream.answered
                 replies = stream.feed(chunk)
                 if replies:
-                    conn.sendall(replies)
+                    send_all(conn, replies)
                     sent += stream.answered - before
             except OSError as e:
                 log("connection lost: %r" % (e,))
