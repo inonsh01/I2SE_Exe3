@@ -3,7 +3,8 @@
 Run before every demo and after every code upload to the board. See
 [`testing-strategy.md`](../design/testing-strategy.md) §2.6 and decisions D10, D12 and T5.
 
-**One-time setup:** flash MicroPython on the ESP32 and upload `elevator_core` and `firmware/esp32`.
+**One-time setup:** flash MicroPython on the ESP32 (README, ESP32 demo), then upload the shared
+core and the firmware with `scripts/esp32_upload.sh`. Repeat the upload after every code change.
 
 **Automated checks (3, 4, 5, 8):** connect the PC to `Elevator-ESP32`, then run
 
@@ -11,7 +12,11 @@ Run before every demo and after every code upload to the board. See
 python tests/hardware/run_checks.py --host 192.168.4.1
 ```
 
-It prints ✓ or ✗ per check and saves a report. Checks 1, 2, 6 and 7 are manual.
+It prints ✓ or ✗ per check and saves a report in `tests/hardware/reports/` with a ready row for
+the Results Log below. Checks 1, 2, 6 and 7 are manual. View the board's log with `mpremote repl`.
+
+To try the script without a board, run the firmware on the PC (`micropython
+firmware/esp32/local.py --port 5055`) and use `--host 127.0.0.1 --port 5055`.
 
 ---
 
@@ -26,7 +31,7 @@ It prints ✓ or ✗ per check and saves a report. Checks 1, 2, 6 and 7 are manu
 | 5 | **Response time** | Measured during check 4 | Average **< 300 ms**, maximum **< 2 s** (timeout is 5 s) | Automated |
 | 6 | **Disconnect mid-run** | Unplug the board during a run | Failures go to `errors.log`. After 10 in a row the simulator stops with a clear message (D10). | Manual |
 | 7 | **Reconnect** | Plug the board back in and start a new run | The new run works normally | Manual |
-| 8 | **Long run** | One simulated hour of `up_peak` (about 1,300 requests, a few real minutes) | No crash, no failures. Free memory, printed over USB every 100 requests (view with `mpremote`), stays stable. | Automated (+ memory read manually) |
+| 8 | **Long run** | One simulated hour of `up_peak` (about 7,000 requests with the example building, a few real minutes) | No crash, no failures. Free memory, printed over USB every 100 requests (view with `mpremote`), stays stable. | Automated (+ memory read manually) |
 
 **Why check 4 matters most:** the core code and the inputs are identical, so every decision, and
 therefore the whole `output.csv`, must be identical. One check proves that the code on the board,

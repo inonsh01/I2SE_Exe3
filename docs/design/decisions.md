@@ -349,7 +349,7 @@ Fixed scenarios of contract messages in → expected `Response`s out, as JSON. T
 GitHub Actions runs `pytest` (invariants on a few seeds) and the MicroPython vectors on every push to every branch, on every pull request to `main` (testing the merge result), and manually. Hardware tests and GUI visuals are not run in CI.
 
 ### T5 – Hardware checklist
-Eight checks on the real ESP32 before demos and after code uploads: boot, network, vectors over WiFi, a full run whose `output.csv` must be identical to the PC run, response time (average < 300 ms, max < 2 s), disconnect mid-run, reconnect, and a long run (one simulated hour of `up_peak`, about 1,300 requests) with stable free memory. Checks 3, 4, 5 and 8 are automated by `tests/hardware/run_checks.py`.
+Eight checks on the real ESP32 before demos and after code uploads: boot, network, vectors over WiFi, a full run whose `output.csv` must be identical to the PC run, response time (average < 300 ms, max < 2 s), disconnect mid-run, reconnect, and a long run (one simulated hour of `up_peak`, about 7,000 requests with the example building) with stable free memory. Checks 3, 4, 5 and 8 are automated by `tests/hardware/run_checks.py`.
 
 ---
 

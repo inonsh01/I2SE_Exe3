@@ -40,8 +40,8 @@
 
 ## Phase 5: Polish
 
-- [ ] T013 [P] README: the ESP32 demo, the one-time setup and the checks; `docs/testing/hardware-checklist.md` points to the real commands
-- [ ] T014 Run `scripts/test_all.sh` and the quickstart, and fill in the quickstart results
+- [X] T013 [P] README: the ESP32 demo, the one-time setup and the checks; `docs/testing/hardware-checklist.md` points to the real commands
+- [X] T014 Run `scripts/test_all.sh` and the quickstart, and fill in the quickstart results
 
 ## Dependencies
 
