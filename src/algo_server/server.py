@@ -5,10 +5,33 @@ holds only PC socket code (D14).
 """
 import socket
 
+from elevator_core.allocation import ALGORITHMS
 from elevator_core.protocol import StreamSession
 
 _POLL_S = 0.2  # how often blocking calls wake up to notice stop()
 _RECV_BYTES = 4096
+
+
+def make_allocator(name="smart", use_priority=True, use_capacity=True):
+    """A new allocator for one connection (FR-007, FR-010). Switches apply to smart only."""
+    if name not in ALGORITHMS:
+        raise ValueError("unknown algorithm %r (choose from %s)" % (name, ", ".join(sorted(ALGORITHMS))))
+    if name != "smart":
+        if not (use_priority and use_capacity):
+            raise ValueError("--no-priority and --no-capacity apply only to the smart algorithm")
+        return ALGORITHMS[name]()
+    return ALGORITHMS[name](use_priority=use_priority, use_capacity=use_capacity)
+
+
+def describe(name, use_priority, use_capacity):
+    """Human-readable algorithm name for the start line, e.g. "smart, no priority"."""
+    parts = [name]
+    if name == "smart":
+        if not use_priority:
+            parts.append("no priority")
+        if not use_capacity:
+            parts.append("no capacity")
+    return ", ".join(parts)
 
 
 def _print_line(line):

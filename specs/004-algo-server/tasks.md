@@ -143,7 +143,7 @@ written first and MUST fail before its implementation task starts.
 
 **Independent Test**: factory outputs and the replies per algorithm.
 
-- [ ] T009 [P] [US3] Write failing tests in `tests/unit/algo_server/test_server_choice.py`:
+- [X] T009 [P] [US3] Write failing tests in `tests/unit/algo_server/test_server_choice.py`:
   - `make_allocator()` returns a `SmartAllocator` with priority and capacity on, and returns a new
     object on each call.
   - `make_allocator("nearest")` returns a `NearestAllocator`.
@@ -154,7 +154,7 @@ written first and MUST fail before its implementation task starts.
     `smart, no priority, no capacity` and `nearest`.
 
   Fields follow data-model.md "Algorithm choice".name, .use_priority and .use_capacity.
-- [ ] T010 [US3] Implement `make_allocator` and `describe` in `src/algo_server/server.py` per
+- [X] T010 [US3] Implement `make_allocator` and `describe` in `src/algo_server/server.py` per
   research R3. Export `make_allocator`. `T009` must pass.
 
 ---
