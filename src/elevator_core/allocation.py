@@ -331,10 +331,16 @@ class NearestAllocator(_ModelBasedAllocator):
 
 class SmartAllocator(_ModelBasedAllocator):
     """Marginal cost (A1) with gradual priority (A2), capacity exclusion (A3) and
-    tolerance ties in config order (A4)."""
+    tolerance ties in config order (A4).
 
-    def __init__(self, wait_scale=120, tie_tolerance=0.01, use_priority=True, use_capacity=True):
+    prefer_restricted_s > 0 (D24, off by default): among the elevators within that many seconds
+    of the cheapest, choose the one serving the fewest floors, keeping the flexible one free.
+    """
+
+    def __init__(self, wait_scale=120, tie_tolerance=0.01, use_priority=True, use_capacity=True,
+                 prefer_restricted_s=0.0):
         _ModelBasedAllocator.__init__(self)
+        self.prefer_restricted_s = prefer_restricted_s
         self.wait_scale = wait_scale
         self.tie_tolerance = tie_tolerance
         self.use_priority = use_priority
@@ -358,6 +364,15 @@ class SmartAllocator(_ModelBasedAllocator):
         if self.use_capacity:
             pool = [r for r in results if not r[2]] or results
         lowest = min(r[1] for r in pool)
+        if self.prefer_restricted_s > 0:
+            limit = lowest + max(self.prefer_restricted_s, self.tie_tolerance)
+            best = None
+            for r in pool:  # config order, so equally restricted elevators keep that order
+                if r[1] <= limit and (best is None
+                                      or len(r[3].spec.floors) < len(best[3].spec.floors)):
+                    best = r
+            best[3].commit(request)
+            return best[0]
         for r in pool:
             if r[1] <= lowest + self.tie_tolerance:
                 r[3].commit(request)

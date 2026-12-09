@@ -7,7 +7,7 @@ Assignment item 12. The numbers come from
 python scripts/experiments.py --seeds 10
 ```
 
-The script runs 540 full simulations in about 15 seconds:
+The script runs 700 full simulations in about 30 seconds:
 - the example building (`contracts/example.config.json`), 10 minutes of requests per run;
 - every cell is the mean of 10 seeds, because one seed can mislead (the standard deviation of the
   average total time is up to ±124 s);
@@ -28,6 +28,9 @@ The script runs 540 full simulations in about 15 seconds:
    at the overloaded peak.
 5. **The algorithm is fast**: under 0.25 ms per decision on the PC, so the ESP32's 5 s limit leaves
    a large margin (to be confirmed on the board).
+6. **Smarter dispatching gains little more.** Preferring the restricted elevator, reassigning
+   passengers before pickup and parking empty elevators each change the average by at most 4%,
+   and not in every pattern. More capacity (section 4) is worth far more.
 
 ---
 
@@ -151,7 +154,64 @@ the same:
   in CI, under MicroPython and CPython. **Not yet measured on a real board.** Fill in the
   hardware checklist's Results Log when it arrives.
 
-## 6. What the process taught us
+## 6. Can the algorithm do better?
+
+There is no proof that the smart algorithm is optimal: it decides greedily, one request at a time,
+without knowing the future (section 8). So we tried the three improvements that seemed most
+promising and measured them (sections 5 and 6 of the experiments, D24, feature 011):
+
+| Idea | Fits the contract? | How it was tested |
+|---|---|---|
+| **Prefer the restricted elevator**: if E2 (express zone) costs at most a margin more than E1, send E2 and keep E1, which serves every floor, free | Yes | Option `prefer_restricted_s` of the smart algorithm, off by default |
+| **Reassign before pickup**: move a waiting passenger to another elevator if that saves more than 5 s | No: the contract has no message to take a passenger back | In-process what-if (`src/whatif/`) |
+| **Park empty elevators**: send an empty elevator to the lobby unless another is there | No: the contract has no command to move an empty car | In-process what-if (`src/whatif/`) |
+
+The what-if runs still write a valid `output.csv`, checked by the same nine rules. The table shows
+the average total time against today's smart algorithm, and in how many of the 10 seeds the idea
+was better:
+
+| Load | Prefer restricted, 30 s | Prefer restricted, 60 s | Reassign | Park |
+|---|---|---|---|---|
+| `up_peak`, 9 /min | −1% (4/10) | −4% (9/10) | −0% (2/10) | +1% (4/10) |
+| `up_peak`, 21.6 /min | −4% (9/10) | −4% (8/10) | −2% (8/10) | 0% |
+| `down_peak`, 21.6 /min | +2% (1/10) | +2% (2/10) | −1% (7/10) | 0% |
+| `lunch`, 10.8 /min | −3% (5/10) | −2% (7/10) | −1% (6/10) | +2% (2/10) |
+| `interfloor`, 5.4 /min | −1% (1/10) | −1% (1/10) | 0% | +1% (3/10) |
+
+- **Prefer restricted helps in `up_peak` and `lunch` but hurts in `down_peak`.** Splitting the
+  waiting time by who can serve the trip shows why (`up_peak` and `down_peak` at 21.6 /min):
+
+  | Pattern | Variant | Wait, trips only E1 serves (floors −2 to 9) | Wait, trips both serve |
+  |---|---|---|---|
+  | `up_peak` | smart | 285 s | 71 s |
+  | `up_peak` | prefer restricted, 60 s | 265 s (−7%) | 75 s (+5%) |
+  | `down_peak` | smart | 327 s | 78 s |
+  | `down_peak` | prefer restricted, 60 s | 328 s (0%) | 86 s (+10%) |
+
+  - In `up_peak` everyone starts at the lobby. When E1 takes a passenger to floor 15, it leaves the
+    lobby, and the passenger to floor 5, whom only E1 serves, waits for it to come back. Sending E2
+    up instead keeps E1 at the lobby, so the "only E1" passengers wait 7% less. The others pay a
+    little for the slightly worse choice.
+  - In `down_peak` everyone goes to the lobby. E1, coming down from floor 15, passes floors 1–9
+    in the same direction and picks those passengers up on the way. So keeping E1 free gains
+    nothing for them, and only the price is left: up to the margin more for the passengers both
+    elevators serve.
+  - The differences are smaller than the spread between seeds (±9 to ±49 s for the average total
+    time), and the gain depends on the pattern. So the option stays off by default.
+- **Reassignment helps a little, and only under load.** It moves about 7 of the roughly 210
+  passengers per run at the `up_peak` peak, and 17 at the `down_peak` peak. The longest trip drops by
+  13–20 s. At normal loads almost nobody is worth moving: the first decision was already right.
+- **Parking does not help here.** At the peaks the elevators are almost never empty, so they rarely
+  park. At normal loads the head start is small and the trip to the lobby can delay a passenger
+  assigned on the way. Both together are about the same as reassignment alone.
+
+**Conclusion:** the first decision, by marginal cost, already captures nearly everything that
+dispatching can do in this building. The remaining delay comes from too little capacity. Letting
+E2 stop at every floor cut the average by 15–20% at normal loads (section 4), far more than any of
+these ideas. So extending the contract for reassignment or parking is not worth it for this
+building.
+
+## 7. What the process taught us
 
 - **Invariants find bugs that examples miss.** Random runs checked by the nine rules (T2) found a
   passenger lost at an elevator's turning point (feature 005). No hand-written example had it.
@@ -168,19 +228,21 @@ the same:
 - **Seeing the run matters.** The E2 bottleneck was found by watching the replay, not from the
   numbers.
 
-## 7. Limitations and next steps
+## 8. Limitations and next steps
 
 **Limitations of the method (from the contract and the design):**
 - **Greedy and irrevocable:** each request is decided once, with no knowledge of future requests,
-  and cannot be moved to a better elevator later.
-- **No idle moves:** an empty elevator cannot be sent to the lobby before a peak, or to where
-  passengers are waiting for others.
+  and cannot be moved to a better elevator later. Section 6 measured what reassignment would add:
+  at most 2%.
+- **No idle moves:** an empty elevator cannot be sent to the lobby before a peak. Section 6
+  measured parking at the lobby: no gain in this building.
 - **One building and 10-minute runs:** the results are for the example building. Longer runs at
   overload would mostly grow the backlog.
 
 **What we would do next:**
-1. **Contract extension, if the course allows:** a "move empty car" command, and reassignment
-   until pickup. Both target exactly the cases above, the E2 idle time and the overloaded peak.
-2. **A third elevator, or E2 at every floor**, for this building. Section 4 gives the numbers.
+1. **A third elevator, or E2 at every floor**, for this building. Section 4 gives the numbers, and
+   section 6 shows that smarter dispatching cannot replace it.
+2. **Try "prefer restricted" in buildings with more zones.** Here it helps in some patterns and
+   hurts in others; with several restricted elevators the effect may be clearer.
 3. **Tune A2 and A3 in a building with more elevators**, or drop them if they still show no gain.
 4. **Run the hardware checklist on the real ESP32** and add its numbers here.

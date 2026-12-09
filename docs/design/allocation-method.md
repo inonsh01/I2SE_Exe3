@@ -185,5 +185,7 @@ on the ESP32 and far below the 5 s timeout (D10).
 - **Irrevocable:** an assignment cannot be changed later, even if a better option appears (contract).
 - **No idle repositioning:** the contract gives the algorithm no way to move idle elevators (e.g. park
   them at the lobby before the morning peak).
+- **Measured:** how much reassignment and moving idle elevators would be worth, as a what-if
+  outside the contract (D24): see the [conclusions](../conclusions.md).
 - **Predictions use mean boarding times:** corrected at every request by fresh `ElevatorState`
   reports.
