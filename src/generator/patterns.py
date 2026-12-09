@@ -1,0 +1,43 @@
+"""Traffic patterns, the lobby rule and the table of valid floor pairs (research R4).
+
+Design: decision D3 (trip mixes), contract §13 rule 6 (valid pairs).
+"""
+from elevator_core.rules import floors_from_contract
+
+
+def lobby_floor(config):
+    """The lobby: metadata.lobby_floor, else floor 0 if it exists, else the lowest floor (FR-009)."""
+    building = config["building"]
+    metadata = building.get("metadata") or {}
+    if metadata.get("lobby_floor") is not None:
+        return metadata["lobby_floor"]
+    floors = floors_from_contract(building["floors"])
+    return 0 if 0 in floors else min(floors)
+
+
+class TripTable:
+    """Every valid (src, dst) pair of a building, split by trip kind. Lists are sorted.
+
+    A pair is valid when src != dst and at least one elevator serves both floors.
+    """
+
+    def __init__(self, config):
+        self.lobby = lobby_floor(config)
+        pairs = set()
+        for elevator in config["building"]["elevators"]:
+            served = sorted(floors_from_contract(elevator["floors"]))
+            for a in served:
+                for b in served:
+                    if a != b:
+                        pairs.add((a, b))
+        if not pairs:
+            raise ValueError("no valid trip: no elevator serves two different floors")
+        lobby = self.lobby
+        self.any = sorted(pairs)
+        self.from_lobby = [p for p in self.any if p[0] == lobby]
+        self.to_lobby = [p for p in self.any if p[1] == lobby]
+        self.between = [p for p in self.any if lobby not in p]
+
+    def pairs(self, kind):
+        """The list of pairs for a trip kind: from_lobby, to_lobby, between or any."""
+        return getattr(self, kind)

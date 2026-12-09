@@ -33,13 +33,13 @@ own once the foundational phase is done.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the package skeleton:
+- [X] T001 Create the package skeleton:
   - `src/generator/__init__.py`, `patterns.py`, `generator.py`, `cli.py`, `__main__.py`, each with
     a module docstring only.
   - Add `[project.scripts] generate = "generator.cli:main"` to `pyproject.toml` (research R1).
   - Reinstall with `pip install -e ".[dev]"` and check that `generate --help` fails only because
     `main` is missing.
-- [ ] T002 [P] Create `tests/unit/generator/gen_fixtures.py`:
+- [X] T002 [P] Create `tests/unit/generator/gen_fixtures.py`:
   - `EXAMPLE`: the contract example config, loaded with `contract_io.load_config`.
   - `config(floors, elevators, metadata=None, seed=1)`: builds a contract config dict.
   - `lift(id, floors)`: an elevator dict with E1's motion values.
@@ -53,7 +53,7 @@ own once the foundational phase is done.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 Write failing tests in `tests/unit/generator/test_patterns.py`, foundation section:
+- [X] T003 Write failing tests in `tests/unit/generator/test_patterns.py`, foundation section:
   - `lobby_floor`: `lobby_floor` from the metadata wins (for example 3). Without it, the lobby is 0
     when 0 is a building floor, otherwise the lowest floor (for example a building of 1…9 gives 1)
     (FR-009).
@@ -68,7 +68,7 @@ own once the foundational phase is done.
 
   Fields follow data-model.md TripTable.lobby, TripTable.from_lobby, TripTable.to_lobby,
   TripTable.between and TripTable.any.
-- [ ] T004 Implement `lobby_floor(config)` and `TripTable` in `src/generator/patterns.py`, per
+- [X] T004 Implement `lobby_floor(config)` and `TripTable` in `src/generator/patterns.py`, per
   research R4. Floors come from `elevator_core.rules.floors_from_contract`. `T003` must pass.
 
 **Checkpoint**: valid pairs are available.
