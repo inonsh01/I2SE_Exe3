@@ -21,12 +21,12 @@
 
 ## Phase 4: User Story 2 - Control playback (P2)
 
-- [ ] T007 [US2] Write `ReplayController` tests (tick with speed, pause, clamp, auto-pause at end, speed steps, jumps, restart, progress-bar seek mapping) in tests/unit/gui/test_gui_controller.py
-- [ ] T008 [US2] Implement src/gui/controller.py, and the key and mouse handling in src/gui/app.py
+- [X] T007 [US2] Write `ReplayController` tests (tick with speed, pause, clamp, auto-pause at end, speed steps, jumps, restart, progress-bar seek mapping) in tests/unit/gui/test_gui_controller.py
+- [X] T008 [US2] Implement src/gui/controller.py, and the key and mouse handling in src/gui/app.py
 
 ## Phase 5: User Story 3 - Compare (P3)
 
-- [ ] T009 [US3] Write comparison frame tests (two buildings, shared clock, shorter run at its final state) in tests/unit/gui/test_gui_view.py, then support two runs in src/gui/view.py and src/gui/app.py
+- [X] T009 [US3] Write comparison frame tests (two buildings, shared clock, shorter run at its final state) in tests/unit/gui/test_gui_view.py, then support two runs in src/gui/view.py and src/gui/app.py
 
 ## Phase 6: User Story 4 - Command line (P4)
 
