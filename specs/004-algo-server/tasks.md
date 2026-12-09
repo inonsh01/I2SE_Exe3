@@ -112,7 +112,7 @@ written first and MUST fail before its implementation task starts.
 
 **Independent Test**: bad lines, disconnects and reconnects.
 
-- [ ] T007 [US2] Write failing tests in `tests/integration/test_algo_server.py`, robustness
+- [X] T007 [US2] Write failing tests in `tests/integration/test_algo_server.py`, robustness
   section:
   - Garbage (`b"not json\n"`), `b"[1,2]\n"`, `{"hello": 1}` and a Response-shaped message, each
     followed by a valid request: every valid request is answered. The log holds one
@@ -129,7 +129,7 @@ written first and MUST fail before its implementation task starts.
   - **One at a time:** while client A is connected, client B sends a request and gets no reply
     within 0.3 s. After A closes, B gets its reply (FR-008).
   - The close log line reports `N requests, M answered` with the right numbers.
-- [ ] T008 [US2] Make `T007` pass in `src/algo_server/server.py`: handle `ConnectionResetError`
+- [X] T008 [US2] Make `T007` pass in `src/algo_server/server.py`: handle `ConnectionResetError`
   and `BrokenPipeError`, call `StreamSession.close()` on every disconnect, and log the connection
   that closed with no data.
 
