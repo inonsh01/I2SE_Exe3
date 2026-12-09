@@ -355,11 +355,15 @@ Implementations `UpPeak`, `DownPeak`, `Lunch`, `Interfloor` with the trip mixes 
 
 **CLI:** `algo-server [--port 5000] [--algo smart|nearest] [--no-priority] [--no-capacity]`
 
-**`firmware/esp32`** (D12):
-- `boot.py`: start the access point `Elevator-ESP32` (password `elevator123`, address
-  `192.168.4.1`).
-- `main.py`: same server loop with MicroPython sockets, using `SmartAllocator` from the uploaded
-  `elevator_core`. LED blinks when ready and stays on while a simulator is connected.
+**`firmware/esp32`** (D12, D23):
+- `settings.py`: network name, password, port, algorithm, LED pin, memory report interval.
+- `server.py`: `open_listener(port)`, `serve_connection(conn, allocator, log)`,
+  `serve_forever(listener, allocator_factory, log, led)`. Platform-neutral: the same shared
+  `StreamSession` as the PC server, with MicroPython sockets.
+- `board.py`: `start_access_point(ssid, password)` (address `192.168.4.1`) and `Led(pin)`, which
+  blinks while waiting and stays on while a simulator is connected.
+- `main.py`: runs on power-up and starts the access point, the LED and the server.
+- `local.py`: runs the same server on the PC, for tests.
 
 ---
 

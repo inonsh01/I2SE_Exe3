@@ -149,7 +149,7 @@ config.json + requests.csv ──► Simulator ◄──network (JSON)──► 
   - Only a thin **platform layer** differs between PC and ESP32: WiFi connection and socket setup.
   - The shared test vectors run on CPython and on MicroPython (the MicroPython Unix port can run them on the PC, without the board).
 - **Why:** one codebase makes "same behavior on PC and ESP32" nearly automatic. The allocation computation is small (a few elevators, tens of stops), well within MicroPython's speed and memory.
-- **To confirm:** that the course accepts MicroPython on the ESP32.
+- **Confirmed:** the lecturer left the board's language open, so MicroPython is our choice (feature 008).
 
 ---
 
@@ -312,6 +312,23 @@ points were open:
   duration is the longer one.
 - **Safety:** if a file is not physically possible (a trip shorter than the motion model allows),
   the trip is drawn starting at the previous stop's departure instead of moving backwards in time.
+
+### D23 – Firmware gap rules
+Decided while specifying feature 008. D11 and D12 say what runs on the board and how it connects.
+These points were open:
+- **Algorithm on the board:** smart with default settings. It is one setting in
+  `firmware/esp32/settings.py`. The protocol has no message to choose an algorithm (P1).
+- **Connections:** one at a time, with a new allocator for each, like `algo-server`. A second
+  simulator waits until the first one ends.
+- **The server loop is platform-neutral** (`firmware/esp32/server.py`). It also runs on the PC
+  (MicroPython Unix port and CPython), so a full simulation against the real firmware code is
+  tested in CI. Only the access point and the LED (`board.py`) are board-only.
+- **Memory:** a garbage collection every 20 requests, and the free memory printed over USB every
+  100 requests.
+- **Check 3 (vectors over WiFi)** sends only the vectors for the board's algorithm with default
+  settings. The others are reported as skipped.
+- **Check 4** compares the board's run with an in-process run of the same allocator, which uses the
+  same JSON round trip as `algo-server`, so no second server is needed.
 
 ---
 
