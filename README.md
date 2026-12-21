@@ -99,7 +99,7 @@ classes in the low-level design.
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents, checklists, [conclusions](docs/conclusions.md) and [experiment results](docs/results/experiments.md) |
 | `scripts/` | `test_all.sh` (everything CI runs), `experiments.py` (the numbers behind the conclusions), `esp32_upload.sh` |
-| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md), [006 analysis](specs/006-analysis/spec.md), [007 GUI replay](specs/007-gui/spec.md), [008 ESP32](specs/008-esp32/spec.md) |
+| [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md), [006 analysis](specs/006-analysis/spec.md), [007 GUI replay](specs/007-gui/spec.md), [008 ESP32](specs/008-esp32/spec.md), [011 what-if](specs/011-what-if/spec.md), [013 live view](specs/013-live-gui/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
 | `src/generator/` | [Request generator](docs/design/low-level-design.md#3-generator-pc) |
@@ -107,6 +107,7 @@ classes in the low-level design.
 | `src/algo_server/` | [PC algorithm server](docs/design/low-level-design.md#5-algo_server-pc-and-firmwareesp32-micropython) |
 | `src/analysis/` | [Metrics and charts](docs/design/low-level-design.md#6-analysis-pc) |
 | `src/gui/` | [pygame replay viewer](docs/design/low-level-design.md#7-gui-pc) |
+| `src/live/` | Live view of a run against the ESP32 ([D25](docs/design/decisions.md#d25--live-view)) |
 | `firmware/esp32/` | [MicroPython firmware for the ESP32](docs/design/low-level-design.md#5-algo_server-pc-and-firmwareesp32-micropython) |
 | `tests/` | Unit, golden, vectors, integration, invariants, hardware ([layout](docs/design/testing-strategy.md#4-test-layout)) |
 
@@ -138,6 +139,7 @@ replay    --config contracts/example.config.json --output output.csv
 | `check-run` | [Run invariants (T2)](docs/design/testing-strategy.md#25-invariants-t2) |
 | `analyze` | [Metrics](docs/design/decisions.md#metrics) |
 | `replay` | [GUI replay (D15)](docs/design/decisions.md#d15--gui-replay-from-files), [GUI design](docs/design/architecture.md#6-gui-design-d15-d16) |
+| `live` | [Live view of a run against the ESP32 (D25)](docs/design/decisions.md#d25--live-view), [spec](specs/013-live-gui/spec.md) |
 
 ### Generating requests
 
@@ -309,6 +311,24 @@ simulate --config contracts/example.config.json --requests requests.csv --algo 1
 
 The result is the same `output.csv` the PC algorithm gives for the same inputs (hardware check 4).
 On our board a reply took 90 ms on average over WiFi ([results](docs/conclusions.md#5-speed-and-the-esp32)).
+
+**Watching it live:** `live` runs the same simulation, paced so you can follow it (×10 by
+default), and shows the building next to a panel of the board's decisions: each request, the
+elevator the board chose, and how long it took
+([D25](docs/design/decisions.md#d25--live-view)). It takes the same options as `simulate`, plus
+`--speed`, and writes the same files.
+
+```bash
+live --config contracts/example.config.json --requests requests.csv --algo 192.168.4.1:5000 --out esp32.csv
+```
+
+- **Keys:** Space pause/resume · ↑/↓ speed · Esc quit (the run stops, the files so far are kept).
+- **The clock holds while the board decides**, as in the simulator. Light traffic looks smoothest,
+  for example `generate --pattern up_peak --rate 9`.
+- `--screenshot frame.png --at T` runs without pacing or a window and saves one frame. This one is
+  a run against the firmware's server on the PC (`micropython firmware/esp32/local.py`):
+
+![Live view at t = 200 s](docs/media/live-pc.png)
 
 **One-time setup of a board:**
 

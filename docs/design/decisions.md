@@ -352,6 +352,19 @@ Decided with the user while asking whether the algorithm could do better (featur
 - **What-if output** is still a valid contract `output.csv`: each `ASSIGN` row names the elevator
   that finally served the passenger, at the original time.
 
+### D25 – Live view
+Asked by the user once the board worked: our own GUI of what happens live on the ESP32
+(feature 013). The user chose a live building view plus an ESP panel.
+- **`live` is `simulate` paced by a clock** (simulated time = wall time × speed). Pacing changes no
+  result: the files are byte-identical to `simulate`'s, which is tested against the firmware code.
+- **The clock holds while the algorithm decides**, as the simulator's clock does, so a slow reply
+  shows as a short freeze, not as a jump.
+- **The building is the replay's drawing**, fed by the running simulation's state instead of a
+  finished file. A stop where nobody boards shows live, though the replay cannot see it.
+- **The panel** lists every decision: request, chosen elevator or failure reason, and response
+  time; plus the state, counts and a chart of recent response times.
+- **No seeking:** a live run cannot jump ahead. Use `replay` on its files afterwards.
+
 ---
 
 ## Phase 4 Decisions (Testing Strategy)
@@ -411,5 +424,5 @@ The baseline picks the elevator closest to `src` in floors, among those serving 
 ---
 
 ## Future Work
-- **Live GUI view** during a running simulation (D15).
+- ~~**Live GUI view** during a running simulation (D15).~~ Done in feature 013 (D25).
 - **Endless demo mode** for the generator, for display only (D3).
