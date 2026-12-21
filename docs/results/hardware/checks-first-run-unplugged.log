@@ -1,0 +1,5 @@
+✓ 3 Vectors over WiFi: 7 passed, 0 failed, 7 skipped (other algorithm or settings)
+✓ 4 Full run identical to PC: 276 requests, output.csv identical
+✓ 5 Response time: average 90.5 ms, maximum 434.0 ms (limits 300 / 2000)
+✗ 8 Long run: 3854 requests, 10 failed, 442 s, aborted: 10 consecutive failed requests (read free memory on USB)
+report: board-backup/hw-run/reports/report-20261221-130203.md

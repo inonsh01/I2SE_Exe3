@@ -162,7 +162,7 @@ See [`architecture.md`](architecture.md) for how these fit together.
   - Network name `Elevator-ESP32`, fixed simple password `elevator123` (not a secret, kept in code so strangers don't join by accident).
   - Fixed address: `192.168.4.1`, port 5000. The simulator always runs with `--algo 192.168.4.1:5000`.
   - No `wifi_config` file and no credentials to manage.
-  - `main.py` starts automatically on power-up. The on-board LED **blinks** when ready and **stays on** while the simulator is connected.
+  - `main.py` starts automatically on power-up. The on-board LED **blinks** when ready and **stays on** while the simulator is connected (on a color LED: blue blinking, then green; D23).
 - **Demo steps:** power the ESP32 (USB or power bank) → wait for the LED → connect the PC to `Elevator-ESP32` → run the simulator. One-time setup beforehand: flash MicroPython and upload the code.
 - **Why WiFi:** the simulator connects to the ESP32 exactly like it connects to the PC algorithm, only the address differs (P3). BLE would need separate connection code and splitting messages into small packets (about 20–240 bytes), since an `ElevatorState` with a long queue may not fit.
 - **Why access point mode:** zero configuration and independent of the venue's network (no blocked device-to-device traffic, no passwords). It is still WiFi, which satisfies assignment item 11. The only cost: the PC has no internet while connected, which does not matter in a demo.
@@ -333,6 +333,11 @@ These points were open:
   still supports every version tested, 1.26 (CI) to 1.29: before 1.27 sockets have no `sendall`, so
   replies fall back to a `send` loop. The board prints its version as the first log line, and the
   Results Log has a column for it.
+- **The board (feature 012):** the course's board turned out to be an ESP32-S3 (ESP32-S3FH4R2:
+  4 MB flash, 2 MB PSRAM, native USB), not a classic ESP32. The code needed no change. The image is
+  `ESP32_GENERIC_S3`, written at address `0`. Its LED is a WS2812 color LED on pin 21 that takes red
+  before green, so `board.Led` supports color LEDs (`LED_RGB`, `LED_SWAP_RG`), and `settings.py`
+  defaults to this board. A classic DevKit's plain LED on pin 2 is still supported.
 
 ### D24 – What-if experiments beyond the contract
 Decided with the user while asking whether the algorithm could do better (feature 011).

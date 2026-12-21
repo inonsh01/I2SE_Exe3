@@ -14,7 +14,7 @@ def log(line):
 
 def main():
     log(server.runtime_text())  # tested on MicroPython 1.26 to 1.29 (README)
-    led = board.Led(settings.LED_PIN)
+    led = board.Led(settings.LED_PIN, rgb=settings.LED_RGB, swap_rg=settings.LED_SWAP_RG)
     led.connected(False)
     address = board.start_access_point(settings.SSID, settings.PASSWORD)
     log("access point %s at %s" % (settings.SSID, address))

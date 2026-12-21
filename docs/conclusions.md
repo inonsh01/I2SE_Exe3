@@ -26,8 +26,9 @@ The script runs 700 full simulations in about 30 seconds:
 4. **E2's express zone is a bottleneck for passengers to floors 1–9**, and the contract gives the
    algorithm no way around it. Letting E2 stop at every floor helps a lot at normal loads, but not
    at the overloaded peak.
-5. **The algorithm is fast**: under 0.25 ms per decision on the PC, so the ESP32's 5 s limit leaves
-   a large margin (to be confirmed on the board).
+5. **The algorithm is fast, and the same on the ESP32**: under 0.25 ms per decision on the PC. On
+   the real board a reply takes 90 ms on average over WiFi, and its decisions are identical to the
+   PC's.
 6. **Smarter dispatching gains little more.** Preferring the restricted elevator, reassigning
    passengers before pickup and parking empty elevators each change the average by at most 4%,
    and not in every pattern. More capacity (section 4) is worth far more.
@@ -147,12 +148,17 @@ the same:
 - **Decision time on the PC:** smart averages 0.04–0.09 ms per request, with a maximum of 0.23 ms.
   This is a full re-plan of both elevators' queues per request, `O(|E|·(q + p))`
   ([§6](design/allocation-method.md#6-complexity)).
-- **The ESP32 limit is generous:** even if MicroPython on the ESP32 is 100–1,000 times slower, a
-  decision stays far below the 300 ms average target and the 5 s timeout
-  ([hardware checklist](testing/hardware-checklist.md) check 5).
-- **Same decisions on the board:** the firmware's server loop gives the same `output.csv` as the PC
-  in CI, under MicroPython and CPython. **Not yet measured on a real board.** Fill in the
-  hardware checklist's Results Log when it arrives.
+- **On the real board** (an ESP32-S3, MicroPython 1.29, 2026-12-21,
+  [report](results/hardware/report-2026-12-21.md)), all eight hardware checks passed:
+  - **Same decisions:** a full run of 276 requests gave an `output.csv` identical to the PC's, and
+    all 7 shared vectors passed over WiFi.
+  - **Response time** as the simulator sees it, WiFi included: average 90 ms, maximum 509 ms,
+    against limits of 300 ms and 2 s. Almost all of it is the WiFi round trip, since a decision on
+    the PC takes under 0.25 ms.
+  - **Long run:** one simulated hour of `up_peak`, 7,059 requests, no failure. Free memory stayed
+    flat at about 2,030 KB (lowest 2,022 KB), so there is no leak.
+  - **Disconnects:** unplugging the board mid-run filled `errors.log` and stopped the simulator
+    after 10 failures in a row, as D10 says. After plugging it back in, a new run worked.
 
 ## 6. Can the algorithm do better?
 
@@ -245,4 +251,5 @@ building.
 2. **Try "prefer restricted" in buildings with more zones.** Here it helps in some patterns and
    hurts in others; with several restricted elevators the effect may be clearer.
 3. **Tune A2 and A3 in a building with more elevators**, or drop them if they still show no gain.
-4. **Run the hardware checklist on the real ESP32** and add its numbers here.
+4. **Run the board with a power bank only**, away from the PC, as the demo does. All our runs had
+   it on USB.

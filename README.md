@@ -9,10 +9,9 @@ request until arrival at the destination. The project includes a request generat
 discrete-event simulator with a replay GUI, and the same allocation algorithm running on a PC and
 on an **ESP32** microcontroller connected over WiFi.
 
-> **Status:** complete. All design phases and features 001–008 are implemented, and the
-> [conclusions](docs/conclusions.md) are written. The only part not yet run on real hardware is the
-> ESP32: its code is tested on the PC, and the [hardware checklist](docs/testing/hardware-checklist.md)
-> is ready for when the board arrives.
+> **Status:** complete. All design phases and features are implemented, and the
+> [conclusions](docs/conclusions.md) are written. The ESP32 passed all eight
+> [hardware checks](docs/testing/hardware-checklist.md#results-log) on a real ESP32-S3 board.
 
 ## Results in short
 
@@ -299,40 +298,60 @@ like the PC algorithm server: only the address changes
 
 **Demo (about 2 minutes):**
 
-1. Power the ESP32 (USB or a power bank). The LED blinks when it is ready.
-2. Connect the PC to the WiFi network `Elevator-ESP32` (password `elevator123`).
-3. Run the simulator against the board. The LED stays on during the run.
+1. Power the ESP32 (USB or a power bank). The LED blinks (blue) when it is ready.
+2. Connect the PC to the WiFi network `Elevator-ESP32` (password `elevator123`). The PC has no
+   internet while it is on this network.
+3. Run the simulator against the board. The LED stays on (green) during the run.
 
 ```bash
 simulate --config contracts/example.config.json --requests requests.csv --algo 192.168.4.1:5000 --out esp32.csv
 ```
 
 The result is the same `output.csv` the PC algorithm gives for the same inputs (hardware check 4).
+On our board a reply took 90 ms on average over WiFi ([results](docs/conclusions.md#5-speed-and-the-esp32)).
 
 **One-time setup of a board:**
 
 1. Install the tools: `pip install -e ".[esp32]"` (`esptool` and `mpremote`).
-2. Download the official MicroPython **1.29** image for `ESP32_GENERIC` from micropython.org.
-   The firmware is tested on MicroPython 1.26 (CI) to 1.29 (development machine). Flash 1.29, the
-   version it was developed on. The board prints its version as the first log line.
-3. Flash it once, with the board on USB:
+2. Find the chip: `esptool chip-id` prints it (`ESP32-S3` or `ESP32`).
+3. Download the official MicroPython **1.29** image for that chip from micropython.org:
+   `ESP32_GENERIC_S3` for an ESP32-S3 (the standard build, not `SPIRAM_OCT`), `ESP32_GENERIC` for a
+   classic ESP32. The firmware is tested on MicroPython 1.26 (CI) to 1.29 (development machine and
+   our board). The board prints its version as the first log line.
+4. **The board will be wiped.** If it is borrowed or has a program you need, back it up first and
+   write it back when you are done (`<port>` is shown by `ls /dev/cu.usb*` on a Mac):
 
    ```bash
-   esptool --chip esp32 erase_flash
+   esptool --port <port> read-flash 0 ALL board-backup.bin
    ```
 
    ```bash
-   esptool --chip esp32 write_flash -z 0x1000 ESP32_GENERIC-<date>-v1.29.0.bin
+   esptool --port <port> write-flash 0 board-backup.bin
    ```
 
-4. Upload the shared core and the firmware. Repeat this after every code change.
+5. Flash MicroPython once, with the board on USB. For an ESP32-S3 the image goes to address `0`:
+
+   ```bash
+   esptool --chip esp32s3 erase-flash
+   ```
+
+   ```bash
+   esptool --chip esp32s3 write-flash 0 ESP32_GENERIC_S3-<date>-v1.29.0.bin
+   ```
+
+   For a classic ESP32, use `--chip esp32`, and write the image to `0x1000` instead of `0`.
+6. Set the LED in `firmware/esp32/settings.py` if your board is not the ESP32-S3-Zero type we
+   used (a color LED on pin 21 that takes red before green). For a classic ESP32 DevKit:
+   `LED_PIN = 2`, `LED_RGB = False`.
+
+7. Upload the shared core and the firmware. Repeat this after every code change.
    `--dry-run` lists the files without a board.
 
    ```bash
    scripts/esp32_upload.sh
    ```
 
-5. Watch the board's log (start-up line, connections, free memory) with `mpremote repl`.
+8. Watch the board's log (start-up line, connections, free memory) with `mpremote repl`.
 
 **Checks before a demo:** follow the [hardware checklist](docs/testing/hardware-checklist.md). Its
 automated part is one command (with the PC on `Elevator-ESP32`):
