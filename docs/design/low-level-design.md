@@ -356,7 +356,7 @@ Implementations `UpPeak`, `DownPeak`, `Lunch`, `Interfloor` with the trip mixes 
 **CLI:** `algo-server [--port 5000] [--algo smart|nearest] [--no-priority] [--no-capacity]`
 
 **`firmware/esp32`** (D12, D23):
-- `settings.py`: network name, password, port, algorithm, LED pin, memory report interval.
+- `settings.py`: network name, password, port, algorithm, LED pin and type (plain or color), memory report interval.
 - `server.py`: `open_listener(port)`, `serve_connection(conn, allocator, log)`,
   `serve_forever(listener, allocator_factory, log, led)`. Platform-neutral: the same shared
   `StreamSession` as the PC server, with MicroPython sockets.
