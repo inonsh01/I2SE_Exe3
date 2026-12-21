@@ -148,4 +148,68 @@ def test_rgb_led_with_red_and_green_swapped_still_shows_green_when_connected(boa
     led.connected(False)
     led.timer.callback(led.timer)  # was lit (green), so this turns it off
     led.timer.callback(led.timer)
+    assert led.pixel.shown == (green[1], green[0], green[2])  # the end-of-run green blink
+    for _ in range(board.FINISH_TOGGLES):
+        led.timer.callback(led.timer)
+    if not led.lit:
+        led.timer.callback(led.timer)
     assert led.pixel.shown == board.RGB_WAITING  # blue is the same either way
+
+
+# --- LED states (013): red ready, blue WiFi client, green run, green blink at the end ----------
+
+def lit_colors(led, toggles):
+    """The colors shown on the toggles that light the LED."""
+    seen = []
+    for _ in range(toggles):
+        led.timer.callback(led.timer)
+        if led.lit:
+            seen.append(led.pixel.shown)
+    return seen
+
+
+def test_red_blink_when_no_one_is_on_the_wifi_and_blue_when_someone_is(board):
+    wifi = [False]
+    led = board.Led(21, rgb=True, wifi=lambda: wifi[0])
+    led.connected(False)
+    assert set(lit_colors(led, 4)) == {board.RGB_READY}  # red
+    wifi[0] = True
+    assert set(lit_colors(led, 4)) == {board.RGB_WAITING}  # blue
+    assert board.RGB_READY[0] > 0 and board.RGB_READY[1:] == (0, 0)
+
+
+def test_green_blinks_after_a_run_then_back_to_the_wifi_color(board):
+    led = board.Led(21, rgb=True, wifi=lambda: True)
+    led.connected(False)
+    led.connected(True)
+    assert led.pixel.shown == board.RGB_CONNECTED
+    led.connected(False)
+    assert led.timer.callback is not None
+    finish = lit_colors(led, board.FINISH_TOGGLES)
+    assert finish and set(finish) == {board.RGB_CONNECTED}
+    assert set(lit_colors(led, 4)) == {board.RGB_WAITING}
+
+
+def test_no_green_blink_before_the_first_run(board):
+    led = board.Led(21, rgb=True, wifi=lambda: True)
+    led.connected(False)
+    assert set(lit_colors(led, board.FINISH_TOGGLES)) == {board.RGB_WAITING}
+
+
+def test_stations_connected_reads_the_access_point(board):
+    class AP:
+        def __init__(self, stations=None, connected=False):
+            self.stations, self.connected = stations, connected
+
+        def status(self, what):
+            if self.stations is None:
+                raise ValueError("unknown status param")
+            assert what == "stations"
+            return self.stations
+
+        def isconnected(self):
+            return self.connected
+
+    for ap, expected in ((AP([(b"mac",)]), True), (AP([]), False), (AP(None, True), True)):
+        board.network.WLAN = lambda i, ap=ap: ap
+        assert board.stations_connected() is expected
