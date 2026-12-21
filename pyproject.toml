@@ -16,6 +16,7 @@ simulate = "simulator.cli:main"
 analyze = "analysis.cli:main"
 check-run = "analysis.check_cli:main"
 replay = "gui.cli:main"
+live = "live.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

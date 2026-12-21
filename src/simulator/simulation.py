@@ -68,6 +68,7 @@ class Simulation:
                 self.events.schedule(RequestArrival(trip.request_time, trip))
             while not self.events.is_empty() and self.result.aborted is None:
                 event = self.events.pop()
+                self._before_event(event)
                 if isinstance(event, RequestArrival):
                     self._on_request(event.trip, event.time)
                 else:
@@ -82,6 +83,9 @@ class Simulation:
 
     def _open_output(self):
         return OutputWriter(self.output_path)
+
+    def _before_event(self, event):
+        """Called before each event is handled; the live view (013) paces the run here."""
 
     # --- requests (D9, D10) ---------------------------------------------------------------
 

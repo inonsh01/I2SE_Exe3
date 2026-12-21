@@ -162,7 +162,7 @@ See [`architecture.md`](architecture.md) for how these fit together.
   - Network name `Elevator-ESP32`, fixed simple password `elevator123` (not a secret, kept in code so strangers don't join by accident).
   - Fixed address: `192.168.4.1`, port 5000. The simulator always runs with `--algo 192.168.4.1:5000`.
   - No `wifi_config` file and no credentials to manage.
-  - `main.py` starts automatically on power-up. The on-board LED **blinks** when ready and **stays on** while the simulator is connected (on a color LED: blue blinking, then green; D23).
+  - `main.py` starts automatically on power-up. The on-board LED **blinks** when ready and **stays on** while the simulator is connected (on a color LED: red blinking when ready, blue blinking with a PC on the WiFi, green during a run and blinking green for 3 s after it; D23, D25).
 - **Demo steps:** power the ESP32 (USB or power bank) → wait for the LED → connect the PC to `Elevator-ESP32` → run the simulator. One-time setup beforehand: flash MicroPython and upload the code.
 - **Why WiFi:** the simulator connects to the ESP32 exactly like it connects to the PC algorithm, only the address differs (P3). BLE would need separate connection code and splitting messages into small packets (about 20–240 bytes), since an `ElevatorState` with a long queue may not fit.
 - **Why access point mode:** zero configuration and independent of the venue's network (no blocked device-to-device traffic, no passwords). It is still WiFi, which satisfies assignment item 11. The only cost: the PC has no internet while connected, which does not matter in a demo.
@@ -352,6 +352,22 @@ Decided with the user while asking whether the algorithm could do better (featur
 - **What-if output** is still a valid contract `output.csv`: each `ASSIGN` row names the elevator
   that finally served the passenger, at the original time.
 
+### D25 – Live view
+Asked by the user once the board worked: our own GUI of what happens live on the ESP32
+(feature 013). The user chose a live building view plus an ESP panel.
+- **`live` is `simulate` paced by a clock** (simulated time = wall time × speed). Pacing changes no
+  result: the files are byte-identical to `simulate`'s, which is tested against the firmware code.
+- **The clock holds while the algorithm decides**, as the simulator's clock does, so a slow reply
+  shows as a short freeze, not as a jump.
+- **The building is the replay's drawing**, fed by the running simulation's state instead of a
+  finished file. A stop where nobody boards shows live, though the replay cannot see it.
+- **The panel** lists every decision: request, chosen elevator or failure reason, and response
+  time; plus the state, counts and a chart of recent response times.
+- **No seeking:** a live run cannot jump ahead. Use `replay` on its files afterwards.
+- **The board's LED shows the same states** (asked by the user on the board): red blinking when
+  ready, blue blinking when a PC is on its WiFi, green during a run, green blinking for 3 s after
+  it. A plain LED keeps the old blink / steady on.
+
 ---
 
 ## Phase 4 Decisions (Testing Strategy)
@@ -411,5 +427,5 @@ The baseline picks the elevator closest to `src` in floors, among those serving 
 ---
 
 ## Future Work
-- **Live GUI view** during a running simulation (D15).
+- ~~**Live GUI view** during a running simulation (D15).~~ Done in feature 013 (D25).
 - **Endless demo mode** for the generator, for display only (D3).
