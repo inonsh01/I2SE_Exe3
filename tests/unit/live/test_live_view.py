@@ -64,3 +64,14 @@ def test_display_time_never_runs_ahead_of_the_simulation(tmp_path):
     assert display_time(1.0, feed, tl) == 1.0
     feed.end_time = 50.0
     assert display_time(1e9, feed, tl) == tl.duration
+
+
+def test_time_bar_never_covers_its_labels(tmp_path):
+    import pygame
+
+    from live.view import _bar
+    reqs = requests("lunch", 120)
+    _, feed, _, _ = live_run(tmp_path, reqs, FlakyLink())
+    for size in ((1280, 760), (1000, 700)):
+        bar, left, right = _bar(pygame.Surface(size), size, feed.last_request_s, feed, 20, False)
+        assert left.right < bar.left and bar.right < right.left

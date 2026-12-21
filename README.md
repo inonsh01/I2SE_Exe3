@@ -13,6 +13,12 @@ on an **ESP32** microcontroller connected over WiFi.
 > [conclusions](docs/conclusions.md) are written. The ESP32 passed all eight
 > [hardware checks](docs/testing/hardware-checklist.md#results-log) on a real ESP32-S3 board.
 
+**Demo video (38 s):** the simulator on the PC and the algorithm on the real ESP32, over WiFi,
+watched live. The panel on the right shows each request, the elevator the board chose, and how
+long it took (about 20–40 ms here); 77 requests, none failed. Click the picture to play it.
+
+[![The live view against the ESP32 (click to play)](docs/media/esp32-live-demo.png)](docs/media/esp32-live-demo.mp4)
+
 ## Results in short
 
 Full analysis: [`docs/conclusions.md`](docs/conclusions.md). Numbers:
@@ -314,7 +320,7 @@ simulate --config contracts/example.config.json --requests requests.csv --algo 1
 The result is the same `output.csv` the PC algorithm gives for the same inputs (hardware check 4).
 On our board a reply took 90 ms on average over WiFi ([results](docs/conclusions.md#5-speed-and-the-esp32)).
 
-**Watching it live:** `live` runs the same simulation, paced so you can follow it (×10 by
+**Watching it live** ([video](docs/media/esp32-live-demo.mp4)): `live` runs the same simulation, paced so you can follow it (×10 by
 default), and shows the building next to a panel of the board's decisions: each request, the
 elevator the board chose, and how long it took
 ([D25](docs/design/decisions.md#d25--live-view)). It takes the same options as `simulate`, plus
