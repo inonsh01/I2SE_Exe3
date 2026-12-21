@@ -8,6 +8,8 @@ import machine
 import network
 
 _BLINK_MS = 250
+RGB_WAITING = (0, 0, 40)  # dim blue while waiting for the simulator
+RGB_CONNECTED = (0, 40, 0)  # dim green while it is connected
 
 
 def start_access_point(ssid, password):
@@ -26,22 +28,46 @@ def start_access_point(ssid, password):
 
 
 class Led:
-    """Blinks while waiting for the simulator, stays on while it is connected (D12)."""
+    """Blinks while waiting for the simulator, stays on while it is connected (D12).
 
-    def __init__(self, pin):
-        self.pin = machine.Pin(pin, machine.Pin.OUT)
+    rgb=False: a plain LED on `pin`. rgb=True: one WS2812 color LED on `pin` (ESP32-S3 boards),
+    blinking blue while waiting and green while connected. swap_rg=True for an LED that takes red
+    before green (the ESP32-S3-Zero's), so the colors still come out right.
+    """
+
+    def __init__(self, pin, rgb=False, swap_rg=False):
+        self.rgb = rgb
+        self.swap_rg = swap_rg
+        if rgb:
+            import neopixel  # in every MicroPython ESP32 build
+            self.pixel = neopixel.NeoPixel(machine.Pin(pin), 1)
+            self.color = RGB_WAITING
+            self.lit = False
+        else:
+            self.pin = machine.Pin(pin, machine.Pin.OUT)
         self.timer = machine.Timer(0)
         self.blinking = False
 
+    def _show(self, on):
+        if self.rgb:
+            self.lit = on
+            r, g, b = self.color if on else (0, 0, 0)
+            self.pixel[0] = (g, r, b) if self.swap_rg else (r, g, b)
+            self.pixel.write()
+        else:
+            self.pin.value(1 if on else 0)
+
     def _toggle(self, timer):
-        self.pin.value(not self.pin.value())
+        self._show(not (self.lit if self.rgb else self.pin.value()))
 
     def connected(self, on):
         if on:
             if self.blinking:
                 self.timer.deinit()
                 self.blinking = False
-            self.pin.value(1)
+            self.color = RGB_CONNECTED
+            self._show(True)
         elif not self.blinking:
+            self.color = RGB_WAITING
             self.timer.init(period=_BLINK_MS, mode=machine.Timer.PERIODIC, callback=self._toggle)
             self.blinking = True

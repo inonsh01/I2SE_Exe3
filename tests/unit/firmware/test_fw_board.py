@@ -37,7 +37,7 @@ class FakeWLAN:
 class FakePin:
     OUT = 1
 
-    def __init__(self, number, mode):
+    def __init__(self, number, mode=None):
         self.number, self.level = number, 0
 
     def value(self, level=None):
@@ -59,6 +59,17 @@ class FakeTimer:
         self.callback = None
 
 
+class FakeNeoPixel:
+    def __init__(self, pin, count):
+        self.pin, self.pixels, self.shown = pin, [(0, 0, 0)] * count, None
+
+    def __setitem__(self, index, color):
+        self.pixels[index] = color
+
+    def write(self):
+        self.shown = self.pixels[0]
+
+
 @pytest.fixture
 def board(monkeypatch):
     made = []
@@ -66,6 +77,7 @@ def board(monkeypatch):
     machine = types.SimpleNamespace(Pin=FakePin, Timer=FakeTimer)
     monkeypatch.setitem(sys.modules, "network", network)
     monkeypatch.setitem(sys.modules, "machine", machine)
+    monkeypatch.setitem(sys.modules, "neopixel", types.SimpleNamespace(NeoPixel=FakeNeoPixel))
     monkeypatch.setattr(sys, "path", [FW] + sys.path)
     import time
     monkeypatch.setattr(time, "sleep_ms", lambda ms: None, raising=False)
@@ -102,3 +114,38 @@ def test_led_blinks_while_waiting_and_stays_on_when_connected(board):
     assert led.timer.callback is None and led.pin.level == 1
     led.connected(False)
     assert led.timer.callback is not None
+
+
+def test_rgb_led_blinks_blue_while_waiting_and_is_green_when_connected(board):
+    led = board.Led(8, rgb=True)
+    assert led.pixel.pin.number == 8
+    led.connected(False)
+    led.timer.callback(led.timer)
+    assert led.pixel.shown == board.RGB_WAITING  # blue
+    led.timer.callback(led.timer)
+    assert led.pixel.shown == (0, 0, 0)
+    led.connected(True)
+    assert led.timer.callback is None and led.pixel.shown == board.RGB_CONNECTED  # green
+    assert board.RGB_WAITING[2] > 0 and board.RGB_CONNECTED[1] > 0
+
+
+def test_settings_default_to_the_esp32_s3_board():
+    sys.path.insert(0, FW)
+    try:
+        sys.modules.pop("settings", None)
+        settings = importlib.import_module("settings")
+        assert (settings.LED_PIN, settings.LED_RGB, settings.LED_SWAP_RG) == (21, True, True)
+    finally:
+        sys.path.remove(FW)
+        sys.modules.pop("settings", None)
+
+
+def test_rgb_led_with_red_and_green_swapped_still_shows_green_when_connected(board):
+    led = board.Led(21, rgb=True, swap_rg=True)  # the ESP32-S3-Zero's LED takes red first
+    led.connected(True)
+    green = board.RGB_CONNECTED
+    assert led.pixel.shown == (green[1], green[0], green[2])
+    led.connected(False)
+    led.timer.callback(led.timer)  # was lit (green), so this turns it off
+    led.timer.callback(led.timer)
+    assert led.pixel.shown == board.RGB_WAITING  # blue is the same either way
