@@ -79,6 +79,41 @@ Full component diagram: [architecture §1](docs/design/architecture.md#1-compone
 
 ---
 
+## Assignment Items
+
+| # | Item | Where |
+|---|---|---|
+| 1 | Repository | This repo: [layout](#repository-layout), [Spec Kit specs](specs/), CI |
+| 2 | Optimization problem | [Allocation method §1](docs/design/allocation-method.md#1-the-optimization-problem) |
+| 3 | High-level design (simulator + ESP32) | [Architecture](docs/design/architecture.md) |
+| 4 | Low-level design: classes, public methods, parameters | [Low-level design](docs/design/low-level-design.md) |
+| 5 | Allocation method | [Allocation method §2](docs/design/allocation-method.md#2-the-smart-algorithm), [A1–A3](docs/design/decisions.md#a1--choose-by-marginal-cost) |
+| 6 | Simulation parameters (JSON, agreed in class) | [Shared contract](contracts/CONTRACT.md), [schema](contracts/elevator-contract.schema.json), [example](contracts/example.config.json) |
+| 7 | Time-based request list and its generator | [Contract `requests.csv`](contracts/CONTRACT.md), [`generate`](#generating-requests), [D3](docs/design/decisions.md#d3--request-generator) |
+| 8 | Full simulation and allocation GUI | [`simulate`](#running-a-simulation), [`replay`](#replaying-a-run-gui), [`live`](#esp32-demo) |
+| 9 | Testing strategy | [Testing strategy](docs/design/testing-strategy.md), [hardware checklist](docs/testing/hardware-checklist.md) |
+| 10 | Output: the request list with an allocation and a line per stop, with the elevator id | [Contract `output.csv`](contracts/CONTRACT.md): `ASSIGN`, then `PICKUP` / `DROPOFF` at each stop |
+| 11 | Algorithm on an ESP32 over WiFi / BLE | [ESP32 demo](#esp32-demo) (WiFi, [D12](docs/design/decisions.md#d12--esp32-link-wifi-esp32-as-access-point)), [demo video](docs/media/esp32-live-demo.mp4) |
+| 12 | Conclusions | [Conclusions](docs/conclusions.md) |
+
+**The assignment's three features:**
+- **Destination dispatch:** every request has its destination from the start. The algorithm
+  counts the delay an extra stop adds to everyone already assigned, so passengers to the same or
+  nearby floors tend to share an elevator
+  ([worked example](docs/design/allocation-method.md#3-worked-example)).
+- **Sensors and real-time monitoring:** the simulator plays the sensors' role. It reports each
+  elevator's floor, queue, persons and estimated load on every change
+  ([D9](docs/design/decisions.md#d9--state-reports-elevatorstate),
+  [D5](docs/design/decisions.md#d5--capacity)), and the live view shows them as they happen.
+  Speed, vibration and door obstruction are not modeled: the shared contract has no field for them.
+- **Traffic patterns:** the generator makes up-peak, down-peak, lunch and inter-floor traffic
+  ([D3](docs/design/decisions.md#d3--request-generator)). The algorithm adapts to the traffic as it
+  happens rather than learning it in advance;
+  [conclusions §1](docs/conclusions.md#1-smart-vs-nearest) compares it with the baseline in every
+  pattern.
+
+---
+
 ## Documentation
 
 | Document | Contents | Assignment item |
