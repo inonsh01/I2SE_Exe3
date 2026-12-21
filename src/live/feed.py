@@ -51,6 +51,7 @@ class LiveFeed:
         self._snapshot_times = {e["id"]: [] for e in config["building"]["elevators"]}
         self.rows = []
         self.decisions = []
+        self._decision_times = []
         self.state = CONNECTING
         self.horizon = 0.0  # the simulation has handled everything before this time
         self.end_time = None  # set when the run is over
@@ -78,12 +79,17 @@ class LiveFeed:
 
     def decision(self, decision):
         self.decisions.append(decision)
+        self._decision_times.append(decision.time_s)
 
     # --- read by the window -----------------------------------------------------------------
     def latest(self, elevator_id, t):
         """The elevator's last snapshot at or before t, or None."""
         i = bisect.bisect_right(self._snapshot_times[elevator_id], t) - 1
         return self.snapshots[elevator_id][i] if i >= 0 else None
+
+    def decisions_by(self, t):
+        """The decisions made at or before t, in order."""
+        return self.decisions[:bisect.bisect_right(self._decision_times, t)]
 
     def delivered_by(self, t):
         return bisect.bisect_right(self._dropoffs, t)
