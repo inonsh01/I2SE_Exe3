@@ -108,6 +108,7 @@ classes in the low-level design.
 | `src/analysis/` | [Metrics and charts](docs/design/low-level-design.md#6-analysis-pc) |
 | `src/gui/` | [pygame replay viewer](docs/design/low-level-design.md#7-gui-pc) |
 | `src/live/` | Live view of a run against the ESP32 ([D25](docs/design/decisions.md#d25--live-view)) |
+| [`demo/`](demo/) | Example inputs and outputs from real runs, including the run on the ESP32 |
 | `firmware/esp32/` | [MicroPython firmware for the ESP32](docs/design/low-level-design.md#5-algo_server-pc-and-firmwareesp32-micropython) |
 | `tests/` | Unit, golden, vectors, integration, invariants, hardware ([layout](docs/design/testing-strategy.md#4-test-layout)) |
 
