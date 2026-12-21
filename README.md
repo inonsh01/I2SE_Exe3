@@ -300,10 +300,11 @@ like the PC algorithm server: only the address changes
 
 **Demo (about 2 minutes):**
 
-1. Power the ESP32 (USB or a power bank). The LED blinks (blue) when it is ready.
-2. Connect the PC to the WiFi network `Elevator-ESP32` (password `elevator123`). The PC has no
-   internet while it is on this network.
-3. Run the simulator against the board. The LED stays on (green) during the run.
+1. Power the ESP32 (USB or a power bank). The LED blinks **red** when it is ready.
+2. Connect the PC to the WiFi network `Elevator-ESP32` (password `elevator123`). The LED blinks
+   **blue**. The PC has no internet while it is on this network.
+3. Run the simulator against the board. The LED is **green** during the run, blinks green for 3 s
+   when it ends, then blinks blue again.
 
 ```bash
 simulate --config contracts/example.config.json --requests requests.csv --algo 192.168.4.1:5000 --out esp32.csv

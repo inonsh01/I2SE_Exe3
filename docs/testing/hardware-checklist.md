@@ -25,7 +25,7 @@ firmware/esp32/local.py --port 5055`) and use `--host 127.0.0.1 --port 5055`.
 
 | # | Check | How | Pass when | Mode |
 |---|---|---|---|---|
-| 1 | **Boot** | Power the board (USB or power bank) | LED blinks within a few seconds (blue on the S3-Zero's color LED) | Manual |
+| 1 | **Boot** | Power the board (USB or power bank) | LED blinks within a few seconds (red on the S3-Zero's color LED; blue once the PC joins the WiFi, green during a run) | Manual |
 | 2 | **Network** | Look for WiFi networks on the PC | `Elevator-ESP32` is visible and the PC connects (password `elevator123`) | Manual |
 | 3 | **Vectors over WiFi** | Script sends every shared vector to `192.168.4.1:5000` | All vectors pass | Automated |
 | 4 | **Full run identical to PC** | Same config and requests, once against `algo_server` on the PC and once against the ESP32 | The two `output.csv` files are identical | Automated |
