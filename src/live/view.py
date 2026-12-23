@@ -90,16 +90,19 @@ def _panel(surface, rect, feed, t, address, paused):
 
 
 def _bar(surface, size, t, feed, speed, paused):
+    """The time bar between its two labels; returns (bar, left label, right label) rects."""
     pygame.draw.rect(surface, PAGE, (0, size[1] - BAR_H, size[0], BAR_H))
-    bar = pygame.Rect(200, size[1] - BAR_H + 14, size[0] - 420, 12)
+    middle = size[1] - BAR_H + 20
+    left = text(surface, "%s  live  %.1f s" % ("||" if paused else ">", t), (14, middle), 22, INK,
+                anchor="midleft")
+    right = text(surface, "x%g   space pause   up/down speed   esc" % speed,
+                 (size[0] - 14, middle), 20, INK_2, anchor="midright")
+    bar = pygame.Rect(left.right + 24, middle - 6, max(0, right.left - left.right - 48), 12)
     pygame.draw.rect(surface, GRID, bar, border_radius=6)
     share = min(1.0, t / feed.last_request_s) if feed.last_request_s else 1.0
     pygame.draw.rect(surface, INK_2, (bar.left, bar.top, int(bar.width * share), bar.height),
                      border_radius=6)
-    text(surface, "%s  live  %.1f s" % ("||" if paused else ">", t), (14, bar.centery), 22, INK,
-         anchor="midleft")
-    text(surface, "x%g   space pause   up/down speed   esc" % speed, (size[0] - 14, bar.centery),
-         20, INK_2, anchor="midright")
+    return bar, left, right
 
 
 def render_live_frame(timeline, feed, t, size, speed, address, paused, surface=None):

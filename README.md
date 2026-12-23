@@ -13,6 +13,12 @@ on an **ESP32** microcontroller connected over WiFi.
 > [conclusions](docs/conclusions.md) are written. The ESP32 passed all eight
 > [hardware checks](docs/testing/hardware-checklist.md#results-log) on a real ESP32-S3 board.
 
+**Demo video (38 s):** the simulator on the PC and the algorithm on the real ESP32, over WiFi,
+watched live. The panel on the right shows each request, the elevator the board chose, and how
+long it took (about 20–40 ms here); 77 requests, none failed. Click the picture to play it.
+
+[![The live view against the ESP32 (click to play)](docs/media/esp32-live-demo.png)](docs/media/esp32-live-demo.mp4)
+
 ## Results in short
 
 Full analysis: [`docs/conclusions.md`](docs/conclusions.md). Numbers:
@@ -70,6 +76,41 @@ Full component diagram: [architecture §1](docs/design/architecture.md#1-compone
   CPython and on MicroPython
   ([D11](docs/design/decisions.md#d11--language-python-everywhere),
   [shared core](docs/design/architecture.md#2-the-shared-elevator-core)).
+
+---
+
+## Assignment Items
+
+| # | Item | Where |
+|---|---|---|
+| 1 | Repository | This repo: [layout](#repository-layout), [Spec Kit specs](specs/), CI |
+| 2 | Optimization problem | [Allocation method §1](docs/design/allocation-method.md#1-the-optimization-problem) |
+| 3 | High-level design (simulator + ESP32) | [Architecture](docs/design/architecture.md) |
+| 4 | Low-level design: classes, public methods, parameters | [Low-level design](docs/design/low-level-design.md) |
+| 5 | Allocation method | [Allocation method §2](docs/design/allocation-method.md#2-the-smart-algorithm), [A1–A3](docs/design/decisions.md#a1--choose-by-marginal-cost) |
+| 6 | Simulation parameters (JSON, agreed in class) | [Shared contract](contracts/CONTRACT.md), [schema](contracts/elevator-contract.schema.json), [example](contracts/example.config.json) |
+| 7 | Time-based request list and its generator | [Contract `requests.csv`](contracts/CONTRACT.md), [`generate`](#generating-requests), [D3](docs/design/decisions.md#d3--request-generator) |
+| 8 | Full simulation and allocation GUI | [`simulate`](#running-a-simulation), [`replay`](#replaying-a-run-gui), [`live`](#esp32-demo) |
+| 9 | Testing strategy | [Testing strategy](docs/design/testing-strategy.md), [hardware checklist](docs/testing/hardware-checklist.md) |
+| 10 | Output: the request list with an allocation and a line per stop, with the elevator id | [Contract `output.csv`](contracts/CONTRACT.md): `ASSIGN`, then `PICKUP` / `DROPOFF` at each stop |
+| 11 | Algorithm on an ESP32 over WiFi / BLE | [ESP32 demo](#esp32-demo) (WiFi, [D12](docs/design/decisions.md#d12--esp32-link-wifi-esp32-as-access-point)), [demo video](docs/media/esp32-live-demo.mp4) |
+| 12 | Conclusions | [Conclusions](docs/conclusions.md) |
+
+**The assignment's three features:**
+- **Destination dispatch:** every request has its destination from the start. The algorithm
+  counts the delay an extra stop adds to everyone already assigned, so passengers to the same or
+  nearby floors tend to share an elevator
+  ([worked example](docs/design/allocation-method.md#3-worked-example)).
+- **Sensors and real-time monitoring:** the simulator plays the sensors' role. It reports each
+  elevator's floor, queue, persons and estimated load on every change
+  ([D9](docs/design/decisions.md#d9--state-reports-elevatorstate),
+  [D5](docs/design/decisions.md#d5--capacity)), and the live view shows them as they happen.
+  Speed, vibration and door obstruction are not modeled: the shared contract has no field for them.
+- **Traffic patterns:** the generator makes up-peak, down-peak, lunch and inter-floor traffic
+  ([D3](docs/design/decisions.md#d3--request-generator)). The algorithm adapts to the traffic as it
+  happens rather than learning it in advance;
+  [conclusions §1](docs/conclusions.md#1-smart-vs-nearest) compares it with the baseline in every
+  pattern.
 
 ---
 
@@ -314,7 +355,7 @@ simulate --config contracts/example.config.json --requests requests.csv --algo 1
 The result is the same `output.csv` the PC algorithm gives for the same inputs (hardware check 4).
 On our board a reply took 90 ms on average over WiFi ([results](docs/conclusions.md#5-speed-and-the-esp32)).
 
-**Watching it live:** `live` runs the same simulation, paced so you can follow it (×10 by
+**Watching it live** ([video](docs/media/esp32-live-demo.mp4)): `live` runs the same simulation, paced so you can follow it (×10 by
 default), and shows the building next to a panel of the board's decisions: each request, the
 elevator the board chose, and how long it took
 ([D25](docs/design/decisions.md#d25--live-view)). It takes the same options as `simulate`, plus
