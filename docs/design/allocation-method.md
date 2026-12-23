@@ -187,5 +187,9 @@ on the ESP32 and far below the 5 s timeout (D10).
   them at the lobby before the morning peak).
 - **Measured:** how much reassignment and moving idle elevators would be worth, as a what-if
   outside the contract (D24): see the [conclusions](../conclusions.md).
+- **A passenger predicted to find the elevator full is costed as if served:** the timeline records a
+  pickup and a dropoff for them, although in reality they wait and request again (D4). A3 avoids an
+  elevator that would be full for the new request, but the marginal cost does not price passengers
+  left behind.
 - **Predictions use mean boarding times:** corrected at every request by fresh `ElevatorState`
   reports.
