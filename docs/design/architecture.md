@@ -67,7 +67,7 @@ no third-party libraries, no `dataclasses`, no runtime `typing` (D11, constituti
 | Module | Contents | Used by |
 |---|---|---|
 | `rules` | Trip time (trapezoid / triangle), position at time *t*, braking distance (D8). LOOK stop insertion (D1). | Simulator, algorithm, GUI, live view |
-| `allocation` | Allocator interface + smart algorithm (with waiting-time priority, R1) + baseline (R2). Keeps a predicted model of each elevator, corrected by `ElevatorState`. | Algorithm service (and the what-if experiments, D24) |
+| `allocation` | Allocator interface + smart algorithm (with waiting-time priority, R1) + baselines (R2). Keeps a predicted model of each elevator, corrected by `ElevatorState`. | Algorithm service (and the what-if experiments, D24) |
 | `protocol` | Identify a message by shape (D13), encode / decode one JSON line, handle one connection's byte stream. | Simulator, algorithm service |
 
 Sharing `rules` guarantees that the algorithm's predictions use exactly the rules the simulator

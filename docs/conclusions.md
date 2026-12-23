@@ -7,7 +7,7 @@ Assignment item 12. The numbers come from
 python scripts/experiments.py --seeds 10
 ```
 
-The script runs 700 full simulations in about 30 seconds:
+The script runs 840 full simulations in about 30 seconds:
 - the example building (`contracts/example.config.json`), 10 minutes of requests per run;
 - every cell is the mean of 10 seeds, because one seed can mislead (the standard deviation of the
   average total time is up to ±124 s);
@@ -16,8 +16,10 @@ The script runs 700 full simulations in about 30 seconds:
 
 ## Summary
 
-1. **The smart algorithm beats the nearest-elevator baseline in every pattern and at every load.**
-   With nearest, passengers spend 28% to 213% longer on average. The gap grows with the load.
+1. **The smart algorithm beats both baselines in every pattern and at every load.** At the
+   default rates, passengers spend 14% to 164% longer with the stronger baseline, which respects
+   travel direction (`nearest-direction`, A6), and 28% to 213% longer with the plain nearest one
+   (A5). The gap grows with the load.
 2. **The example building is overloaded at its default peak rate.** Two elevators carry about
    600–700 passengers an hour. The default `up_peak` asks for about 1,300.
 3. **Almost all of the gain comes from one idea, choosing by marginal cost (A1).** The two extra
@@ -35,44 +37,50 @@ The script runs 700 full simulations in about 30 seconds:
 
 ---
 
-## 1. Smart vs nearest
+## 1. Smart vs the baselines
 
-At each pattern's default rate (from `occupants`, D3):
+We compare with two baselines. **`nearest`** (A5) takes the closest elevator, wherever it is going.
+**`nearest-direction`** (A6) takes the closest elevator among those that are idle or heading toward
+the passenger in the passenger's direction. Neither looks at capacity or at the delay to others.
 
-| Pattern | Rate /min | Smart total avg | Nearest total avg | Nearest vs smart | Full arrivals, smart / nearest |
-|---|---|---|---|---|---|
-| up_peak | 21.6 | 246 s | 769 s | +213% | 114 / 482 |
-| down_peak | 21.6 | 264 s | 464 s | +76% | 152 / 312 |
-| lunch | 10.8 | 113 s | 185 s | +64% | 0 / 9 |
-| interfloor | 5.4 | 102 s | 130 s | +28% | 0 / 0 |
+At each pattern's default rate (from `occupants`, D3), average total time:
 
-![Smart vs nearest per pattern](results/patterns.png)
+| Pattern | Rate /min | Smart | Nearest-direction | Nearest | Nearest-direction vs smart | Full arrivals, smart / nearest-direction / nearest |
+|---|---|---|---|---|---|---|
+| up_peak | 21.6 | 246 s | 649 s | 769 s | +164% | 114 / 393 / 482 |
+| down_peak | 21.6 | 264 s | 399 s | 464 s | +51% | 152 / 250 / 312 |
+| lunch | 10.8 | 113 s | 172 s | 185 s | +52% | 0 / 7 / 9 |
+| interfloor | 5.4 | 102 s | 116 s | 130 s | +14% | 0 / 0 / 0 |
 
-- **The advantage grows with the load.** In light interfloor traffic the nearest elevator is often
-  also the right one. In the morning peak, nearest keeps sending passengers to the elevator that
-  happens to be close, even when it already has a long queue. Each extra stop delays everyone on
-  board.
-- **Nearest causes many more full arrivals:** about 4 times as many in `up_peak`. It ignores how
-  full an elevator will be. Each full arrival sends the passenger back to wait (a retry, D4).
-- **The p95 drops as much as the average**, about 3 times in `up_peak` (600 s vs 1,819 s). So
-  the smart algorithm also helps the passengers who wait longest, not only the typical one.
+![Smart vs the baselines per pattern](results/patterns.png)
+
+- **Direction is worth something, but it is the smaller part.** It takes `up_peak` from 769 s to
+  649 s. The smart algorithm takes it to 246 s.
+- **The advantage grows with the load.** In light interfloor traffic the nearest suitable elevator
+  is often also the right one. In the morning peak, both baselines keep choosing an elevator for
+  where it is, even when it already has a long queue. Each extra stop delays everyone on board.
+- **The baselines cause many more full arrivals:** 3 to 4 times as many in `up_peak`. They ignore
+  how full an elevator will be. Each full arrival sends the passenger back to wait (a retry, D4).
+- **The p95 drops as much as the average:** 600 s for smart, against 1,608 s for
+  `nearest-direction` and 1,819 s for `nearest` in `up_peak`. So the smart algorithm also helps the
+  passengers who wait longest, not only the typical one.
 
 ## 2. The building's capacity
 
-| Rate /min (up_peak) | Passengers / hour | Smart total avg | Nearest total avg | Full arrivals, smart / nearest |
-|---|---|---|---|---|
-| 3 | 180 | 42 s | 60 s | 0 / 0 |
-| 6 | 360 | 60 s | 103 s | 0 / 1 |
-| 9 | 540 | 84 s | 209 s | 0 / 27 |
-| 12 | 720 | 112 s | 306 s | 4 / 71 |
-| 15 | 900 | 148 s | 492 s | 21 / 187 |
-| 21.6 (default) | 1,296 | 246 s | 769 s | 114 / 482 |
+| Rate /min (up_peak) | Passengers / hour | Smart | Nearest-direction | Nearest | Full arrivals, smart / nearest-direction / nearest |
+|---|---|---|---|---|---|
+| 3 | 180 | 42 s | 48 s | 60 s | 0 / 0 / 0 |
+| 6 | 360 | 60 s | 81 s | 103 s | 0 / 0 / 1 |
+| 9 | 540 | 84 s | 145 s | 209 s | 0 / 11 / 27 |
+| 12 | 720 | 112 s | 249 s | 306 s | 4 / 53 / 71 |
+| 15 | 900 | 148 s | 364 s | 492 s | 21 / 122 / 187 |
+| 21.6 (default) | 1,296 | 246 s | 649 s | 769 s | 114 / 393 / 482 |
 
 ![Load sweep](results/load.png)
 
 - **Where the building saturates:** with the smart algorithm, full arrivals start at about
-  12 requests a minute (720 an hour). With nearest they start at about 9 (540 an hour), and its
-  times climb much faster. So the smart algorithm effectively raises the building's capacity.
+  12 requests a minute (720 an hour). With both baselines they start at about 9 (540 an hour), and
+  their times climb much faster. So the smart algorithm effectively raises the building's capacity.
 - **The default peak rate is about twice the capacity.** Above saturation the queue only grows
   during the 10 minutes, and every algorithm's numbers mostly measure the backlog. That is why the
   conclusions below also look at a normal load (9 per minute).
@@ -94,13 +102,14 @@ We switched A2 and A3 off. Each row is the mean over the same 10 seeds:
 | | without A2 | 242.8 s | 680 s | 110 |
 | | without A3 | 246.0 s | 668 s | 117 |
 | | A1 only | 239.7 s | 658 s | 112 |
+| | nearest-direction | 649.2 s | 1,714 s | 393 |
 | | nearest | 769.2 s | 1,930 s | 482 |
 | up_peak 9 (normal) | smart | 83.6 s | 221 s | 0 |
 | | A1 only | 83.6 s | 217 s | 0 |
 
 The full table is in section 3 of [experiments](results/experiments.md).
 
-- **A1 does almost all the work:** 246 s against nearest's 769 s.
+- **A1 does almost all the work:** 246 s against 649 s for `nearest-direction`.
 - **A3 (capacity) never acts at a normal load:** the results are identical with and without it.
   When overloaded, it saves about 3 full arrivals (in 9 seeds of 10), but not time. With only two
   elevators, and E2 not serving floors 1–9, an elevator predicted full often has no real

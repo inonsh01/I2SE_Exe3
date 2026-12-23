@@ -50,6 +50,7 @@ classDiagram
     }
     class SmartAllocator
     class NearestAllocator
+    class DirectionalNearestAllocator
     class ElevatorModel {
         +sync(state)
         +with_request(request) ElevatorModel
@@ -74,6 +75,7 @@ classDiagram
     MotionModel --> ElevatorSpec
     Allocator <|.. SmartAllocator
     Allocator <|.. NearestAllocator
+    NearestAllocator <|-- DirectionalNearestAllocator
     SmartAllocator --> ElevatorModel
     SmartAllocator --> CostFunction
     ElevatorModel --> ElevatorSpec
@@ -127,8 +129,9 @@ classDiagram
 
 **`SmartAllocator(wait_scale=120, tie_tolerance=0.01, use_priority=True, use_capacity=True,
 prefer_restricted_s=0.0)`** implements `Allocator` with marginal cost (A1–A4). `prefer_restricted_s`
-is off by default (D24). **`NearestAllocator()`** implements the baseline (A5). `ALGORITHMS` maps
-`"smart"` and `"nearest"` to these classes.
+is off by default (D24). **`NearestAllocator()`** implements the baseline (A5). **`DirectionalNearestAllocator()`**
+the stronger one (A6). `ALGORITHMS` maps `"smart"`, `"nearest"` and `"nearest-direction"` to these
+classes.
 
 **`ElevatorModel(spec: ElevatorSpec, motion=None)`**: the algorithm's prediction of one elevator.
 
@@ -369,7 +372,7 @@ and `interfloor` with the trip mixes in D3, and `pattern_for(building_type)` giv
 | `serve_forever()` | Accept one simulator connection at a time. For each connection, create a new allocator and `StreamSession`, and send back its replies. |
 | `stop()`, `close()` | End the loop, close the socket |
 
-**CLI:** `algo-server [--host 0.0.0.0] [--port 5000] [--algo smart|nearest] [--no-priority]
+**CLI:** `algo-server [--host 0.0.0.0] [--port 5000] [--algo smart|nearest|nearest-direction] [--no-priority]
 [--no-capacity]`
 
 **`firmware/esp32`** (D12, D23, D25):

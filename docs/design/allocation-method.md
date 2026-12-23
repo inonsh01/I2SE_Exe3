@@ -145,7 +145,7 @@ protected.
 
 ---
 
-## 4. The Baseline: Nearest Elevator (A5)
+## 4. The Baselines: Nearest Elevator (A5, A6)
 
 ```
 on_request(r):
@@ -153,8 +153,16 @@ on_request(r):
     return the candidate with the smallest |floor_e − s_r|, ties by config order
 ```
 
-It ignores capacity and delays to other passengers. Comparing it with the smart algorithm shows what
-marginal cost, priority and capacity awareness add.
+**`nearest-direction`** (A6) first narrows the candidates to those that fit the passenger's trip:
+
+```
+    suitable ← candidates that are idle, or heading toward s_r in r's direction
+    return the closest of suitable (of all candidates if suitable is empty)
+```
+
+Both ignore capacity and delays to other passengers. Comparing them with the smart algorithm shows
+what travel direction alone adds, and what marginal cost, priority and capacity awareness add on
+top of it.
 
 ---
 

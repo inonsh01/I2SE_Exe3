@@ -395,7 +395,7 @@ Eight checks on the real ESP32 before demos and after code uploads: boot, networ
 ## Algorithm Requirements and Decisions
 
 - **R1 – Priority for the longest-waiting passengers:** the algorithm must give extra weight to passengers who have been waiting a long time, so no one gets "stuck". → Solved by A2.
-- **R2 – Baseline for comparison:** we also implement a simple algorithm to compare the smart algorithm against. → Solved by A5.
+- **R2 – Baseline for comparison:** we also implement a simple algorithm to compare the smart algorithm against. → Solved by A5 and A6.
 
 ### A1 – Choose by marginal cost
 For each candidate elevator, compute how much the **total cost of all passengers** grows if the new request is added: the new passenger's cost plus the delay caused to passengers already assigned to that elevator. Choose the elevator with the lowest marginal cost. This directly targets the objective: the sum of all passengers' times, not only the new one's.
@@ -411,6 +411,14 @@ Costs that differ by less than 0.01 are treated as equal, and ties go to the ele
 
 ### A5 – Baseline: nearest elevator
 The baseline picks the elevator closest to `src` in floors, among those serving both `src` and `dst`. Ties go by config order. It does not check capacity or delays to others, so the comparison shows what the smart algorithm adds. For experiments, the smart algorithm also has switches (`use_priority`, `use_capacity`) to measure each part's contribution.
+
+### A6 – Stronger baseline: nearest elevator in the right direction
+Added after review: A5 ignores travel direction, so beating it says little. `nearest-direction`
+first keeps the elevators that are idle, or heading toward `src` in the passenger's direction, and
+takes the closest of them (ties by config order). If there is none, it takes the closest of all,
+as A5 does. A moving elevator's floor is the last one it passed (D9), so one that has just left
+`src` still counts as heading toward it. It still ignores capacity and delays to others. A5 stays, to show what direction alone
+adds.
 
 ---
 

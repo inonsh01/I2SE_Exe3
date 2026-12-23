@@ -329,6 +329,24 @@ class NearestAllocator(_ModelBasedAllocator):
         return best[1].spec.id
 
 
+class DirectionalNearestAllocator(NearestAllocator):
+    """Stronger baseline (A6): nearest among the elevators that are idle, or heading toward src
+    in the passenger's direction; nearest of all if there is none."""
+
+    def _candidates(self, request):
+        found = NearestAllocator._candidates(self, request)
+        return [m for m in found if self._suitable(m, request["src"], request["dst"])] or found
+
+    @staticmethod
+    def _suitable(model, src, dst):
+        heading = model.queue.direction_from(model.floor)
+        if heading == IDLE:
+            return True
+        if heading != (UP if dst > src else DOWN):
+            return False
+        return src >= model.floor if heading == UP else src <= model.floor
+
+
 class SmartAllocator(_ModelBasedAllocator):
     """Marginal cost (A1) with gradual priority (A2), capacity exclusion (A3) and
     tolerance ties in config order (A4).
@@ -379,4 +397,5 @@ class SmartAllocator(_ModelBasedAllocator):
                 return r[0]
 
 
-ALGORITHMS = {"smart": SmartAllocator, "nearest": NearestAllocator}
+ALGORITHMS = {"smart": SmartAllocator, "nearest": NearestAllocator,
+              "nearest-direction": DirectionalNearestAllocator}

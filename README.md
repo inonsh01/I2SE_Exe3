@@ -22,10 +22,11 @@ long it took (about 20–40 ms here); 77 requests, none failed. Click the pictur
 ## Results in short
 
 Full analysis: [`docs/conclusions.md`](docs/conclusions.md). Numbers:
-[`docs/results/experiments.md`](docs/results/experiments.md) (700 simulations, 10 seeds each).
+[`docs/results/experiments.md`](docs/results/experiments.md) (840 simulations, 10 seeds each).
 
-- **The smart algorithm beats the nearest-elevator baseline everywhere.** With nearest,
-  passengers spend 28% (light interfloor traffic) to 213% (morning peak) longer.
+- **The smart algorithm beats both baselines everywhere.** Against the nearest elevator that
+  respects travel direction, passengers spend 14% (light interfloor traffic) to 164% (morning
+  peak) longer. Against the plain nearest elevator, 28% to 213% longer.
 - **The example building is overloaded at its default peak:** about 1,300 requests an hour
   against a capacity of about 700.
 - **Choosing by marginal cost (A1) is what makes the difference.** The priority (A2) and capacity
@@ -33,7 +34,7 @@ Full analysis: [`docs/conclusions.md`](docs/conclusions.md). Numbers:
 - **E2's express zone leaves floors 1–9 to E1 alone.** Letting E2 stop everywhere would cut
   times by 15–20% at normal loads.
 
-![Smart vs nearest per pattern](docs/results/patterns.png)
+![Smart vs the baselines per pattern](docs/results/patterns.png)
 
 [![tests](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml/badge.svg)](https://github.com/inonsh01/I2SE_Exe3/actions/workflows/tests.yml)
 
@@ -109,7 +110,7 @@ Full component diagram: [architecture §1](docs/design/architecture.md#1-compone
 - **Traffic patterns:** the generator makes up-peak, down-peak, lunch and inter-floor traffic
   ([D3](docs/design/decisions.md#d3--request-generator)). The algorithm adapts to the traffic as it
   happens rather than learning it in advance;
-  [conclusions §1](docs/conclusions.md#1-smart-vs-nearest) compares it with the baseline in every
+  [conclusions §1](docs/conclusions.md#1-smart-vs-the-baselines) compares it with the baselines in every
   pattern.
 
 ---
@@ -161,7 +162,7 @@ classes in the low-level design.
 # 1. Generate requests for a building
 generate --config contracts/example.config.json --pattern up_peak --duration 3600 --out requests.csv
 
-# 2. Start an algorithm server (smart or nearest-elevator baseline)
+# 2. Start an algorithm server (smart, or a nearest-elevator baseline)
 algo-server --algo smart --port 5000
 
 # 3. Run the simulation against it
@@ -176,7 +177,7 @@ replay    --config contracts/example.config.json --output output.csv
 | Step | Design |
 |---|---|
 | `generate` | [Traffic patterns and parameters (D3)](docs/design/decisions.md#d3--request-generator) |
-| `algo-server` | [Smart algorithm](docs/design/allocation-method.md#2-the-smart-algorithm), [baseline (A5)](docs/design/allocation-method.md#4-the-baseline-nearest-elevator-a5) |
+| `algo-server` | [Smart algorithm](docs/design/allocation-method.md#2-the-smart-algorithm), [baseline (A5)](docs/design/allocation-method.md#4-the-baselines-nearest-elevator-a5-a6) |
 | `simulate` | [Simulator internals](docs/design/architecture.md#5-simulator-internals-high-level), [failures and timeouts (D10)](docs/design/decisions.md#d10--network-latency-and-failures) |
 | `check-run` | [Run invariants (T2)](docs/design/testing-strategy.md#25-invariants-t2) |
 | `analyze` | [Metrics](docs/design/decisions.md#metrics) |
@@ -212,7 +213,7 @@ contract JSON message per line, and a reply only to each `Request`
 
 ```bash
 algo-server                                # smart algorithm on 0.0.0.0:5000
-algo-server --algo nearest --port 5001     # baseline (A5)
+algo-server --algo nearest --port 5001     # baseline (A5); stronger one: nearest-direction (A6)
 algo-server --no-priority                  # smart without the long-wait priority (A2)
 ```
 
@@ -220,8 +221,8 @@ algo-server --no-priority                  # smart without the long-wait priorit
 |---|---|---|
 | `--host` | `0.0.0.0` | Address to listen on |
 | `--port` | 5000 | Port. 0 picks any free port. |
-| `--algo` | `smart` | `smart` or `nearest` |
-| `--no-priority`, `--no-capacity` | off | Turn off one part of the smart algorithm, for experiments. Rejected with `nearest`. |
+| `--algo` | `smart` | `smart`, `nearest` or `nearest-direction` |
+| `--no-priority`, `--no-capacity` | off | Turn off one part of the smart algorithm, for experiments. Rejected with the baselines. |
 
 - **Sessions:** it serves one simulator at a time and starts a fresh algorithm for each
   connection.
