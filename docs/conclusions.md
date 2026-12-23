@@ -7,8 +7,9 @@ Assignment item 12. The numbers come from
 python scripts/experiments.py --seeds 10
 ```
 
-The script runs 840 full simulations in about 30 seconds:
-- the example building (`contracts/example.config.json`), 10 minutes of requests per run;
+The script runs 1,500 full simulations in about 45 seconds:
+- 10 minutes of requests per run, in the example building (`contracts/example.config.json`) unless
+  another building is named ([section 2.1](#21-other-buildings));
 - every cell is the mean of 10 seeds, because one seed can mislead (the standard deviation of the
   average total time is up to ±124 s);
 - the main metric is the **total time**, from the request to arrival at the destination, with
@@ -16,15 +17,17 @@ The script runs 840 full simulations in about 30 seconds:
 
 ## Summary
 
-1. **The smart algorithm beats both baselines in every pattern and at every load.** At the
-   default rates, passengers spend 14% to 164% longer with the stronger baseline, which respects
-   travel direction (`nearest-direction`, A6), and 28% to 213% longer with the plain nearest one
-   (A5). The gap grows with the load.
+1. **The smart algorithm beats both baselines in all three buildings, at every load tested.** At
+   normal loads (under one full arrival per run for smart), passengers spend 6% to 73% longer with
+   the stronger baseline, which respects travel direction (`nearest-direction`, A6), and 36% to
+   150% longer with the plain nearest one (A5). The gap over `nearest-direction` grows with the
+   load.
 2. **The example building is overloaded at its default peak rate.** Two elevators carry about
    600–700 passengers an hour. The default `up_peak` asks for about 1,300.
-3. **Almost all of the gain comes from one idea, choosing by marginal cost (A1).** The two extra
-   features, the priority for long waits (A2) and excluding full elevators (A3), show no measurable
-   benefit in our experiments.
+3. **Most of the gain comes from one idea, choosing by marginal cost (A1).** At normal loads the
+   two extra features change the average by at most about 5%. In a larger building under heavy
+   load, excluding full elevators (A3) helps a lot, while the priority for long waits (A2) makes
+   the results worse.
 4. **E2's express zone is a bottleneck for passengers to floors 1–9**, and the contract gives the
    algorithm no way around it. Letting E2 stop at every floor helps a lot at normal loads, but not
    at the overloaded peak.
@@ -43,7 +46,9 @@ We compare with two baselines. **`nearest`** (A5) takes the closest elevator, wh
 **`nearest-direction`** (A6) takes the closest elevator among those that are idle or heading toward
 the passenger in the passenger's direction. Neither looks at capacity or at the delay to others.
 
-At each pattern's default rate (from `occupants`, D3), average total time:
+At each pattern's default rate (from `occupants`, D3), average total time. In `up_peak` and
+`down_peak` this rate is far above the building's capacity (section 2), so those two rows mostly
+measure how fast a backlog grows:
 
 | Pattern | Rate /min | Smart | Nearest-direction | Nearest | Nearest-direction vs smart | Full arrivals, smart / nearest-direction / nearest |
 |---|---|---|---|---|---|---|
@@ -87,6 +92,37 @@ At each pattern's default rate (from `occupants`, D3), average total time:
 - **For the design:** a real building with 900 occupants and this peak would need a third
   elevator, or a lower demand. No allocation algorithm can carry more people than the cars hold.
 
+### 2.1 Other buildings
+
+To see whether the result depends on the example building, we added two buildings where every
+elevator stops at every floor (`scripts/buildings/`): a **residential block** (floors 0–8, 2
+elevators for 8 persons) and an **office tower** (floors 0–15, 4 elevators for 13 persons). A load
+is **normal** when the smart algorithm has on average less than one full arrival per run. Each new
+building was tested in one traffic pattern.
+
+| Building, pattern | Rate /min | Load | Smart | Nearest-direction | Nearest | Nearest-direction vs smart |
+|---|---|---|---|---|---|---|
+| Example, `up_peak` | 3 | normal | 42 s | 48 s | 60 s | +13% |
+| Example, `up_peak` | 9 | normal | 84 s | 145 s | 209 s | +73% |
+| Residential, `down_peak` | 3 | normal | 27 s | 28 s | 36 s | +6% |
+| Residential, `down_peak` | 9 | normal | 47 s | 62 s | 84 s | +33% |
+| Residential, `down_peak` | 15 | overloaded | 94 s | 171 s | 182 s | +81% |
+| Office, `up_peak` | 9 | normal | 36 s | 43 s | 65 s | +20% |
+| Office, `up_peak` | 21.6 | normal | 67 s | 106 s | 144 s | +57% |
+| Office, `up_peak` | 33 | overloaded | 142 s | 301 s | 324 s | +112% |
+
+The full table, with every rate, is in section 7 of [experiments](results/experiments.md).
+
+- **The result holds in all three buildings:** smart beats both baselines in every row, and its
+  advantage over `nearest-direction` grows with the load.
+- **In the office the default rate (21.6/min) is a normal load,** and smart is far ahead there:
+  `nearest-direction` takes 57% longer and `nearest` 114% longer. So the advantage does not depend
+  on overload.
+- **At light load the choice hardly matters** against `nearest-direction` (6% to 20%): the
+  elevators are mostly free, so the nearest suitable one is usually right.
+- **The advantage does not depend on the express zone:** it also appears where every elevator
+  serves every floor.
+
 ## 3. Which part of the smart algorithm matters
 
 The smart algorithm has three ideas ([allocation method](design/allocation-method.md)):
@@ -119,10 +155,33 @@ The full table is in section 3 of [experiments](results/experiments.md).
 - **A1 alone was slightly better in the overloaded case:** 6 s better on average in 8 seeds of 10.
   This is about 2.5%, inside the seed-to-seed spread (±24 s).
 
-**Conclusion:** we keep A2 and A3, since they cost nothing measurable and may help in buildings
-with more elevators. But the honest result is that **in this building, the smart algorithm's gain
-is the marginal-cost idea (A1)**. An earlier README line said the capacity check avoids most full
-arrivals. The experiment shows that the marginal cost does that.
+**In the other buildings** (section 2.1) we also switched each feature off separately. The loads
+where it matters:
+
+| Building, rate /min | Variant | Total avg | Total max | Full arrivals |
+|---|---|---|---|---|
+| Office, 27 | smart | 90 s | 209 s | 1.5 |
+| | without A2 | 83 s | 189 s | 0.2 |
+| | without A3 | 92 s | 279 s | 43.5 |
+| Office, 33 | smart | 142 s | 381 s | 81 |
+| | without A2 | 124 s | 317 s | 54 |
+| | without A3 | 152 s | 418 s | 203 |
+| Residential, 15 | smart | 94 s | 396 s | 65 |
+| | without A2 | 94 s | 337 s | 66 |
+| | without A3 | 88 s | 308 s | 54 |
+
+- **A3 (capacity) pays off with four elevators,** where there is a real alternative to a full car:
+  without it there are 2.5 to 29 times as many full arrivals, and times are longer. In the
+  two-elevator residential block it does not help: at 15 /min the results are better without it.
+- **A2 (priority) does not do its job under load.** It is meant to shorten the longest trips, but
+  without it the maximum is lower in all three cases above (by up to 64 s), and in the office the
+  average and the full arrivals are lower too.
+
+**Conclusion:** the smart algorithm's gain is mainly the marginal-cost idea (A1). A3 earns its
+place in a larger building. A2, with its current weight (`wait_scale` = 120), does not: at normal
+loads it changes little, and under heavy load it hurts. It is still on by default, and changing
+that is the first thing we would look at. An earlier README line said the capacity check avoids
+most full arrivals; in the example building the marginal cost does that.
 
 ## 4. The express zone (E2)
 
@@ -251,14 +310,16 @@ building.
   at most 2%.
 - **No idle moves:** an empty elevator cannot be sent to the lobby before a peak. Section 6
   measured parking at the lobby: no gain in this building.
-- **One building and 10-minute runs:** the results are for the example building. Longer runs at
-  overload would mostly grow the backlog.
+- **Three buildings and 10-minute runs:** two of the buildings are our own, simple ones, with
+  one traffic pattern each. Sections 4 to 6 use only the example building. Longer runs at overload would mostly grow the
+  backlog.
 
 **What we would do next:**
 1. **A third elevator, or E2 at every floor**, for this building. Section 4 gives the numbers, and
    section 6 shows that smarter dispatching cannot replace it.
 2. **Try "prefer restricted" in buildings with more zones.** Here it helps in some patterns and
    hurts in others; with several restricted elevators the effect may be clearer.
-3. **Tune A2 and A3 in a building with more elevators**, or drop them if they still show no gain.
+3. **Turn A2 off or tune `wait_scale`** (section 3): with the current weight it lengthens the
+   longest trips under heavy load.
 4. **Run the board with a power bank only**, away from the PC, as the demo does. All our runs had
    it on USB.
