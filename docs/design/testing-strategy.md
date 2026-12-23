@@ -51,6 +51,7 @@ switches) measure how good the algorithm is. They belong to the results and conc
 | `allocation.CostFunction` | Linear part only when `use_priority` is off; quadratic example from allocation-method §3 |
 | `allocation.SmartAllocator` | Each example in allocation-method §3; full elevator excluded (A3); all full → cheapest (A3); tie → config order (A4) |
 | `allocation.NearestAllocator` | Nearest wins; tie → config order; only elevators serving `src` and `dst` |
+| `allocation.DirectionalNearestAllocator` | Idle or approaching in the right direction wins over closer; none suitable → nearest |
 | `protocol` | `classify` for each message shape; `LineBuffer` with messages split across chunks and several messages in one chunk; `AlgorithmSession` dispatch |
 | `contract_io` | Example config is valid; each contract §13 rule violated once → clear `ContractError`; CSV header, sorting, 3 decimals (D18) |
 | `generator` | Same seed → same file; sorted output; only valid `(src, dst)` pairs; trip mix of each pattern within tolerance over many draws; default rate from `occupants` |
