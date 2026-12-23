@@ -22,15 +22,16 @@ long it took (about 20–40 ms here); 77 requests, none failed. Click the pictur
 ## Results in short
 
 Full analysis: [`docs/conclusions.md`](docs/conclusions.md). Numbers:
-[`docs/results/experiments.md`](docs/results/experiments.md) (840 simulations, 10 seeds each).
+[`docs/results/experiments.md`](docs/results/experiments.md) (1,500 simulations, 10 seeds each).
 
-- **The smart algorithm beats both baselines everywhere.** Against the nearest elevator that
-  respects travel direction, passengers spend 14% (light interfloor traffic) to 164% (morning
-  peak) longer. Against the plain nearest elevator, 28% to 213% longer.
+- **The smart algorithm beats both baselines in all three buildings tested.** At normal loads,
+  against the nearest elevator that respects travel direction, passengers spend 6% to 73% longer.
+  Against the plain nearest elevator, 36% to 150% longer.
 - **The example building is overloaded at its default peak:** about 1,300 requests an hour
   against a capacity of about 700.
-- **Choosing by marginal cost (A1) is what makes the difference.** The priority (A2) and capacity
-  (A3) features show no measurable gain in this building.
+- **Choosing by marginal cost (A1) is what makes the difference.** The capacity check (A3) also
+  pays off in a building with four elevators. The priority for long waits (A2) does not help, and
+  under heavy load it hurts.
 - **E2's express zone leaves floors 1–9 to E1 alone.** Letting E2 stop everywhere would cut
   times by 15–20% at normal loads.
 
@@ -140,7 +141,7 @@ classes in the low-level design.
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents, checklists, [conclusions](docs/conclusions.md) and [experiment results](docs/results/experiments.md) |
-| `scripts/` | `test_all.sh` (everything CI runs), `experiments.py` (the numbers behind the conclusions), `esp32_upload.sh` |
+| `scripts/` | `test_all.sh` (everything CI runs), `experiments.py` (the numbers behind the conclusions), `buildings/` (two extra buildings for it), `esp32_upload.sh` |
 | [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md), [006 analysis](specs/006-analysis/spec.md), [007 GUI replay](specs/007-gui/spec.md), [008 ESP32](specs/008-esp32/spec.md), [011 what-if](specs/011-what-if/spec.md), [013 live view](specs/013-live-gui/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
