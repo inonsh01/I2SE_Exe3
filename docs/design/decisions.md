@@ -211,6 +211,7 @@ scenarios/            example configs and request files
 - **Positions between stops** are reconstructed exactly from the motion model (D8): arrival time at a stop = event time − `door_open_s`, and departure from the previous stop = arrival − computed trip time.
 - **Why:** the GUI stays fully separate and reads contract files only, as in the contract's flow diagram. It can replay any team's `output.csv`.
 - **Future: live view.** A live mode during a running simulation is planned for later (e.g. for the ESP32 demo). The GUI reads events from an abstract **event source**: today a file source, later a live simulator source, with no change to the drawing code.
+  Built in feature 013: see D25 for how it works.
 
 ### D16 – GUI technology
 - **Decision:** **pygame** for the replay animation, **matplotlib** for metric charts (produced by the analysis component, also used in the final report).
