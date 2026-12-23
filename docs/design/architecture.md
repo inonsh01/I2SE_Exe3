@@ -23,6 +23,8 @@ flowchart LR
     ALGO[Algorithm service<br/>PC or ESP32]
     ANA[Analysis]
     GUI[GUI replay]
+    LIVE[Live view]
+    WHATIF[What-if experiments]
 
     CFG --> GEN
     GEN --> REQ
@@ -34,6 +36,13 @@ flowchart LR
     OUT --> ANA
     CFG --> GUI
     OUT --> GUI
+    CFG --> LIVE
+    REQ --> LIVE
+    LIVE <-->|same TCP protocol| ALGO
+    LIVE --> OUT
+    CFG --> WHATIF
+    REQ --> WHATIF
+    WHATIF --> OUT
 ```
 
 | # | Component | Package | Runs on | Responsibility |
@@ -43,8 +52,10 @@ flowchart LR
 | 1 | **Generator** | `src/generator` | PC | `config.json` + traffic pattern parameters → finite, sorted `requests.csv` (D3). |
 | 2 | **Simulator** | `src/simulator` | PC | Discrete-event simulation of the building (D17). Operates elevators by fixed rules, talks to the algorithm over TCP, writes `output.csv` and `errors.log`. Makes no decisions (D1). |
 | 3 | **Algorithm service** | `src/algo_server`, `firmware/esp32` | PC or ESP32 | TCP server. Receives config, states and requests, and answers each request with a `Response`. Two thin wrappers around the same elevator core. |
-| 4 | **Analysis** | `src/analysis` | PC | Metrics from `output.csv` (linking retries `R5-2`…), matplotlib charts (D16). |
+| 4 | **Analysis** | `src/analysis` | PC | Metrics from `output.csv` (linking retries `R5-2`…), matplotlib charts (D16), and the run checker `check-run` (D21). |
 | 5 | **GUI** | `src/gui` | PC | pygame replay of a run from `config.json` + `output.csv`, with side-by-side comparison (D15, D16). |
+| 6 | **Live view** | `src/live` | PC | The simulator paced by a clock and drawn while it runs, with the algorithm's decisions and response times. Writes the same files as the simulator (D25). |
+| 7 | **What-if experiments** | `src/whatif` | PC | Reassignment before pickup and parking of empty elevators. Needs messages the contract does not have, so it runs in-process only, from `scripts/experiments.py` (D24). |
 
 ---
 
@@ -55,12 +66,13 @@ no third-party libraries, no `dataclasses`, no runtime `typing` (D11, constituti
 
 | Module | Contents | Used by |
 |---|---|---|
-| `rules` | Trip time (trapezoid / triangle), position at time *t*, braking distance (D8). LOOK stop insertion (D1). Boarding-time draw from `mean` / `std` / `min` (D2). | Simulator, algorithm, GUI |
-| `allocation` | Allocator interface + smart algorithm (with waiting-time priority, R1) + baseline (R2). Keeps a predicted model of each elevator, corrected by `ElevatorState`. | Algorithm service only |
-| `protocol` | Identify a message by shape (D13), encode / decode one JSON line. | Simulator, algorithm service |
+| `rules` | Trip time (trapezoid / triangle), position at time *t*, braking distance (D8). LOOK stop insertion (D1). | Simulator, algorithm, GUI, live view |
+| `allocation` | Allocator interface + smart algorithm (with waiting-time priority, R1) + baseline (R2). Keeps a predicted model of each elevator, corrected by `ElevatorState`. | Algorithm service (and the what-if experiments, D24) |
+| `protocol` | Identify a message by shape (D13), encode / decode one JSON line, handle one connection's byte stream. | Simulator, algorithm service |
 
 Sharing `rules` guarantees that the algorithm's predictions use exactly the rules the simulator
-applies. The simulator never imports `allocation` (P2).
+applies. The simulator never imports `allocation` (P2). The boarding-time draw from `mean` / `std` /
+`min` (D2) is used by the simulator only, so it lives in `src/simulator`.
 
 ---
 
@@ -73,6 +85,7 @@ flowchart TB
         SIM[Simulator]
         ANA[Analysis]
         GUI[GUI]
+        LIVE[Live view]
         SRV[algo_server]
         CORE1[elevator_core]
         SRV --- CORE1
@@ -88,6 +101,7 @@ flowchart TB
     SIM -->|"--algo localhost:5000"| SRV
     SIM -->|"--algo 192.168.4.1:5000<br/>WiFi (D12)"| FW
     SIM -->|"--algo host:port"| OTHER
+    LIVE -->|"--algo host:port"| FW
 ```
 
 The ESP32 always runs its own WiFi access point `Elevator-ESP32` at the fixed address `192.168.4.1`
@@ -161,18 +175,20 @@ stateDiagram-v2
 
 ---
 
-## 6. GUI Design (D15, D16)
+## 6. GUI Design (D15, D16, D25)
 
 ```
- Event source ──► ReplayTimeline ──► pygame renderer
-   ├─ FileEventSource   (now: config.json + output.csv)
-   └─ LiveEventSource   (future: running simulator)
+ config.json + output.csv ──► FileEventSource ──► ReplayTimeline ──┐
+                                                                   ├──► BuildingView (pygame)
+ running LiveSimulation ──► LiveFeed ──► LiveTimeline ─────────────┘
 ```
 
 - `ReplayTimeline` rebuilds each elevator's movement between stops from the motion model, so the
   renderer can ask "where is every elevator at time *t*?" at 60 frames per second.
-- Controls: play / pause, speed, seek, side-by-side comparison of two runs.
-- Adding the live view later means adding a new event source. The renderer does not change.
+- `LiveTimeline` answers the same questions from the state of a running simulation, so both use the
+  same building drawing.
+- Replay controls: play / pause, speed, seek, side-by-side comparison of two runs.
+- Live controls: pause and speed. A live run cannot seek; replay its files afterwards.
 
 ---
 
@@ -181,7 +197,7 @@ stateDiagram-v2
 | Principle | Where it is enforced |
 |---|---|
 | P1 Contract is fixed | `contract_io` validates every file. `protocol` sends pure contract messages. |
-| P2 Any algorithm runs | The simulator talks to the algorithm only through TCP + contract messages, and never imports `allocation`. |
+| P2 Any algorithm runs | The simulator talks to the algorithm only through TCP + contract messages, and never imports `allocation`. The `whatif` experiments are the one exception: they run in-process and are not part of a normal run (D24). |
 | P3 Algorithm is a separate program | `algo_server` and `firmware/esp32` are standalone servers. |
 | P4 No simulator settings | The simulator's only inputs are `config.json` and `requests.csv`. Traffic pattern settings live in the generator. |
 | Constitution IV (one core) | `elevator_core` + `tests/vectors` run on CPython and MicroPython. |

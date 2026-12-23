@@ -1,7 +1,7 @@
 """Event sources for the replay (D15, research R5).
 
-The views read events through EventSource, so a live source (a running simulator, future work)
-can be added without changing the drawing code.
+The replay timeline is built from an EventSource. The live view (D25) does not use one: its
+LiveTimeline answers the same queries, so the drawing code is shared.
 """
 from pathlib import Path
 
