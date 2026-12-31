@@ -1,6 +1,6 @@
 {
  "name": "smart-capacity-off",
- "description": "Same as smart-capacity-excluded with the capacity switch off: the cheaper full E1 wins.",
+ "description": "Same as smart-capacity-avoided with the capacity switch off: E1 is costed as if R7 got in (26.259 vs 26.907), so the full E1 wins.",
  "algorithm": "smart",
  "params": {
   "use_capacity": false

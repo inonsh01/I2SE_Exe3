@@ -26,6 +26,8 @@ REQUESTS = 30
 DURATION_S = 150.0
 NEAR_TIE_LOW, NEAR_TIE_HIGH = 0.005, 0.015  # FR-020: keep decisions away from the 0.01 tolerance
 OUT_SMART = ROOT / "tests" / "vectors" / "recorded-smart-30.json"
+OUT_LEARN = ROOT / "tests" / "vectors" / "recorded-smart-learn-30.json"
+LEARN_WEIGHT = 0.5  # D26
 OUT_NEAREST = ROOT / "tests" / "vectors" / "recorded-nearest-30.json"
 
 
@@ -83,10 +85,8 @@ def advance(model, now):
     }
 
 
-def near_tie(decision, use_capacity=True):
-    pool = [d for d in decision if not d[2]] if use_capacity else list(decision)
-    pool = pool or list(decision)
-    costs = sorted(d[1] for d in pool)
+def near_tie(decision):
+    costs = sorted(d[1] for d in decision)
     if len(costs) < 2:
         return None
     gap = costs[1] - costs[0]
@@ -130,6 +130,28 @@ def record():
         "messages": messages,
         "expected": answers,
     }
+    learning = SmartAllocator(learn_weight=LEARN_WEIGHT)
+    learning_answers = []
+    for msg in messages:
+        if "building" in msg:
+            learning.on_config(msg)
+        elif "queue" in msg:
+            learning.on_state(msg)
+        else:
+            chosen = learning.on_request(msg)
+            gap = near_tie(learning.last_decision)
+            if gap is not None:
+                raise SystemExit(f"{msg['request_id']}: learning cost gap {gap:.4f} is near the "
+                                 "tie tolerance; change SEED")
+            learning_answers.append({"request_id": msg["request_id"], "elevator_id": chosen})
+    learn_vector = dict(smart_vector)
+    learn_vector.update({
+        "name": "recorded-smart-learn-30",
+        "description": "Same messages as recorded-smart-30, answered by the smart algorithm "
+                       f"learning the demand (D26, learn_weight {LEARN_WEIGHT}).",
+        "params": {"learn_weight": LEARN_WEIGHT},
+        "expected": learning_answers,
+    })
     nearest = NearestAllocator()
     nearest_answers = []
     for msg in messages:
@@ -148,9 +170,9 @@ def record():
         "algorithm": "nearest",
         "expected": nearest_answers,
     })
-    for vector in (smart_vector, nearest_vector):
+    for vector in (smart_vector, learn_vector, nearest_vector):
         assert run_vector(vector) == [], vector["name"]
-    return smart_vector, nearest_vector
+    return smart_vector, learn_vector, nearest_vector
 
 
 def main():
@@ -159,7 +181,7 @@ def main():
                         help="compare a fresh recording with the committed files")
     args = parser.parse_args()
     vectors = record()
-    pairs = list(zip((OUT_SMART, OUT_NEAREST), vectors))
+    pairs = list(zip((OUT_SMART, OUT_LEARN, OUT_NEAREST), vectors))
     if args.check:
         stale = [p.name for p, v in pairs if not p.exists() or json.loads(p.read_text()) != v]
         if stale:

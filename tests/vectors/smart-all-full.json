@@ -1,6 +1,6 @@
 {
  "name": "smart-all-full",
- "description": "Both elevators full at src 3: no exclusion is possible, so the cheapest (E1 26.498 vs E2 38.861) is chosen.",
+ "description": "Both elevators full at src 3: each costs the wait for its return, so the cheapest (E1 55.576 vs E2 64.970) is chosen.",
  "algorithm": "smart",
  "params": {},
  "messages": [

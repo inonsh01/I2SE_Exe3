@@ -46,7 +46,7 @@ with a fairness term so that no passenger waits excessively (R1). The algorithm 
 combined per-passenger cost:
 
 ```
-cost_r = ( D_r − t_r ) + ( P_r − t_r )² / W,     W = 120
+cost_r = ( D_r − t_r ) + ( P_r − t_r )² / W,     W = 1200
 ```
 
 The first term is the total time (the contract's metric). The second term grows quadratically with
@@ -87,11 +87,17 @@ for each stop in queue (LOOK order):
     t ← t + door_open_s                              → doors fully open: record PICKUP/DROPOFF
     for each passenger leaving here:   t ← t + mean boarding time, load − 1      (D7)
     for each passenger boarding here:
-        if load = cap: mark "full at pickup"                                      (A3)
+        if load = cap: left behind, keeps waiting                                 (A3)
         else:          t ← t + mean boarding time, load + 1
     t ← t + door_close_s
     floor ← stop
+for each passenger left behind:                                                   (A3)
+    PICKUP  ← t + travel_time(|s_r − floor|) + door_open_s      (the trip back)
+    DROPOFF ← PICKUP + mean boarding time + door_close_s + travel_time(|d_r − s_r|) + door_open_s
 ```
+
+A full elevator is worth nothing to the passenger it leaves behind: they keep waiting, as if it had
+not come. The trip back is an estimate of how long.
 
 The algorithm uses the **mean** boarding time, because the actual draw is known only to the
 simulator. The difference does not accumulate: every request is preceded by a fresh `ElevatorState`
@@ -107,10 +113,8 @@ on_request(r):
         trial     ← copy of e's model with r inserted by LOOK          (D1)
         after     ← Σ cost of all passengers (including r) on trial's timeline
         marginal_e ← after − before                                      (A1)
-        full_e    ← trial predicts e full when it reaches s_r            (A3)
 
-    pool ← candidates that are not full   (or all candidates, if all are full)
-    best ← elevator in pool with the lowest marginal cost,
+    best ← candidate with the lowest marginal cost,
            costs within 0.01 are equal, ties go to config order          (A4)
     commit r to best's model
     return Response { request_id: id_r, elevator_id: best }
@@ -149,10 +153,17 @@ A new passenger at floor 5 wants floor 9.
 (Quadratic waiting terms omitted for clarity.) A "best for the new passenger" rule would choose E2.
 Marginal cost chooses **E1**, because E2 would cost the system 42 s to save the new passenger 10 s.
 
-**Priority example (A2).** E1 would delay Dana (already waiting 90 s) by 8 s. E2 would delay Moshe
-(waiting 5 s) by 10 s. Linear cost picks E1 (8 < 10). With the quadratic term,
-E1 adds `(98² − 90²) / 120 ≈ 12.5` and E2 adds `(15² − 5²) / 120 ≈ 1.7`, so E2 is chosen and Dana is
-protected.
+**Priority example (A2).** E1 would delay Dana (already waiting 10 minutes) by 8 s. E2 would delay
+Moshe (waiting 5 s) by 10 s. Linear cost picks E1 (8 < 10). With the quadratic term,
+E1 adds `(608² − 600²) / 1200 ≈ 8.1` and E2 adds `(15² − 5²) / 1200 ≈ 0.2`, so E2 is chosen
+(10.2 < 16.1) and Dana is protected. Had Dana waited only 90 s, E1 would add just 1.3 and still be
+chosen (9.3 < 10.2): the priority is weak on purpose (A2).
+
+**Capacity example (A3).** Yossi waits at floor 5 for E1, which has one place left. Dana calls from
+floor 3, on E1's way. On E1 she would take that place, and Yossi would wait until E1 comes back: his
+cost rises from 21 to 53, so E1's marginal cost is 27 (Dana) + 32 (Yossi) = 60 after rounding. E2 has
+room and costs 41, so Dana gets E2. If Yossi were costed as if he got in, E1 would look like 35 and
+win (`test_taking_the_last_place_costs_the_passenger_left_behind`).
 
 ---
 
@@ -181,10 +192,11 @@ top of it.
 
 | Parameter | Value | Meaning |
 |---|---|---|
-| `wait_scale` (W) | 120 | Quadratic waiting term: after W/2 = 60 s of waiting, an extra second costs double |
+| `wait_scale` (W) | 1200 | Quadratic waiting term: after W/2 = 600 s of waiting, an extra second costs double. A larger value is a weaker priority |
 | `tie_tolerance` | 0.01 | Costs closer than this are equal (A4) |
 | `use_priority` | on | Experiment switch: off = no quadratic term |
-| `use_capacity` | on | Experiment switch: off = do not exclude full elevators |
+| `use_capacity` | on | Experiment switch: off = cost passengers left behind as if they got in |
+| `exclude_full` | off | Experiment switch: on = never choose an elevator predicted full while another has room (the first A3) |
 | `learn_weight` | 0 | Weight of the learned demand (§2.5), off by default |
 
 These are parameters of the algorithm, not of the simulator, so P4 is unaffected.
@@ -198,8 +210,8 @@ Per request: for each of `|E|` elevators, one timeline of `q` stops with `p` pas
 on the ESP32 and far below the 5 s timeout (D10).
 
 This is for the default settings. With `learn_weight` > 0 (§2.5) every candidate also needs a
-timeline of every elevator for each busy floor, about eight times slower on the PC, and it was not
-run on the board.
+timeline of every elevator for each busy floor, about eight times slower on the PC (CPython and
+MicroPython), and it was not run on the board.
 
 ---
 
@@ -211,9 +223,8 @@ run on the board.
   them at the lobby before the morning peak).
 - **Measured:** how much reassignment and moving idle elevators would be worth, as a what-if
   outside the contract (D24): see the [conclusions](../conclusions.md).
-- **A passenger predicted to find the elevator full is costed as if served:** the timeline records a
-  pickup and a dropoff for them, although in reality they wait and request again (D4). A3 avoids an
-  elevator that would be full for the new request, but the marginal cost does not price passengers
-  left behind.
+- **The wait of a passenger left behind is an estimate:** the algorithm assumes the same elevator
+  comes back for them after its queue (A3). In reality they request again (D4) and may get another
+  elevator sooner, or wait longer if new stops are added.
 - **Predictions use mean boarding times:** corrected at every request by fresh `ElevatorState`
   reports.

@@ -61,7 +61,7 @@ Built by `ElevatorModel.timeline(now)` (research R4). Immutable once built.
 
 | Field | Default | Notes |
 |---|---|---|
-| `wait_scale` | 120 | `W` in A2 |
+| `wait_scale` | 120 | `W` in A2 (later 1200, see `docs/design/decisions.md`) |
 | `use_priority` | True | off → no quadratic term |
 
 **Behavior:** `passenger_cost(request_time, pickup, dropoff)`, `total(timeline, passengers)`.

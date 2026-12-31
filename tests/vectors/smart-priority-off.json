@@ -78,7 +78,7 @@
   },
   {
    "elevator_id": "E1",
-   "time_s": 88.0,
+   "time_s": 598.0,
    "floor": 6,
    "queue": [
     9,
@@ -87,19 +87,19 @@
   },
   {
    "elevator_id": "E2",
-   "time_s": 88.0,
+   "time_s": 598.0,
    "floor": 4,
    "queue": []
   },
   {
    "request_id": "B",
-   "time_s": 88.0,
+   "time_s": 598.0,
    "src": 3,
    "dst": 20
   },
   {
    "elevator_id": "E1",
-   "time_s": 90.0,
+   "time_s": 600.0,
    "floor": 6,
    "queue": [
     9,
@@ -108,7 +108,7 @@
   },
   {
    "elevator_id": "E2",
-   "time_s": 90.0,
+   "time_s": 600.0,
    "floor": 4,
    "queue": [
     3,
@@ -117,7 +117,7 @@
   },
   {
    "request_id": "N",
-   "time_s": 90.0,
+   "time_s": 600.0,
    "src": 8,
    "dst": 20
   }

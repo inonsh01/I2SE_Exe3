@@ -6,8 +6,8 @@ from elevator_core.rules import ElevatorSpec
 
 
 def test_cost_with_priority():
-    # contract example: total 22.217 - 3.1 = 19.117, wait 2.0 -> 4 / 120
-    assert approx(CostFunction().passenger_cost(3.1, 5.1, 22.217), 19.117 + 4 / 120, 1e-9)
+    # contract example: total 22.217 - 3.1 = 19.117, wait 2.0 -> 4 / 1200
+    assert approx(CostFunction().passenger_cost(3.1, 5.1, 22.217), 19.117 + 4 / 1200, 1e-9)
 
 
 def test_cost_without_priority():

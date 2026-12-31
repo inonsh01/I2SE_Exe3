@@ -1,6 +1,6 @@
 {
- "name": "smart-capacity-excluded",
- "description": "E1 at 2 is full (13/13) at src 3 (cost 26.498) and is excluded; E2 at 9 (28.017) is chosen.",
+ "name": "smart-capacity-avoided",
+ "description": "E1 at 2 is full (13/13) at src 3, so R7 would wait for its return (cost 55.576); E2 at 9 has room (26.907) and is chosen.",
  "algorithm": "smart",
  "params": {},
  "messages": [

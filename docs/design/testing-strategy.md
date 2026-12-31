@@ -49,7 +49,7 @@ switches) measure how good the algorithm is. They belong to the results and conc
 | `rules.LookQueue` | Insert in the current direction; insert behind the elevator (served on the way back); no duplicate stops; `as_list` matches contract `queue`; inferred direction |
 | `rules.ElevatorSpec` | `Floors` range and array forms; `serves` |
 | `allocation.CostFunction` | Linear part only when `use_priority` is off; quadratic example from allocation-method §3 |
-| `allocation.SmartAllocator` | Each example in allocation-method §3; full elevator excluded (A3); all full → cheapest (A3); tie → config order (A4) |
+| `allocation.SmartAllocator` | Each example in allocation-method §3; full elevator costs its return, last place taken from a waiting passenger, all full → cheapest (A3); tie → config order (A4) |
 | `allocation.NearestAllocator` | Nearest wins; tie → config order; only elevators serving `src` and `dst` |
 | `allocation.DirectionalNearestAllocator` | Idle or approaching in the right direction wins over closer; none suitable → nearest |
 | `protocol` | `classify` for each message shape; `LineBuffer` with messages split across chunks and several messages in one chunk; `AlgorithmSession` dispatch |

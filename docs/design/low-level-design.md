@@ -132,9 +132,9 @@ classDiagram
 | `on_state(state: dict)` | On every `ElevatorState` |
 | `on_request(request: dict) → str` | On every `Request`. Returns the chosen `elevator_id`. |
 
-**`SmartAllocator(wait_scale=120, tie_tolerance=0.01, use_priority=True, use_capacity=True,
-prefer_restricted_s=0.0, learn_weight=0.0)`** implements `Allocator` with marginal cost (A1–A4).
-`prefer_restricted_s` (D24) and `learn_weight` (D26) are off by default. **`LearnedDemand(window_s=300)`**
+**`SmartAllocator(wait_scale=1200, tie_tolerance=0.01, use_priority=True, use_capacity=True,
+prefer_restricted_s=0.0, learn_weight=0.0, exclude_full=False)`** implements `Allocator` with marginal cost (A1–A4).
+`prefer_restricted_s` (D24), `learn_weight` (D26) and `exclude_full` (A3) are off by default. **`LearnedDemand(window_s=300)`**
 keeps the recent source floors: `add(time_s, src)`, `shares(now) → {floor: share}`, and
 `expected_wait_s(models, shares, now)` (function) predicts the next request's wait. **`NearestAllocator()`** implements the baseline (A5). **`DirectionalNearestAllocator()`**
 the stronger one (A6). `ALGORITHMS` maps `"smart"`, `"nearest"` and `"nearest-direction"` to these
@@ -146,7 +146,7 @@ classes.
 |---|---|
 | `sync(state: dict)` | Correct floor, queue, time and on-board count from an `ElevatorState` |
 | `with_request(request: dict) → ElevatorModel` | A **copy** with the request inserted by LOOK. The original is unchanged ("what if"). |
-| `timeline(now: float) → Timeline` | The predicted timeline (allocation-method §2.2) |
+| `timeline(now: float, use_capacity=True) → Timeline` | The predicted timeline (allocation-method §2.2). With `use_capacity` off, passengers left behind are timed as if they got in. |
 | `commit(request: dict)` | Add the request for real, after this elevator was chosen |
 
 **`Timeline`**: an elevator's predicted timeline.
@@ -155,10 +155,10 @@ classes.
 |---|---|
 | `pickup_time(request_id: str) → float` | Predicted doors-open time at `src` |
 | `dropoff_time(request_id: str) → float` | Predicted doors-open time at `dst` |
-| `is_full_at_pickup(request_id: str) → bool` | For A3 |
+| `is_full_at_pickup(request_id: str) → bool` | Whether the elevator is predicted full when it first reaches them (A3) |
 | `request_ids() → list[str]` | All passengers in this timeline |
 
-**`CostFunction(wait_scale=120, use_priority=True)`**
+**`CostFunction(wait_scale=1200, use_priority=True)`**
 
 | Method | Description |
 |---|---|

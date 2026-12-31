@@ -16,7 +16,7 @@ class ReassigningSmart(SmartAllocator):
 
         The saving uses the same cost as the first decision (A1, A2): what the passenger costs
         on its elevator (with minus without) against the marginal cost elsewhere. Elevators
-        predicted full are skipped when capacity checking is on (A3). On a move both models are
+        predicted full cost the wait for their return (A3). On a move both models are
         updated the way the simulator updates the elevators. Returns the new elevator id or None.
         """
         found = self._find_waiting(request_id)
@@ -30,18 +30,20 @@ class ReassigningSmart(SmartAllocator):
         without.queue = without_trip(model.queue, p.src, p.dst,
                                      [(q.src, q.dst) for q in rest if q.status == WAITING],
                                      [q.dst for q in rest if q.status != WAITING])
-        keep = (self.cost.total(model.timeline(now), model.passengers)
-                - self.cost.total(without.timeline(now), without.passengers))
+        keep = (self.cost.total(model.timeline(now, self.use_capacity), model.passengers)
+                - self.cost.total(without.timeline(now, self.use_capacity),
+                                  without.passengers))
         best = None
         for other in self._candidates(request):
             if other is model:
                 continue
             trial = other.with_request(request)
-            timeline = trial.timeline(now)
-            if self.use_capacity and timeline.is_full_at_pickup(request_id):
+            timeline = trial.timeline(now, self.use_capacity)
+            if self.exclude_full and timeline.is_full_at_pickup(request_id):
                 continue
             cost = (self.cost.total(timeline, trial.passengers)
-                    - self.cost.total(other.timeline(now), other.passengers))
+                    - self.cost.total(other.timeline(now, self.use_capacity),
+                                      other.passengers))
             if best is None or cost < best[0]:
                 best = (cost, other)
         if best is None or best[0] + margin_s >= keep:
