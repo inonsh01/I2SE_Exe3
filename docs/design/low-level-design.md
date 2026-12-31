@@ -49,6 +49,10 @@ classDiagram
         +on_request(request) str
     }
     class SmartAllocator
+    class LearnedDemand {
+        +add(time_s, src)
+        +shares(now) dict
+    }
     class NearestAllocator
     class DirectionalNearestAllocator
     class ElevatorModel {
@@ -78,6 +82,7 @@ classDiagram
     NearestAllocator <|-- DirectionalNearestAllocator
     SmartAllocator --> ElevatorModel
     SmartAllocator --> CostFunction
+    SmartAllocator --> LearnedDemand
     ElevatorModel --> ElevatorSpec
     ElevatorModel --> MotionModel
     ElevatorModel --> LookQueue
@@ -128,8 +133,10 @@ classDiagram
 | `on_request(request: dict) → str` | On every `Request`. Returns the chosen `elevator_id`. |
 
 **`SmartAllocator(wait_scale=120, tie_tolerance=0.01, use_priority=True, use_capacity=True,
-prefer_restricted_s=0.0)`** implements `Allocator` with marginal cost (A1–A4). `prefer_restricted_s`
-is off by default (D24). **`NearestAllocator()`** implements the baseline (A5). **`DirectionalNearestAllocator()`**
+prefer_restricted_s=0.0, learn_weight=0.0)`** implements `Allocator` with marginal cost (A1–A4).
+`prefer_restricted_s` (D24) and `learn_weight` (D26) are off by default. **`LearnedDemand(window_s=300)`**
+keeps the recent source floors: `add(time_s, src)`, `shares(now) → {floor: share}`, and
+`expected_wait_s(models, shares, now)` (function) predicts the next request's wait. **`NearestAllocator()`** implements the baseline (A5). **`DirectionalNearestAllocator()`**
 the stronger one (A6). `ALGORITHMS` maps `"smart"`, `"nearest"` and `"nearest-direction"` to these
 classes.
 
@@ -373,7 +380,7 @@ and `interfloor` with the trip mixes in D3, and `pattern_for(building_type)` giv
 | `stop()`, `close()` | End the loop, close the socket |
 
 **CLI:** `algo-server [--host 0.0.0.0] [--port 5000] [--algo smart|nearest|nearest-direction] [--no-priority]
-[--no-capacity]`
+[--no-capacity] [--learn <weight>]`
 
 **`firmware/esp32`** (D12, D23, D25):
 - `settings.py`: network name, password, port, algorithm, LED pin and type (plain or color), memory

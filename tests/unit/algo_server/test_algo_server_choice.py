@@ -43,3 +43,16 @@ def test_describe():
     assert describe("smart", True, False) == "smart, no capacity"
     assert describe("smart", False, False) == "smart, no priority, no capacity"
     assert describe("nearest", True, True) == "nearest"
+
+
+def test_learn_weight_is_off_by_default_and_passed_to_smart():
+    assert make_allocator().learn_weight == 0
+    assert make_allocator("smart", learn_weight=0.5).learn_weight == 0.5
+    assert describe("smart", True, True, 0.5) == "smart, learn 0.5"
+
+
+def test_learn_weight_is_rejected_for_baselines_and_when_negative():
+    with pytest.raises(ValueError, match="smart"):
+        make_allocator("nearest", learn_weight=0.5)
+    with pytest.raises(ValueError, match="0 or more"):
+        make_allocator("smart", learn_weight=-1)

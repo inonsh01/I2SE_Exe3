@@ -59,6 +59,9 @@ ALGORITHMS = {
     "prefer restricted 15 s": lambda: SmartAllocator(prefer_restricted_s=15),
     "prefer restricted 30 s": lambda: SmartAllocator(prefer_restricted_s=30),
     "prefer restricted 60 s": lambda: SmartAllocator(prefer_restricted_s=60),
+    "learn 0.5": lambda: SmartAllocator(learn_weight=0.5),
+    "learn 1": lambda: SmartAllocator(learn_weight=1),
+    "learn 2": lambda: SmartAllocator(learn_weight=2),
 }
 
 # Beyond the contract (D24): in-process what-if runs with the smart algorithm
@@ -146,10 +149,10 @@ class Experiments:
         mean["total_avg_sd"] = statistics.stdev(r["total_avg"] for r in runs) if len(runs) > 1 else 0
         return mean
 
-    def better_in(self, pattern, rate, algorithm, reference="smart"):
+    def better_in(self, pattern, rate, algorithm, reference="smart", building="example"):
         """'k/n': in how many seeds `algorithm` had a lower average total time than `reference`."""
-        mine = self.runs("", "example", pattern, rate, algorithm)
-        ref = self.runs("", "example", pattern, rate, reference)
+        mine = self.runs("", building, pattern, rate, algorithm)
+        ref = self.runs("", building, pattern, rate, reference)
         wins = sum(1 for a, b in zip(mine, ref) if a["total_avg"] < b["total_avg"] - 1e-9)
         return "%d/%d" % (wins, len(mine))
 
@@ -390,6 +393,23 @@ def main(argv=None):
                     fmt(r["full_arrivals"]),
                     "-" if algo == "smart" else change(r["total_avg"], base["total_avg"]),
                     sum(1 for run in runs if run["full_arrivals"]), len(runs)))
+    md.append("")
+
+    # 8. learning where the requests come from (D26)
+    md += ["## 8. Learning the demand (`learn_weight`, D26)", "",
+           "The smart algorithm also weighs how long the next request would wait, predicted from "
+           "the floors of the last 5 minutes' requests.", "",
+           "| Building | Pattern | Rate /min | Variant | Total avg | Total max | Full arrivals "
+           "| vs smart | Better than smart in |", "|---|---|---|---|---|---|---|---|---|"]
+    for name, _, pattern, building_rates in OTHER_BUILDINGS:
+        for rate in building_rates:
+            base = ex.cell("buildings", name, pattern, rate, "smart")
+            for algo in ("learn 0.5", "learn 1", "learn 2"):
+                r = ex.cell("learning", name, pattern, rate, algo)
+                md.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                    name, pattern, fmt(rate), algo, fmt(r["total_avg"]), fmt(r["total_max"]),
+                    fmt(r["full_arrivals"]), change(r["total_avg"], base["total_avg"]),
+                    ex.better_in(pattern, rate, algo, building=name)))
     md.append("")
 
     md.append("%d simulations in %.0f s." % (len(ex.rows), time.monotonic() - start))

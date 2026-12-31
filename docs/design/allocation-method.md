@@ -124,6 +124,17 @@ on_request(r):
 - A passenger is moved from "waiting" to "on board" and removed after dropoff as the reported queue
   shows their stops being served.
 
+### 2.5 Learning the demand (optional, D26)
+
+```
+shares ← share of each source floor among the last 5 minutes' requests
+wait(models) ← Σ_floor shares[floor] × min over elevators serving floor of
+                 (time to finish its queue + travel_time to floor)
+marginal_e ← marginal_e + learn_weight × (wait(with r on e) − wait(now))
+```
+
+It prefers leaving an elevator able to reach the busy floors soon. `learn_weight` is 0 by default.
+
 ---
 
 ## 3. Worked Example
@@ -174,6 +185,7 @@ top of it.
 | `tie_tolerance` | 0.01 | Costs closer than this are equal (A4) |
 | `use_priority` | on | Experiment switch: off = no quadratic term |
 | `use_capacity` | on | Experiment switch: off = do not exclude full elevators |
+| `learn_weight` | 0 | Weight of the learned demand (§2.5), off by default |
 
 These are parameters of the algorithm, not of the simulator, so P4 is unaffected.
 
@@ -184,6 +196,10 @@ These are parameters of the algorithm, not of the simulator, so P4 is unaffected
 Per request: for each of `|E|` elevators, one timeline of `q` stops with `p` passengers, so
 `O(|E| · (q + p))`. With a few elevators and tens of stops, this is well within MicroPython's speed
 on the ESP32 and far below the 5 s timeout (D10).
+
+This is for the default settings. With `learn_weight` > 0 (§2.5) every candidate also needs a
+timeline of every elevator for each busy floor, about eight times slower on the PC, and it was not
+run on the board.
 
 ---
 
