@@ -52,11 +52,12 @@ def test_exits_before_boarding_at_the_same_stop():
     assert approx(tl.dropoff_time("B"), 25.233)
 
 
-def test_full_at_pickup_adds_no_boarding_time():
+def test_left_behind_passenger_waits_for_the_return_trip():
     # capacity 2: P1 and P2 (0->6) on board at t=1; C (4->9) committed -> queue [4, 6, 9]
-    # stop 4: 1 + 7.6667 + 2 = 10.667 (C full, no boarding) + 2.5 = 13.167
+    # stop 4: 1 + 7.6667 + 2 = 10.667 (C left behind, no boarding) + 2.5 = 13.167
     # stop 6: + 5.1640 + 2 = 20.331 (P1, P2 drop) + 2.4 + 2.5 = 25.231
-    # stop 9: + 6.4167 + 2 = 33.647 (C's dropoff is still recorded)
+    # stop 9: + 6.4167 + 2 = 33.647 (nobody leaves) + 2.5 = 36.147, the end of the queue
+    # back to 4: + 8.9167 + 2 = 47.064 (C's pickup) + 1.2 + 2.5 + 8.9167 + 2 = 61.681 (dropoff)
     m = model(max_persons=2)
     m.commit(request("P1", 0.0, 0, 6))
     m.commit(request("P2", 0.0, 0, 6))
@@ -65,9 +66,14 @@ def test_full_at_pickup_adds_no_boarding_time():
     assert m.queue.as_list() == [4, 6, 9]
     tl = m.timeline(1.0)
     assert tl.is_full_at_pickup("C")
-    assert approx(tl.pickup_time("C"), 10.667)
+    assert approx(tl.pickup_time("C"), 47.064)
     assert approx(tl.dropoff_time("P1"), 20.331)
-    assert approx(tl.dropoff_time("C"), 33.647)
+    assert approx(tl.dropoff_time("C"), 61.681)
+    assert [floor for floor, _t in tl.stop_times()] == [4, 6, 9]  # the return is no stop yet
+    ignored = m.timeline(1.0, use_capacity=False)  # as if C got in at the first visit
+    assert ignored.is_full_at_pickup("C")
+    assert approx(ignored.pickup_time("C"), 10.667)
+    assert approx(ignored.dropoff_time("C"), 33.647)
 
 
 def test_direction_aware_boarding_on_repeated_floor():

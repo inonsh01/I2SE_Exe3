@@ -1,0 +1,96 @@
+{
+ "name": "smart-last-place",
+ "description": "Y (5->8) waits for E1, which has one place left. D (3->8) on E1 would take it and leave Y behind (59.835), so D gets E2 (40.745).",
+ "algorithm": "smart",
+ "params": {},
+ "messages": [
+  {
+   "seed": 1,
+   "building": {
+    "name": "Test",
+    "floors": {
+     "min": 0,
+     "max": 10
+    },
+    "elevators": [
+     {
+      "id": "E1",
+      "floors": {
+       "min": 0,
+       "max": 10
+      },
+      "initial_floor": 0,
+      "max_weight_kg": 975.0,
+      "max_persons": 13,
+      "door_open_s": 2.0,
+      "door_close_s": 2.5,
+      "max_speed_floors_per_s": 0.8,
+      "acceleration_floors_per_s2": 0.3,
+      "boarding_time_s": {
+       "mean": 1.2,
+       "std": 0.0,
+       "min": 0.3
+      }
+     },
+     {
+      "id": "E2",
+      "floors": {
+       "min": 0,
+       "max": 10
+      },
+      "initial_floor": 0,
+      "max_weight_kg": 975.0,
+      "max_persons": 13,
+      "door_open_s": 2.0,
+      "door_close_s": 2.5,
+      "max_speed_floors_per_s": 0.8,
+      "acceleration_floors_per_s2": 0.3,
+      "boarding_time_s": {
+       "mean": 1.2,
+       "std": 0.0,
+       "min": 0.3
+      }
+     }
+    ]
+   }
+  },
+  {
+   "elevator_id": "E1",
+   "time_s": 10.0,
+   "floor": 2,
+   "queue": [],
+   "persons": 12
+  },
+  {
+   "elevator_id": "E2",
+   "time_s": 10.0,
+   "floor": 6,
+   "queue": [
+    10
+   ],
+   "persons": 0
+  },
+  {
+   "request_id": "Y",
+   "time_s": 10.0,
+   "src": 5,
+   "dst": 8
+  },
+  {
+   "request_id": "D",
+   "time_s": 10.0,
+   "src": 3,
+   "dst": 8
+  }
+ ],
+ "expected": [
+  {
+   "request_id": "Y",
+   "elevator_id": "E1"
+  },
+  {
+   "request_id": "D",
+   "elevator_id": "E2"
+  }
+ ]
+}

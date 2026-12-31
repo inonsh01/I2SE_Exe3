@@ -22,18 +22,19 @@ long it took (about 20–40 ms here); 77 requests, none failed. Click the pictur
 ## Results in short
 
 Full analysis: [`docs/conclusions.md`](docs/conclusions.md). Numbers:
-[`docs/results/experiments.md`](docs/results/experiments.md) (1,890 simulations, 10 seeds each).
+[`docs/results/experiments.md`](docs/results/experiments.md) (1,920 simulations, 10 seeds each).
 
 - **The smart algorithm beats both baselines in all three buildings tested.** At normal loads,
-  against the nearest elevator that respects travel direction, passengers spend 6% to 73% longer.
-  Against the plain nearest elevator, 36% to 150% longer.
+  against the nearest elevator that respects travel direction, passengers spend 5% to 73% longer.
+  Against the plain nearest elevator, 28% to 150% longer.
 - **The example building is overloaded at its default peak:** about 1,300 requests an hour
   against a capacity of about 700.
-- **Choosing by marginal cost (A1) is what makes the difference.** The capacity check (A3) also
-  pays off in a building with four elevators. The priority for long waits (A2) does not help, and
-  under heavy load it hurts.
+- **Choosing by marginal cost (A1) is what makes the difference.** Counting the wait of
+  passengers a full elevator leaves behind (A3) also pays off in a building with four elevators,
+  but hurts in a small overloaded one. The priority for long waits (A2) is weak on purpose: a
+  stronger one made heavy loads worse.
 - **E2's express zone leaves floors 1–9 to E1 alone.** Letting E2 stop everywhere would cut
-  times by 15–20% at normal loads.
+  times by 14–18% at normal loads.
 
 ![Smart vs the baselines per pattern](docs/results/patterns.png)
 
@@ -62,8 +63,9 @@ Full component diagram: [architecture §1](docs/design/architecture.md#1-compone
 - **Allocation method:** for each request, choose the elevator that adds the least total cost to
   all passengers ([marginal cost, A1](docs/design/decisions.md#a1--choose-by-marginal-cost)), with
   gradually growing priority for passengers who have waited long
-  ([A2](docs/design/decisions.md#a2--gradual-priority-for-long-waits)), and excluding elevators
-  predicted to be full ([A3](docs/design/decisions.md#a3--exclude-elevators-predicted-full)).
+  ([A2](docs/design/decisions.md#a2--gradual-priority-for-long-waits)), and counting the extra wait of
+  passengers a full elevator leaves behind
+  ([A3](docs/design/decisions.md#a3--price-the-passengers-a-full-elevator-leaves-behind)).
   Details: [allocation method §2](docs/design/allocation-method.md#2-the-smart-algorithm).
 - **Simulator:** [discrete-event engine](docs/design/decisions.md#d17--simulation-engine-discrete-event)
   with exact [motion](docs/design/decisions.md#d8--motion-model), door and boarding times. It makes
@@ -111,7 +113,8 @@ Full component diagram: [architecture §1](docs/design/architecture.md#1-compone
 - **Traffic patterns:** the generator makes up-peak, down-peak, lunch and inter-floor traffic
   ([D3](docs/design/decisions.md#d3--request-generator)). By default the algorithm adapts to the traffic as it
   happens. An option (`algo-server --learn`, [D26](docs/design/decisions.md#d26--learning-the-demand-optional-off-by-default))
-  also learns which floors the recent requests came from; its measured gain is small
+  also learns which floors the recent requests came from; its measured gain is small, and most of
+  it does not come from the learning
   ([conclusions §6](docs/conclusions.md#learning-where-the-requests-come-from-d26)).
   [Conclusions §1](docs/conclusions.md#1-smart-vs-the-baselines) compares the default algorithm with the baselines in every
   pattern.
@@ -143,7 +146,7 @@ classes in the low-level design.
 |---|---|
 | [`contracts/`](contracts/) | Shared class contract (unchanged) |
 | [`docs/`](docs/) | Design documents, checklists, [conclusions](docs/conclusions.md) and [experiment results](docs/results/experiments.md) |
-| `scripts/` | `test_all.sh` (everything CI runs), `experiments.py` (the numbers behind the conclusions), `buildings/` (two extra buildings for it), `esp32_upload.sh` |
+| `scripts/` | `test_all.sh` (everything CI runs), `experiments.py` (the numbers behind the conclusions), `smart_variants.py` (how A2 and A3 were chosen, [results](docs/results/smart-variants.md)), `learning_check.py` (whether learning helps, [results](docs/results/learning-check.md)), `buildings/` (two extra buildings for it), `esp32_upload.sh` |
 | [`specs/`](specs/) | Spec Kit feature specs: [001 core foundation](specs/001-core-foundation/spec.md), [002 allocation core](specs/002-allocation-core/spec.md), [003 request generator](specs/003-request-generator/spec.md), [004 algorithm server](specs/004-algo-server/spec.md), [005 simulator](specs/005-simulator/spec.md), [006 analysis](specs/006-analysis/spec.md), [007 GUI replay](specs/007-gui/spec.md), [008 ESP32](specs/008-esp32/spec.md), [011 what-if](specs/011-what-if/spec.md), [013 live view](specs/013-live-gui/spec.md) |
 | `src/elevator_core/` | Shared by PC and ESP32, MicroPython-compatible: [rules](docs/design/low-level-design.md#11-rules), [allocation](docs/design/low-level-design.md#12-allocation), [protocol](docs/design/low-level-design.md#13-protocol) |
 | `src/contract_io/` | [Contract file reading, writing and validation](docs/design/low-level-design.md#4-contract_io-pc) |
@@ -184,7 +187,7 @@ replay    --config contracts/example.config.json --output output.csv
 | `simulate` | [Simulator internals](docs/design/architecture.md#5-simulator-internals-high-level), [failures and timeouts (D10)](docs/design/decisions.md#d10--network-latency-and-failures) |
 | `check-run` | [Run invariants (T2)](docs/design/testing-strategy.md#25-invariants-t2) |
 | `analyze` | [Metrics](docs/design/decisions.md#metrics) |
-| `replay` | [GUI replay (D15)](docs/design/decisions.md#d15--gui-replay-from-files), [GUI design](docs/design/architecture.md#6-gui-design-d15-d16) |
+| `replay` | [GUI replay (D15)](docs/design/decisions.md#d15--gui-replay-from-files), [GUI design](docs/design/architecture.md#6-gui-design-d15-d16-d25) |
 | `live` | [Live view of a run against the ESP32 (D25)](docs/design/decisions.md#d25--live-view), [spec](specs/013-live-gui/spec.md) |
 
 ### Generating requests
@@ -298,13 +301,13 @@ The same 10 minutes of `up_peak` (193 passengers, example building), smart vs ne
 
 | Metric | Smart | Nearest | Change |
 |---|---|---|---|
-| Total time, avg | 210.6 s | 819.2 s | +289% |
-| Total time, p95 | 516.9 s | 1,874.0 s | +263% |
-| Waiting, avg | 153.7 s | 742.2 s | +383% |
-| Full arrivals | 83 | 506 | +510% |
+| Total time, avg | 198.4 s | 819.2 s | +313% |
+| Total time, p95 | 478.2 s | 1,874.0 s | +292% |
+| Waiting, avg | 142.1 s | 742.2 s | +422% |
+| Full arrivals | 76 | 506 | +566% |
 
 The building is overloaded at this rate. The smart algorithm avoids most full arrivals because it
-chooses by marginal cost, not because of its capacity check
+chooses by marginal cost, not because it counts passengers left behind
 ([conclusions §2–3](docs/conclusions.md#2-the-buildings-capacity)).
 
 ### Replaying a run (GUI)
@@ -357,7 +360,9 @@ like the PC algorithm server: only the address changes
 simulate --config contracts/example.config.json --requests requests.csv --algo 192.168.4.1:5000 --out esp32.csv
 ```
 
-The result is the same `output.csv` the PC algorithm gives for the same inputs (hardware check 4).
+The result is the same `output.csv` the PC algorithm gives for the same inputs (hardware check 4,
+measured on the board before the algorithm's last change; since then checked with the same firmware
+loop on MicroPython on the PC).
 On our board a reply took 90 ms on average over WiFi ([results](docs/conclusions.md#5-speed-and-the-esp32)).
 
 **Watching it live** ([video](docs/media/esp32-live-demo.mp4)): `live` runs the same simulation, paced so you can follow it (×10 by

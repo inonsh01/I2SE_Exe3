@@ -305,7 +305,8 @@ def main(argv=None):
     md += ["## 3. The smart algorithm's two features (A2 priority, A3 capacity)", "",
            "| Pattern | Rate /min | Variant | Total avg | Total p95 | Total max | Waiting avg "
            "| Full arrivals |", "|---|---|---|---|---|---|---|---|"]
-    for p, rate in (("up_peak", None), ("up_peak", 9), ("lunch", None), ("interfloor", None)):
+    for p, rate in (("up_peak", None), ("up_peak", 9), ("down_peak", None), ("lunch", None),
+                    ("interfloor", None)):
         for algo in ("smart", "smart, no priority", "smart, no capacity", "smart, neither",
                      "nearest-direction", "nearest"):
             r = ex.cell("ablation", "example", p, rate, algo)

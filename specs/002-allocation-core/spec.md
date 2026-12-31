@@ -191,12 +191,13 @@ one. Change one expected reply on purpose and see the run fail.
 **Smart algorithm (User Story 3)**
 
 - **FR-009**: The per-passenger cost MUST be `(dropoff − request time) + (pickup − request time)² / W`
-  with `W = 120` by default (A2). With priority switched off, the cost MUST be the first term only.
+  with `W = 120` by default (A2; later changed to 1200, see A2 in `docs/design/decisions.md`). With priority switched off, the cost MUST be the first term only.
 - **FR-010**: For each serving elevator, the smart algorithm MUST compute the marginal cost: total
   cost of all its passengers with the new request inserted, minus their total cost without it (A1).
 - **FR-011**: With capacity checking on, elevators predicted full at the new passenger's pickup
   floor MUST be excluded, unless all serving elevators are predicted full, in which case all remain
   candidates (A3). With capacity checking off, no elevator is excluded.
+  (Later changed: a full elevator is priced instead of excluded, see A3 in `docs/design/decisions.md`.)
 - **FR-012**: Among the remaining candidates, the lowest marginal cost MUST win. Costs within 0.01 of
   the lowest MUST be treated as equal, and among equals the elevator listed first in the config MUST
   win (A4).

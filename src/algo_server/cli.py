@@ -18,7 +18,7 @@ def _parser():
     parser.add_argument("--no-priority", action="store_true",
                         help="smart only: turn off the priority for long waits (A2)")
     parser.add_argument("--no-capacity", action="store_true",
-                        help="smart only: do not exclude elevators predicted full (A3)")
+                        help="smart only: ignore passengers left behind by a full elevator (A3)")
     parser.add_argument("--learn", type=float, default=0.0, metavar="WEIGHT",
                         help="smart only: weigh where recent requests came from (D26, default 0 = off)")
     return parser

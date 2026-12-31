@@ -129,7 +129,7 @@ class Timeline:
 class CostFunction:
     """Per-passenger cost (A2): total time plus a waiting penalty that grows with the wait."""
 
-    def __init__(self, wait_scale=120, use_priority=True):
+    def __init__(self, wait_scale=1200, use_priority=True):
         self.wait_scale = wait_scale
         self.use_priority = use_priority
 
@@ -234,7 +234,9 @@ class ElevatorModel:
 
     # --- predictions (research R4) -----------------------------------------------
 
-    def timeline(self, now):
+    def timeline(self, now, use_capacity=True):
+        """Predicted times. A passenger who finds the elevator full (A3) keeps waiting and is
+        served by a trip back after its queue; with use_capacity off, as if they had got in."""
         spec = self.spec
         mean = spec.boarding["mean"]
         t = max(self.time, now)
@@ -246,7 +248,8 @@ class ElevatorModel:
         full = {}
         stop_times = []
         riding = []  # ids that are on board (exits take time)
-        virtual = []  # ids predicted full at pickup: dropoff recorded, no time
+        left_behind = []  # passengers predicted to find it full
+        virtual = []  # their ids while use_capacity is off: dropoff recorded, no time
         for p in self.passengers:
             if p.status == ON_BOARD:
                 pickups[p.request_id] = p.pickup_time if p.pickup_time is not None else self.time
@@ -274,7 +277,10 @@ class ElevatorModel:
                     pickups[p.request_id] = doors_open
                     if load >= spec.max_persons:
                         full[p.request_id] = True
-                        virtual.append(p.request_id)
+                        if use_capacity:
+                            left_behind.append(p)
+                        else:
+                            virtual.append(p.request_id)
                     else:
                         full[p.request_id] = False
                         riding.append(p.request_id)
@@ -282,6 +288,13 @@ class ElevatorModel:
                         load += 1
             t += spec.door_close_s
             floor = stop
+
+        for p in left_behind:
+            pickup = t + self.motion.travel_time(abs(floor - p.src)) + spec.door_open_s
+            pickups[p.request_id] = pickup
+            dropoffs[p.request_id] = (pickup + mean + spec.door_close_s
+                                      + self.motion.travel_time(abs(p.dst - p.src))
+                                      + spec.door_open_s)
 
         return Timeline([p.request_id for p in self.passengers], pickups, dropoffs, full,
                         stop_times)
@@ -387,8 +400,11 @@ def expected_wait_s(models, shares, now):
 
 
 class SmartAllocator(_ModelBasedAllocator):
-    """Marginal cost (A1) with gradual priority (A2), capacity exclusion (A3) and
-    tolerance ties in config order (A4).
+    """Marginal cost (A1) with gradual priority (A2), the wait of passengers left behind by a full
+    elevator (A3) and tolerance ties in config order (A4).
+
+    exclude_full (A3's first rule, off by default): never choose an elevator predicted full at the
+    pickup while another has room, whatever it costs.
 
     prefer_restricted_s > 0 (D24, off by default): among the elevators within that many seconds
     of the cheapest, choose the one serving the fewest floors, keeping the flexible one free.
@@ -397,8 +413,8 @@ class SmartAllocator(_ModelBasedAllocator):
     of the next request, predicted from where the recent requests came from.
     """
 
-    def __init__(self, wait_scale=120, tie_tolerance=0.01, use_priority=True, use_capacity=True,
-                 prefer_restricted_s=0.0, learn_weight=0.0):
+    def __init__(self, wait_scale=1200, tie_tolerance=0.01, use_priority=True, use_capacity=True,
+                 prefer_restricted_s=0.0, learn_weight=0.0, exclude_full=False):
         _ModelBasedAllocator.__init__(self)
         self.learn_weight = learn_weight
         self.demand = LearnedDemand()
@@ -407,6 +423,7 @@ class SmartAllocator(_ModelBasedAllocator):
         self.tie_tolerance = tie_tolerance
         self.use_priority = use_priority
         self.use_capacity = use_capacity
+        self.exclude_full = exclude_full
         self.cost = CostFunction(wait_scale, use_priority)
         self.last_decision = []
 
@@ -420,9 +437,9 @@ class SmartAllocator(_ModelBasedAllocator):
             self.demand.add(now, request["src"])
             wait = expected_wait_s(self.models, shares, now)
         for model in self._candidates(request):
-            before = self.cost.total(model.timeline(now), model.passengers)
+            before = self.cost.total(model.timeline(now, self.use_capacity), model.passengers)
             trial = model.with_request(request)
-            timeline = trial.timeline(now)
+            timeline = trial.timeline(now, self.use_capacity)
             after = self.cost.total(timeline, trial.passengers)
             marginal = after - before
             if shares:
@@ -432,15 +449,16 @@ class SmartAllocator(_ModelBasedAllocator):
         self.last_decision = [(r[0], r[1], r[2]) for r in results]
 
         pool = results
-        if self.use_capacity:
+        if self.exclude_full:
             pool = [r for r in results if not r[2]] or results
         lowest = min(r[1] for r in pool)
         if self.prefer_restricted_s > 0:
             limit = lowest + max(self.prefer_restricted_s, self.tie_tolerance)
             best = None
-            for r in pool:  # config order, so equally restricted elevators keep that order
-                if r[1] <= limit and (best is None
-                                      or len(r[3].spec.floors) < len(best[3].spec.floors)):
+            # an elevator with room if there is one within the limit; config order breaks ties
+            near = [r for r in pool if r[1] <= limit]
+            for r in [r for r in near if not r[2]] or near:
+                if best is None or len(r[3].spec.floors) < len(best[3].spec.floors):
                     best = r
             best[3].commit(request)
             return best[0]

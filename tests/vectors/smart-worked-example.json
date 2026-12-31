@@ -1,6 +1,6 @@
 {
  "name": "smart-worked-example",
- "description": "allocation-method \u00a73: E2 is nearer but carries 6 riders to 15 whom N (5->9) would delay by 16.468 s each (marginal 118.093); empty E1 at 0 costs 25.276, so E1 wins. The first six requests go to E2, the only elevator serving 15.",
+ "description": "allocation-method \u00a73: E2 is nearer but carries 6 riders to 15 whom N (5->9) would delay by 16.468 s each (marginal 117.854); empty E1 at 0 costs 24.383, so E1 wins. The first six requests go to E2, the only elevator serving 15.",
  "algorithm": "smart",
  "params": {},
  "messages": [

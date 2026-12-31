@@ -385,6 +385,10 @@ patterns, and the smart algorithm only reacted to the current state.
 - **Off by default** (`learn_weight` = 0), turned on with `algo-server --learn`: the measured gain is
   small and depends on the building and load. The weights were compared on the same 10 seeds used
   to judge them ([conclusions §6](../conclusions.md#6-can-the-algorithm-do-better)).
+- **Checked again after review** ([table](../results/learning-check.md)): on other seeds and with
+  traffic that changes during the run, a control that takes every floor as equally busy gains about
+  as much. So most of the gain is from keeping an elevator free, not from learning, and the option
+  stays off. It was not run on the board; a recorded vector checks it on MicroPython.
 
 ---
 
@@ -418,16 +422,54 @@ Eight checks on the real ESP32 before demos and after code uploads: boot, networ
 For each candidate elevator, compute how much the **total cost of all passengers** grows if the new request is added: the new passenger's cost plus the delay caused to passengers already assigned to that elevator. Choose the elevator with the lowest marginal cost. This directly targets the objective: the sum of all passengers' times, not only the new one's.
 
 ### A2 – Gradual priority for long waits
-Each passenger's cost is `total time + wait² / 120`. The longer someone has waited, the more each extra second of waiting costs. After 60 s of waiting an extra second costs double. The constant (120) is a parameter of the algorithm and will be tested in experiments. Priority acts through the choice of elevator: the algorithm avoids elevators where the new passenger would delay someone who has already waited long.
+Each passenger's cost is `total time + wait² / 1200`. The longer someone has waited, the more each extra second of waiting costs. After 10 minutes of waiting an extra second costs double. The constant (`wait_scale`, 1200) is a parameter of the algorithm. Priority acts through the choice of elevator: the algorithm avoids elevators where the new passenger would delay someone who has already waited long.
 
-### A3 – Exclude elevators predicted full
-An elevator predicted to be full at the pickup floor is excluded. If all are predicted full, the cheapest one is chosen anyway. The algorithm counts passengers itself and corrects with `persons` from `ElevatorState` when present (it is optional in the contract).
+**Changed after review:** the constant was 120. Under heavy load that priority was too strong: almost
+everyone has waited long, so new passengers were sent to worse elevators to spare others a few
+seconds, and everyone waited longer. We compared 120, 300, 600, 1200 and no priority, on the
+experiments' 10 seeds and on 20 new ones, and chose 1200 after seeing both. On the new seeds
+([table](../results/smart-variants.md)), against 120:
+- the office at 27 and 33 requests /min improves by 8% and 14% on average, in all 20 seeds;
+- the example building's `down_peak` gets 1.4% worse, and the residential block at 9 /min 1.6% worse;
+- the other loads change by +0.3% to −3.4%.
+
+At 33 /min no priority at all is slightly better still (16%). We keep the weak priority because R1
+asks for it: it still decides when the costs are close and someone has waited minutes
+([example](allocation-method.md#3-worked-example)).
+
+### A3 – Price the passengers a full elevator leaves behind
+A passenger who finds the elevator full keeps waiting, as if it had not come (D4). So the algorithm
+costs them as served by a trip back: the elevator finishes its queue, returns to `src`, and only then
+takes them to `dst`. This covers the new passenger, and also someone already waiting whose last
+place the new passenger would take. The algorithm counts passengers itself and corrects with `persons` from `ElevatorState` when present (it is optional in the contract).
+
+It is an estimate: in reality the passenger requests again and may get another elevator, and the
+elevator may collect new stops before it returns.
+
+**Changed after review:** the first rule excluded an elevator predicted full at the new passenger's
+floor while another had room, but costed everyone left behind as if they had got in. The rule is
+gone (`exclude_full` brings it back for experiments): a full elevator is now expensive by itself, and
+may still be chosen when the alternative is worse. On 20 seeds the experiments do not use
+([table](../results/smart-variants.md)), against the old rule:
+- the example building's `down_peak` improves by 9%, its `up_peak` by 2% to 3% when overloaded, and
+  the office at 33 /min by 7%;
+- the residential block gets 2% worse at 12 /min and 5% to 6% worse at 15 /min;
+- normal loads hardly change;
+- **more passengers meet a full elevator at some loads,** because it may now be chosen: 109 instead
+  of 92 per run in the office at 33 /min, 18 instead of 11 and 115 instead of 94 in the residential
+  block at 12 and 15 /min. In the office they still arrive sooner on average; in the residential
+  block they do not. In the example's `down_peak` it is fewer: 147 instead of 175.
+
+Keeping both the price and the rule was worse than the price alone at every overloaded load. In the
+two buildings with two elevators, ignoring capacity altogether does about as well or better; the
+price pays off in the office, where at 33 /min there are 40% fewer full arrivals than when capacity
+is ignored.
 
 ### A4 – Ties and precision
 Costs that differ by less than 0.01 are treated as equal, and ties go to the elevator listed first in the config. This keeps the PC (about 16 significant digits) and the ESP32 (MicroPython floats, about 7 digits) on the same decision.
 
 ### A5 – Baseline: nearest elevator
-The baseline picks the elevator closest to `src` in floors, among those serving both `src` and `dst`. Ties go by config order. It does not check capacity or delays to others, so the comparison shows what the smart algorithm adds. For experiments, the smart algorithm also has switches (`use_priority`, `use_capacity`) to measure each part's contribution.
+The baseline picks the elevator closest to `src` in floors, among those serving both `src` and `dst`. Ties go by config order. It does not check capacity or delays to others, so the comparison shows what the smart algorithm adds. For experiments, the smart algorithm also has switches (`use_priority`, `use_capacity`, `exclude_full`) to measure each part's contribution.
 
 ### A6 – Stronger baseline: nearest elevator in the right direction
 Added after review: A5 ignores travel direction, so beating it says little. `nearest-direction`

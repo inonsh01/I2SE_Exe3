@@ -8,7 +8,7 @@ Format: [`vector-format.md`](../../specs/002-allocation-core/contracts/vector-fo
 | Kind | Files | Made how |
 |---|---|---|
 | Hand-verified | `nearest-*.json`, `smart-*.json` | Each answer is computed by hand. The reasoning is in the vector's `description` and, with all numbers, in `tests/unit/core/test_nearest.py` / `test_smart.py` |
-| Recorded | `recorded-smart-30.json`, `recorded-nearest-30.json` | `record_scenario.py`: 30 requests with self-simulated elevator states, recorded once on CPython, reviewed, frozen |
+| Recorded | `recorded-smart-30.json`, `recorded-smart-learn-30.json`, `recorded-nearest-30.json` | `record_scenario.py`: 30 requests with self-simulated elevator states, recorded once on CPython, reviewed, frozen |
 
 ## Running
 

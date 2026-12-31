@@ -9,6 +9,7 @@ class Allocator:                                   # unchanged from 001
     .on_config(config) / .on_state(state) / .on_request(request) -> str
 
 class CostFunction:
+    # wait_scale is 1200 since the review (A2, docs/design/decisions.md)
     CostFunction(wait_scale=120, use_priority=True)
     .passenger_cost(request_time, pickup, dropoff) -> float
         (dropoff - request_time) + ((pickup - request_time)^2 / wait_scale if use_priority else 0)

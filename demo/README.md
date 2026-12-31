@@ -2,7 +2,7 @@
 
 Example inputs and outputs from real runs, so they can be opened without running anything.
 Every file here can be made again with the commands below: the seed is fixed (42), so running
-them again writes the same bytes.
+them again writes the same bytes, except for the board's run (see below).
 
 | File | What it is |
 |---|---|
@@ -12,8 +12,11 @@ them again writes the same bytes.
 | `live-requests.csv` | 77 requests, up_peak at 9 per minute: a light load for the live view |
 | `esp32-live.csv`, `esp32-live.log` | The live run against the **real ESP32-S3**, over its WiFi (2026-12-21) |
 
-`esp32-live.csv` is byte-identical to what the PC smart algorithm gives for `live-requests.csv`,
-and `check-run` passes on it. All `.log` files have no failed requests (header only).
+`esp32-live.csv` was recorded on the board with the smart algorithm of that day. It was byte-identical to
+the PC's run of the same version, and `check-run` passes on it. The algorithm has changed since
+([A2](../docs/design/decisions.md#a2--gradual-priority-for-long-waits),
+[A3](../docs/design/decisions.md#a3--price-the-passengers-a-full-elevator-leaves-behind)), so running
+it again gives a different file. All `.log` files have no failed requests (header only).
 
 ## Commands
 
