@@ -22,7 +22,7 @@ long it took (about 20–40 ms here); 77 requests, none failed. Click the pictur
 ## Results in short
 
 Full analysis: [`docs/conclusions.md`](docs/conclusions.md). Numbers:
-[`docs/results/experiments.md`](docs/results/experiments.md) (1,500 simulations, 10 seeds each).
+[`docs/results/experiments.md`](docs/results/experiments.md) (1,890 simulations, 10 seeds each).
 
 - **The smart algorithm beats both baselines in all three buildings tested.** At normal loads,
   against the nearest elevator that respects travel direction, passengers spend 6% to 73% longer.
@@ -109,9 +109,11 @@ Full component diagram: [architecture §1](docs/design/architecture.md#1-compone
   [D5](docs/design/decisions.md#d5--capacity)), and the live view shows them as they happen.
   Speed, vibration and door obstruction are not modeled: the shared contract has no field for them.
 - **Traffic patterns:** the generator makes up-peak, down-peak, lunch and inter-floor traffic
-  ([D3](docs/design/decisions.md#d3--request-generator)). The algorithm adapts to the traffic as it
-  happens rather than learning it in advance;
-  [conclusions §1](docs/conclusions.md#1-smart-vs-the-baselines) compares it with the baselines in every
+  ([D3](docs/design/decisions.md#d3--request-generator)). By default the algorithm adapts to the traffic as it
+  happens. An option (`algo-server --learn`, [D26](docs/design/decisions.md#d26--learning-the-demand-optional-off-by-default))
+  also learns which floors the recent requests came from; its measured gain is small
+  ([conclusions §6](docs/conclusions.md#learning-where-the-requests-come-from-d26)).
+  [Conclusions §1](docs/conclusions.md#1-smart-vs-the-baselines) compares the default algorithm with the baselines in every
   pattern.
 
 ---
@@ -224,6 +226,7 @@ algo-server --no-priority                  # smart without the long-wait priorit
 | `--port` | 5000 | Port. 0 picks any free port. |
 | `--algo` | `smart` | `smart`, `nearest` or `nearest-direction` |
 | `--no-priority`, `--no-capacity` | off | Turn off one part of the smart algorithm, for experiments. Rejected with the baselines. |
+| `--learn WEIGHT` | 0 | Also weigh where the recent requests came from ([D26](docs/design/decisions.md#d26--learning-the-demand-optional-off-by-default)), e.g. `0.5`. Rejected with the baselines. |
 
 - **Sessions:** it serves one simulator at a time and starts a fresh algorithm for each
   connection.

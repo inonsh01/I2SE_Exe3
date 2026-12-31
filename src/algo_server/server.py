@@ -12,18 +12,22 @@ _POLL_S = 0.2  # how often blocking calls wake up to notice stop()
 _RECV_BYTES = 4096
 
 
-def make_allocator(name="smart", use_priority=True, use_capacity=True):
+def make_allocator(name="smart", use_priority=True, use_capacity=True, learn_weight=0.0):
     """A new allocator for one connection (FR-007, FR-010). Switches apply to smart only."""
     if name not in ALGORITHMS:
         raise ValueError("unknown algorithm %r (choose from %s)" % (name, ", ".join(sorted(ALGORITHMS))))
     if name != "smart":
-        if not (use_priority and use_capacity):
-            raise ValueError("--no-priority and --no-capacity apply only to the smart algorithm")
+        if not (use_priority and use_capacity) or learn_weight:
+            raise ValueError("--no-priority, --no-capacity and --learn apply only to the smart "
+                             "algorithm")
         return ALGORITHMS[name]()
-    return ALGORITHMS[name](use_priority=use_priority, use_capacity=use_capacity)
+    if learn_weight < 0:
+        raise ValueError("--learn must be 0 or more")
+    return ALGORITHMS[name](use_priority=use_priority, use_capacity=use_capacity,
+                            learn_weight=learn_weight)
 
 
-def describe(name, use_priority, use_capacity):
+def describe(name, use_priority, use_capacity, learn_weight=0.0):
     """Human-readable algorithm name for the start line, e.g. "smart, no priority"."""
     parts = [name]
     if name == "smart":
@@ -31,6 +35,8 @@ def describe(name, use_priority, use_capacity):
             parts.append("no priority")
         if not use_capacity:
             parts.append("no capacity")
+        if learn_weight:
+            parts.append("learn %g" % learn_weight)
     return ", ".join(parts)
 
 

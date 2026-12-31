@@ -7,7 +7,7 @@ Assignment item 12. The numbers come from
 python scripts/experiments.py --seeds 10
 ```
 
-The script runs 1,500 full simulations in about 45 seconds:
+The script runs 1,890 full simulations in about two minutes:
 - 10 minutes of requests per run, in the example building (`contracts/example.config.json`) unless
   another building is named ([section 2.1](#21-other-buildings));
 - every cell is the mean of 10 seeds, because one seed can mislead (the standard deviation of the
@@ -35,8 +35,8 @@ The script runs 1,500 full simulations in about 45 seconds:
    the real board a reply takes 90 ms on average over WiFi, and its decisions are identical to the
    PC's.
 6. **Smarter dispatching gains little more.** Preferring the restricted elevator, reassigning
-   passengers before pickup and parking empty elevators each change the average by at most 4%,
-   and not in every pattern. More capacity (section 4) is worth far more.
+   passengers before pickup and parking empty elevators each change the average by at most 4%.
+   Learning the demand changes it by up to −5% in some places. None helps everywhere. More capacity (section 4) is worth far more.
 
 ---
 
@@ -231,8 +231,9 @@ the same:
 ## 6. Can the algorithm do better?
 
 There is no proof that the smart algorithm is optimal: it decides greedily, one request at a time,
-without knowing the future (section 8). So we tried the three improvements that seemed most
-promising and measured them (sections 5 and 6 of the experiments, D24, feature 011):
+without knowing the future (section 8). So we tried improvements and measured them: the three
+below (sections 5 and 6 of the experiments, D24, feature 011), and later learning the demand (D26,
+at the end of this section).
 
 | Idea | Fits the contract? | How it was tested |
 |---|---|---|
@@ -285,6 +286,38 @@ E2 stop at every floor cut the average by 15–20% at normal loads (section 4), 
 these ideas. So extending the contract for reassignment or parking is not worth it for this
 building.
 
+### Learning where the requests come from (D26)
+
+The assignment's traffic-algorithms feature speaks of analyzing passenger patterns. With
+`learn_weight` > 0 the smart algorithm learns which floors the last 5 minutes' requests came from,
+and prefers to leave an elevator able to reach them soon. We ran three weights in the three
+buildings, at the 13 loads of section 7 of the experiments:
+
+| Weight | Average total time against smart | Loads better by 1% or more |
+|---|---|---|
+| 0.5 | −5% to +2% | 8 of 13 |
+| 1 | −5% to +7% | 4 of 13 |
+| 2 | −1% to +26% | 1 of 13 |
+
+- **A light weight helps a little, in some places.** At 0.5 the best cases are −5%: the residential
+  block at 9 /min (better in all 10 seeds) and the office at 21.6 /min (9 of 10).
+- **In the example building it gains little or nothing:** −2% to +2% at weight 0.5, and +4% to
+  +13% at weight 2.
+- **A heavy weight hurts,** mostly at light load, probably because the algorithm gives up a good choice for the
+  present passenger to guard against a request that may not come.
+- **A limit of this test:** each run has one traffic pattern from start to end, so it does not show
+  how fast the algorithm adapts when the pattern changes. There is also no control run that keeps
+  an elevator free without learning, so the gain cannot be credited to the learned floors alone.
+- **It costs time:** a decision took about 0.5 ms on average on the PC, against 0.06 ms (maximum
+  under 8 ms). It was not run on the board.
+
+**Conclusion:** learning from the requests gave a small gain in some buildings and none in others,
+so the option stays off by default. Turn it on with `algo-server --learn 0.5`; the board runs
+without it. The full
+table is in section 8 of [experiments](results/experiments.md).
+
+---
+
 ## 7. What the process taught us
 
 - **Invariants find bugs that examples miss.** Random runs checked by the nine rules (T2) found a
@@ -305,13 +338,14 @@ building.
 ## 8. Limitations and next steps
 
 **Limitations of the method (from the contract and the design):**
-- **Greedy and irrevocable:** each request is decided once, with no knowledge of future requests,
-  and cannot be moved to a better elevator later. Section 6 measured what reassignment would add:
+- **Greedy and irrevocable:** each request is decided once, with no knowledge of future requests
+  beyond the optional learned floors (D26), and cannot be moved to a better elevator later. Section 6 measured what reassignment would add:
   at most 2%.
 - **No idle moves:** an empty elevator cannot be sent to the lobby before a peak. Section 6
   measured parking at the lobby: no gain in this building.
 - **Three buildings and 10-minute runs:** two of the buildings are our own, simple ones, with
-  one traffic pattern each. Sections 4 to 6 use only the example building. Longer runs at overload would mostly grow the
+  one traffic pattern each. Section 4, and the three ideas in the
+  first table of section 6, use only the example building. Longer runs at overload would mostly grow the
   backlog.
 
 **What we would do next:**

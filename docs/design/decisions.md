@@ -371,6 +371,23 @@ Asked by the user once the board worked: our own GUI of what happens live on the
 
 ---
 
+### D26 – Learning the demand (optional, off by default)
+Added after review: the assignment's traffic-algorithms feature speaks of analyzing passenger
+patterns, and the smart algorithm only reacted to the current state.
+- **What is learned:** the share of each source floor among the requests of the last 5 minutes. It
+  uses only `Request` messages, so the contract does not change. A retry (D4) is a request too, so
+  it counts again.
+- **How it is used:** for each candidate the algorithm computes how long the next request would
+  wait, on average over those floors, until some elevator could get there after finishing its
+  queue. `learn_weight` times the change in that wait is added to the marginal cost (A1).
+- **Why not park idle elevators:** the contract has no message for it (D24), so what is learned
+  can only affect which elevator gets a request.
+- **Off by default** (`learn_weight` = 0), turned on with `algo-server --learn`: the measured gain is
+  small and depends on the building and load. The weights were compared on the same 10 seeds used
+  to judge them ([conclusions §6](../conclusions.md#6-can-the-algorithm-do-better)).
+
+---
+
 ## Phase 4 Decisions (Testing Strategy)
 
 See [`testing-strategy.md`](testing-strategy.md) and [`../testing/hardware-checklist.md`](../testing/hardware-checklist.md).

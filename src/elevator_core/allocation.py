@@ -347,17 +347,61 @@ class DirectionalNearestAllocator(NearestAllocator):
         return src >= model.floor if heading == UP else src <= model.floor
 
 
+class LearnedDemand:
+    """Where the recent requests came from (D26): each floor's share of the last `window_s`."""
+
+    def __init__(self, window_s=300.0):
+        self.window_s = window_s
+        self.recent = []  # (time_s, src), oldest first
+
+    def add(self, time_s, src):
+        self.recent.append((time_s, src))
+
+    def shares(self, now):
+        """{floor: share of the requests in the window}; empty before any request."""
+        self.recent = [r for r in self.recent if r[0] >= now - self.window_s]
+        counts = {}
+        for _, src in self.recent:
+            counts[src] = counts.get(src, 0) + 1
+        return {floor: count / len(self.recent) for floor, count in counts.items()}
+
+
+def _arrival_s(model, floor, now):
+    """Seconds until `model` could be at `floor`, after finishing its queue."""
+    stops = model.timeline(now).stop_times()
+    if not stops:
+        return model.motion.travel_time(abs(floor - model.floor))
+    last_floor, doors_open = stops[-1]
+    return (doors_open + model.spec.door_close_s - now
+            + model.motion.travel_time(abs(floor - last_floor)))
+
+
+def expected_wait_s(models, shares, now):
+    """Seconds until some elevator could reach the next request, averaged over `shares`."""
+    total = 0.0
+    for floor, share in shares.items():
+        times = [_arrival_s(m, floor, now) for m in models if m.spec.serves(floor)]
+        if times:
+            total += share * min(times)
+    return total
+
+
 class SmartAllocator(_ModelBasedAllocator):
     """Marginal cost (A1) with gradual priority (A2), capacity exclusion (A3) and
     tolerance ties in config order (A4).
 
     prefer_restricted_s > 0 (D24, off by default): among the elevators within that many seconds
     of the cheapest, choose the one serving the fewest floors, keeping the flexible one free.
+
+    learn_weight > 0 (D26, off by default): add that many times the change in the expected wait
+    of the next request, predicted from where the recent requests came from.
     """
 
     def __init__(self, wait_scale=120, tie_tolerance=0.01, use_priority=True, use_capacity=True,
-                 prefer_restricted_s=0.0):
+                 prefer_restricted_s=0.0, learn_weight=0.0):
         _ModelBasedAllocator.__init__(self)
+        self.learn_weight = learn_weight
+        self.demand = LearnedDemand()
         self.prefer_restricted_s = prefer_restricted_s
         self.wait_scale = wait_scale
         self.tie_tolerance = tie_tolerance
@@ -370,12 +414,21 @@ class SmartAllocator(_ModelBasedAllocator):
         now = float(request["time_s"])
         rid = request["request_id"]
         results = []  # (elevator_id, marginal, full, model) in config order
+        shares = {}
+        if self.learn_weight > 0:
+            shares = self.demand.shares(now)
+            self.demand.add(now, request["src"])
+            wait = expected_wait_s(self.models, shares, now)
         for model in self._candidates(request):
             before = self.cost.total(model.timeline(now), model.passengers)
             trial = model.with_request(request)
             timeline = trial.timeline(now)
             after = self.cost.total(timeline, trial.passengers)
-            results.append((model.spec.id, after - before, timeline.is_full_at_pickup(rid), model))
+            marginal = after - before
+            if shares:
+                others = [trial if m is model else m for m in self.models]
+                marginal += self.learn_weight * (expected_wait_s(others, shares, now) - wait)
+            results.append((model.spec.id, marginal, timeline.is_full_at_pickup(rid), model))
         self.last_decision = [(r[0], r[1], r[2]) for r in results]
 
         pool = results
